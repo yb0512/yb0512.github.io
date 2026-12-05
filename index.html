@@ -121,6 +121,16 @@ main{max-width:760px;margin:0 auto;padding:.85rem .8rem 1rem}
   background:#FFFDFB;padding:.15rem .35rem;font-weight:800;font-size:.95rem;text-align:right;color:var(--ink);
 }
 .snack-kcal-in:focus{outline:2px solid #FFC7AC;outline-offset:1px}
+.intake-bar{display:flex;height:.95rem;border-radius:999px;background:#F5EBE2;overflow:hidden}
+.intake-bar i{display:block;height:100%}
+.intake-bar i.food{background:var(--accent)}
+.intake-bar i.snack{background:#F2B441}
+.intake-legend{display:flex;justify-content:space-between;gap:.4rem;font-size:.9rem;font-weight:700;color:#6B5A4E;flex-wrap:wrap}
+.intake-legend .dot{display:inline-block;width:.62rem;height:.62rem;border-radius:50%;margin-right:.25rem}
+.intake-legend .dot.food{background:var(--accent)}
+.intake-legend .dot.snack{background:#F2B441}
+.snack-db{border-top:1px dashed var(--line);margin-top:.9rem;padding-top:.2rem}
+#snackDbList button{font-size:.9rem}
 
 /* ===== 날씨 ===== */
 .weather{background:linear-gradient(135deg,#EAF4FF,#FFF6EC);border:1px solid #E6EEF8}
@@ -363,6 +373,17 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
   <!-- ============ 탭 2 케어 ============ -->
   <section id="tab-care" class="tab">
     <div class="card">
+      <div class="card-title">🍽️ 오늘 하루 섭취 <span class="sub" id="dailySub">사료 + 간식</span></div>
+      <div class="calc-row" style="margin-top:.15rem"><span>오늘 총 섭취</span><b id="dailyTotal">0 / 140 kcal</b></div>
+      <div class="intake-bar" style="margin:.45rem 0 .5rem"><i class="food" id="dailyFoodBar" style="width:0%"></i><i class="snack" id="dailySnackBar" style="width:0%"></i></div>
+      <div class="intake-legend">
+        <span><i class="dot food"></i>사료 <b id="dailyFood">0</b> kcal <small id="dailyMeals">(0끼 기록)</small></span>
+        <span><i class="dot snack"></i>간식 <b id="dailySnack">0</b> kcal</span>
+      </div>
+      <div class="hint" id="dailyHint">권장 칼로리 안에서 먹고 있어요.</div>
+    </div>
+
+    <div class="card">
       <div class="card-title">🍚 예콩이 맞춤 사료량</div>
       <div class="calc-in">
         <label class="field">몸무게 (kg)
@@ -413,6 +434,18 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
         <button data-snack="브로콜리" data-kcal="3">🥦 브로콜리 <small class="kcal-ref">1조각 ~3kcal</small></button>
       </div>
       <p class="hint" style="margin-top:.35rem">버튼에 적힌 kcal은 <b>1개·1조각 기준 대략값</b>이에요. 기록한 뒤 숫자를 눌러 실제 양으로 고칠 수 있어요.</p>
+
+      <div class="snack-db">
+        <div class="card-title" style="font-size:1.02rem;margin-top:.9rem">🔎 강아지 안전 간식 칼로리 찾기 <span class="sub">모르면 여기서 골라요</span></div>
+        <div class="chips" id="portionChips">
+          <button data-portion="0.5" class="on">조금 (½)</button>
+          <button data-portion="1">1개</button>
+          <button data-portion="2">2개</button>
+        </div>
+        <input id="snackSearch" placeholder="검색 (예: 사과, 계란, 고구마)" style="width:100%;margin-top:.5rem;min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700">
+        <div class="chips" id="snackDbList" style="margin-top:.55rem"></div>
+        <p class="hint">강아지에게 안전한 재료만 담았어요(오리·돼지·닭·칠면조·양 제외). kcal은 <b>1개·1조각 기준 대략값</b>이고, 고른 양(조금/1개/2개)에 맞춰 자동 입력돼요.</p>
+      </div>
       <div style="margin-top:.6rem">
         <input id="snackName" placeholder="직접 입력 (예: 블루베리 2알)" style="width:100%;min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700">
         <div class="grid2" style="margin-top:.45rem">
@@ -1358,6 +1391,86 @@ function derived() {
   const gram = kcal > 0 ? daily / kcal * 100 : 0;
   return { kg: kg, factor: f, feedKcal: kcal, rer: rer, der: der, daily: daily, gram: gram, meal: gram / 2, allow: daily * 0.1 };
 }
+
+/* =========================================================
+   강아지 안전 간식·재료 칼로리 사전 (1개·1조각 기준 대략값)
+   예콩이 알러지(오리·돼지·닭·칠면조·양) 재료는 목록에서 뺐어요
+   ========================================================= */
+const SNACK_DB = [
+  { n: '사과', u: '1조각', k: 12, c: '과일', i: '🍎' },
+  { n: '배', u: '1조각', k: 15, c: '과일', i: '🍐' },
+  { n: '바나나', u: '1조각', k: 10, c: '과일', i: '🍌' },
+  { n: '블루베리', u: '3알', k: 3, c: '과일', i: '🫐' },
+  { n: '딸기', u: '1개', k: 4, c: '과일', i: '🍓' },
+  { n: '수박', u: '1조각', k: 10, c: '과일', i: '🍉' },
+  { n: '참외', u: '1조각', k: 8, c: '과일', i: '🍈' },
+  { n: '키위', u: '1조각', k: 6, c: '과일', i: '🥝' },
+  { n: '당근', u: '1조각', k: 4, c: '채소', i: '🥕' },
+  { n: '오이', u: '2조각', k: 3, c: '채소', i: '🥒' },
+  { n: '브로콜리', u: '1조각', k: 3, c: '채소', i: '🥦' },
+  { n: '단호박', u: '1조각', k: 8, c: '채소', i: '🎃' },
+  { n: '고구마', u: '1조각', k: 10, c: '채소', i: '🍠' },
+  { n: '삶은 감자', u: '1조각', k: 10, c: '채소', i: '🥔' },
+  { n: '파프리카', u: '1조각', k: 3, c: '채소', i: '🫑' },
+  { n: '삶은 계란 노른자', u: '1개', k: 25, c: '단백질', i: '🥚' },
+  { n: '삶은 계란 흰자', u: '1개', k: 15, c: '단백질', i: '🥚' },
+  { n: '두부', u: '1조각', k: 15, c: '단백질', i: '🟨' },
+  { n: '플레인 요거트', u: '1스푼', k: 10, c: '단백질', i: '🥛' },
+  { n: '무염 치즈', u: '1조각', k: 15, c: '단백질', i: '🧀' },
+  { n: '연어트릿', u: '1개', k: 10, c: '단백질', i: '🐟' },
+  { n: '북어트릿', u: '1개', k: 5, c: '트릿', i: '🐟' },
+  { n: '덴탈껌', u: '1개', k: 25, c: '트릿', i: '🦷' },
+  { n: '소고기육포', u: '1조각', k: 12, c: '트릿', i: '🥩' },
+  { n: '동결건조 트릿', u: '1개', k: 8, c: '트릿', i: '🍖' },
+  { n: '물개펠릿', u: '1개', k: 8, c: '트릿', i: '🐾' },
+  { n: '귀리', u: '1스푼', k: 10, c: '트릿', i: '🌾' },
+  { n: '무설탕 오트밀 쿠키', u: '1개', k: 20, c: '트릿', i: '🍪' }
+];
+let snackPortion = 0.5;
+function renderSnackDb(q) {
+  const box = $('#snackDbList');
+  if (!box) return;
+  const key = String(q || '').trim();
+  const items = SNACK_DB.filter(x => !key || x.n.indexOf(key) >= 0 || x.c.indexOf(key) >= 0);
+  box.innerHTML = items.length ? items.map(x =>
+    '<button data-db="' + esc(x.n) + '">' + x.i + ' ' + esc(x.n) + ' ' + esc(x.u) +
+    ' <small class="kcal-ref">~' + Math.round(x.k * snackPortion) + 'kcal</small></button>'
+  ).join('') : '<p class="empty">찾는 간식이 없어요. 위의 직접 입력 칸에 이름과 kcal을 넣어 기록해 주세요.</p>';
+}
+
+/* 오늘 하루 섭취(사료 + 간식) 계산 */
+function todayIntake() {
+  const d = derived();
+  const today = todayKey();
+  const perMeal = d.meal * d.feedKcal / 100;
+  const meals = S.care.filter(r => r.date === today && (r.type === 'feed1' || r.type === 'feed2')).length;
+  const foodKcal = perMeal * Math.min(2, meals);
+  const snackKcal = S.snacks.filter(s => s.date === today).reduce((a, s) => a + (num(s.kcal) || 0), 0);
+  return { target: d.daily, perMeal: perMeal, meals: meals, foodKcal: foodKcal, snackKcal: snackKcal, total: foodKcal + snackKcal };
+}
+function renderDailyIntake() {
+  const box = $('#dailyTotal');
+  if (!box) return;
+  const t = todayIntake();
+  const target = t.target || 0;
+  const foodW = target > 0 ? Math.min(100, t.foodKcal / target * 100) : 0;
+  const snackW = target > 0 ? Math.min(100 - foodW, t.snackKcal / target * 100) : 0;
+  box.textContent = Math.round(t.total) + ' / ' + Math.round(target) + ' kcal';
+  $('#dailySub').textContent = '권장 ' + Math.round(target) + ' kcal 기준';
+  $('#dailyFood').textContent = Math.round(t.foodKcal);
+  $('#dailySnack').textContent = Math.round(t.snackKcal);
+  $('#dailyMeals').textContent = '(' + t.meals + '끼 기록)';
+  $('#dailyFoodBar').style.width = foodW.toFixed(1) + '%';
+  $('#dailySnackBar').style.width = snackW.toFixed(1) + '%';
+  const diff = Math.round(t.total - target);
+  let msg;
+  if (!t.meals && !t.snackKcal) msg = '아침·저녁 사료를 체크하면 사료 kcal도 함께 계산돼요.';
+  else if (!t.meals) msg = '사료(아침·저녁)를 체크하면 하루 총 섭취가 정확해져요.';
+  else if (diff > target * 0.05) msg = '⚠️ 권장보다 ' + diff + ' kcal 더 먹었어요. 오늘 간식은 쉬어가는 게 좋아요.';
+  else if (diff < -target * 0.15) msg = '권장까지 ' + (-diff) + ' kcal 남았어요.';
+  else msg = '권장 칼로리 안에서 잘 먹고 있어요.';
+  $('#dailyHint').textContent = msg;
+}
 function refreshCalc() {
   const d = derived();
   $('#outRer').textContent = Math.round(d.rer) + ' kcal';
@@ -1365,6 +1478,7 @@ function refreshCalc() {
   $('#outGram').textContent = d.gram.toFixed(0) + ' g';
   $('#outMeal').textContent = d.meal.toFixed(0) + ' g';
   $('#outSnack').textContent = Math.round(d.allow) + ' kcal';
+  renderDailyIntake();
 }
 function readCalcInputs() {
   S.settings = S.settings || {};
@@ -1433,6 +1547,7 @@ function renderSnack() {
     '<input class="snack-kcal-in" data-act="snack-kcal" data-id="' + s.id + '" type="number" inputmode="numeric" value="' + (num(s.kcal) > 0 ? num(s.kcal) : '') + '" placeholder="kcal" aria-label="' + esc((s.name || '간식') + ' kcal') + '"><span style="font-weight:800">kcal</span>' +
     '<button class="rec-chip" data-act="del-snack" data-id="' + s.id + '">' + esc(s.by === '나' ? '나(예분)' : s.by) + ' ' + hm(s.ts) + ' ✕</button></span></div>'
   ).join('') : '<p class="empty">오늘 간식 기록이 없어요.</p>';
+  renderDailyIntake();
 }
 function addSnack(name, kcal) {
   const n = (name || '').trim();
@@ -1833,6 +1948,22 @@ $('#snackPresets').addEventListener('click', e => {
   addSnack(b.dataset.snack, typed > 0 ? typed : ref);
   $('#snackKcal').value = '';
 });
+$('#snackSearch').addEventListener('input', e => renderSnackDb(e.target.value));
+$('#portionChips').addEventListener('click', e => {
+  const b = e.target.closest('button[data-portion]');
+  if (!b) return;
+  snackPortion = num(b.dataset.portion) || 1;
+  $$('#portionChips button').forEach(x => x.classList.toggle('on', x === b));
+  renderSnackDb($('#snackSearch').value);
+});
+$('#snackDbList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-db]');
+  if (!b) return;
+  const item = SNACK_DB.find(x => x.n === b.dataset.db);
+  if (!item) return;
+  const kcal = Math.round(item.k * snackPortion * 10) / 10;
+  addSnack(item.n, kcal);
+});
 $('#hwLast').addEventListener('change', () => {
   S.heartworm = S.heartworm || {};
   S.heartworm.lastDate = normDate($('#hwLast').value); S.heartworm.updatedAt = Date.now();
@@ -1989,6 +2120,7 @@ $('#modalBody').addEventListener('click', e => {
   applyZoom();
   if (linkSavedWalksToCare()) save({ noPush: false });
   renderAll();
+  renderSnackDb('');
   if (!localStorage.getItem(LS_ME)) setTimeout(openMemberPicker, 400);
   loadWeather(false);
   initWalkMap();
