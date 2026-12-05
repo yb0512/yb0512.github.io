@@ -720,11 +720,13 @@ function freshState() {
     ],
     heartworm: { lastDate: '', cycleDays: 30, updatedAt: 0 },
     settings: { petKg: 2.7, factor: 1.2, feedKcal: 360, targetKcal: 140, updatedAt: 0 },
+    deleted: {},
     activeWalk: null
   };
 }
 
 let S = loadState();
+applyTombstones();
 function loadState() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(LS_STATE) || 'null'); } catch (e) { s = null; }
@@ -734,7 +736,34 @@ function loadState() {
   ['walks', 'care', 'snacks', 'weights', 'vaccines'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   if (!s.settings) s.settings = d.settings;
   if (!s.heartworm) s.heartworm = d.heartworm;
+  if (!s.deleted || typeof s.deleted !== 'object' || Array.isArray(s.deleted)) s.deleted = {};
   return s;
+}
+
+/* =========================================================
+   지운 기록 표시(묘비) — 다른 폰이 다시 보내와도 되살아나지 않게 기억해둡니다
+   ========================================================= */
+function markDeleted(id) {
+  if (!id) return;
+  S.deleted = S.deleted || {};
+  S.deleted[id] = Date.now();
+  pruneDeleted();
+}
+function isDeleted(id) { return !!(id && S.deleted && S.deleted[id]); }
+function pruneDeleted() {
+  const ks = Object.keys(S.deleted || {});
+  if (ks.length <= 800) return;
+  ks.sort((a, b) => (S.deleted[a] || 0) - (S.deleted[b] || 0));
+  ks.slice(0, ks.length - 800).forEach(k => { delete S.deleted[k]; });
+}
+function applyTombstones() {
+  if (!S.deleted) return S;
+  ['walks', 'care', 'snacks', 'weights', 'vaccines'].forEach(k => {
+    if (Array.isArray(S[k])) S[k] = S[k].filter(r => !(r && r.id && S.deleted[r.id]));
+  });
+  const a = S.activeWalk;
+  if (a && Array.isArray(a.poops)) a.poops = a.poops.filter(p => !(p && p.id && S.deleted[p.id]));
+  return S;
 }
 
 let saveT = null;
@@ -774,12 +803,17 @@ function prunePhotos(silent) {
 /* 병합: id 기준 합집합, 같은 id는 updatedAt이 큰 쪽 */
 function mergeStates(local, remote) {
   const out = JSON.parse(JSON.stringify(local || {}));
+  /* 1) 지운 기록 표시를 먼저 합친다(양쪽 묘비의 합집합) */
+  const del = Object.assign({}, (out.deleted && typeof out.deleted === 'object' && !Array.isArray(out.deleted)) ? out.deleted : {});
+  const rdel = (remote && remote.deleted && typeof remote.deleted === 'object' && !Array.isArray(remote.deleted)) ? remote.deleted : {};
+  Object.keys(rdel).forEach(k => { del[k] = Math.max(del[k] || 0, Number(rdel[k]) || 0); });
+  out.deleted = del;
   if (!remote || typeof remote !== 'object') return out;
   ['walks', 'care', 'snacks', 'weights', 'vaccines'].forEach(k => {
     const map = new Map();
-    (out[k] || []).forEach(r => { if (r && r.id) map.set(r.id, r); });
+    (out[k] || []).forEach(r => { if (r && r.id && !del[r.id]) map.set(r.id, r); });
     (Array.isArray(remote[k]) ? remote[k] : []).forEach(r => {
-      if (!r || !r.id) return;
+      if (!r || !r.id || del[r.id]) return;
       const cur = map.get(r.id);
       if (!cur || (r.updatedAt || 0) > (cur.updatedAt || 0)) {
         let next = r;
@@ -792,15 +826,15 @@ function mergeStates(local, remote) {
   });
   if (remote.settings && (remote.settings.updatedAt || 0) > ((out.settings || {}).updatedAt || 0)) out.settings = remote.settings;
   if (remote.heartworm && (remote.heartworm.updatedAt || 0) > ((out.heartworm || {}).updatedAt || 0)) out.heartworm = remote.heartworm;
-  const la = out.activeWalk, ra = remote.activeWalk;
-  if (!la) out.activeWalk = ra || null;
+  const la = out.activeWalk, ra = (remote.activeWalk && !del[remote.activeWalk.id]) ? remote.activeWalk : null;
+  if (!la || del[la.id]) out.activeWalk = ra || null;
   else if (ra && ra.id !== la.id) {
     const fresh = ra.start > Date.now() - 4 * 3600e3;
     if (fresh && ra.start > la.start) out.activeWalk = ra;
   } else if (ra && ra.id === la.id) {
     const pMap = new Map();
-    (la.poops || []).forEach(p => pMap.set(p.id, p));
-    (ra.poops || []).forEach(p => { if (!pMap.has(p.id)) pMap.set(p.id, p); });
+    (la.poops || []).forEach(p => { if (p && p.id && !del[p.id]) pMap.set(p.id, p); });
+    (ra.poops || []).forEach(p => { if (p && p.id && !del[p.id] && !pMap.has(p.id)) pMap.set(p.id, p); });
     la.poops = Array.from(pMap.values());
     if ((ra.coords || []).length > (la.coords || []).length) { la.coords = ra.coords; la.distanceM = Math.max(la.distanceM || 0, ra.distanceM || 0); }
     la.updatedAt = Math.max(la.updatedAt || 0, ra.updatedAt || 0);
@@ -1072,8 +1106,10 @@ function endWalk() {
   S.walks.unshift(w);
   S.walks = S.walks.slice(0, 300);
   S.activeWalk = null;
+  /* 산책에서 기록한 소변·대변을 오늘의 케어에도 남기기 */
+  (w.poops || []).forEach(p => { linkPoopToCare(p); });
   stopGeo(); releaseWake(); prunePhotos();
-  save(); renderWalk(); renderStatus(); drawWeightChart();
+  save(); renderWalk(); renderCare(); renderStatus(); drawWeightChart();
   toast('산책 저장! ' + (w.distanceM / 1000).toFixed(2) + 'km · ' + fmtDurKo(dur));
 }
 
@@ -1088,17 +1124,56 @@ function addPoop(type, stool) {
   const a = S.activeWalk;
   if (!a) { toast('산책 중에만 기록할 수 있어요'); return; }
   a.poops = a.poops || [];
-  a.poops.push({ id: uid(), type: type, stool: stool || '', ts: Date.now(), by: ME });
+  const p = { id: uid(), type: type, stool: stool || '', ts: Date.now(), by: ME };
+  a.poops.push(p);
   a.updatedAt = Date.now();
-  save(); refreshLive();
-  toast(type === '소변' ? '💛 소변 기록!' : '💩 대변 기록!');
+  const rec = linkPoopToCare(p);
+  save(); refreshLive(); if (rec) renderCare();
+  toast(type === '소변' ? '💛 소변 기록! (오늘의 케어에도 담았어요)' : '💩 대변 기록! (오늘의 케어에도 담았어요)');
+}
+
+/* 산책 중 배변 → 오늘의 케어(소변/대변)에 같은 사람·시간으로 자동 기록 (중복 방지) */
+function linkPoopToCare(p) {
+  if (!p || !p.id) return null;
+  const ts = p.ts || Date.now();
+  const type = (p.type === '소변') ? 'pee' : 'poop';
+  const by = p.by || ME;
+  const date = todayKey(new Date(ts));
+  S.care = S.care || [];
+  if (p.careId) {
+    const hit = S.care.find(r => r.id === p.careId);
+    if (hit) return hit;
+    if (isDeleted(p.careId)) return null; /* 사람이 케어 기록을 지웠으면 다시 만들지 않아요 */
+  }
+  let rec = S.care.find(r => r.id && !isDeleted(r.id) && r.type === type && r.ts === ts && r.by === by);
+  if (!rec) {
+    rec = { id: uid(), date: date, type: type, by: by, ts: ts, updatedAt: Date.now(), fromWalk: true };
+    S.care.push(rec);
+    S.care = S.care.slice(-2000);
+  }
+  p.careId = rec.id;
+  return rec;
+}
+/* 이미 저장된 산책의 배변도 오늘의 케어에 이어준다(중복은 linkPoopToCare가 거릅니다) */
+function linkSavedWalksToCare() {
+  const now = Date.now();
+  let changed = false;
+  S.walks.forEach(w => {
+    if (!w.start || now - w.start > 3 * 86400e3) return;
+    (w.poops || []).forEach(p => {
+      if (p && p.id && !isDeleted(p.id) && !p.careId) { if (linkPoopToCare(p)) changed = true; }
+    });
+  });
+  return changed;
 }
 function undoPoop() {
   const a = S.activeWalk;
   if (!a || !(a.poops || []).length) { toast('취소할 배변 기록이 없어요'); return; }
   const p = a.poops.pop();
+  if (p && p.careId) { markDeleted(p.careId); S.care = (S.care || []).filter(r => r.id !== p.careId); }
+  if (p && p.id) markDeleted(p.id);
   a.updatedAt = Date.now();
-  save(); refreshLive();
+  save(); refreshLive(); renderCare();
   toast('마지막 ' + p.type + ' 기록을 취소했어요');
 }
 
@@ -1327,6 +1402,7 @@ function addCare(type) {
   toast((t ? t.label : '기록') + ' · ' + meLabel() + ' ' + hm(Date.now()));
 }
 function delCare(id) {
+  markDeleted(id);
   S.care = S.care.filter(r => r.id !== id);
   save(); renderCare();
 }
@@ -1819,15 +1895,22 @@ document.addEventListener('click', e => {
   const act = el.dataset.act, id = el.dataset.id;
   if (act === 'add-care') addCare(el.dataset.type);
   else if (act === 'del-care') delCare(id);
-  else if (act === 'del-snack') { S.snacks = S.snacks.filter(s => s.id !== id); save(); renderSnack(); }
+  else if (act === 'del-snack') { markDeleted(id); S.snacks = S.snacks.filter(s => s.id !== id); save(); renderSnack(); }
   else if (act === 'undo-poop-id') {
     const a = S.activeWalk;
-    if (a && a.poops) { a.poops = a.poops.filter(p => p.id !== id); a.updatedAt = Date.now(); save(); refreshLive(); }
+    if (a && a.poops) {
+      const p = a.poops.find(x => x.id === id);
+      if (p && p.careId) { markDeleted(p.careId); S.care = (S.care || []).filter(r => r.id !== p.careId); }
+      markDeleted(id);
+      a.poops = a.poops.filter(p2 => p2.id !== id);
+      a.updatedAt = Date.now(); save(); refreshLive(); renderCare();
+    }
   }
   else if (act === 'map-walk') openWalkMap(id);
   else if (act === 'gpx') downloadGpx(id);
   else if (act === 'del-walk') {
-    if (!confirm('이 산책 기록을 지울까요?')) return;
+    if (!confirm('이 산책 기록을 지울까요?\n지운 기록은 가족 폰에서도 같이 지워져요.')) return;
+    markDeleted(id);
     S.walks = S.walks.filter(w => w.id !== id); save(); renderWalk(); toast('삭제했어요');
   }
   else if (act === 'view-photo') {
@@ -1838,8 +1921,8 @@ document.addEventListener('click', e => {
     const w = S.walks.find(x => x.id === id); if (!w) return;
     openModal('<div class="modal-title">' + fmtDate(w.start) + ' 산책 사진</div><img class="modal-photo" src="' + w.photos[Number(el.dataset.i)] + '" alt="산책 사진">');
   }
-  else if (act === 'del-vax') { S.vaccines = S.vaccines.filter(v => v.id !== id); save(); renderVaccines(); }
-  else if (act === 'del-weight') { S.weights = S.weights.filter(w => w.id !== id); save(); renderWeights(); drawWeightChart(); }
+  else if (act === 'del-vax') { markDeleted(id); S.vaccines = S.vaccines.filter(v => v.id !== id); save(); renderVaccines(); }
+  else if (act === 'del-weight') { markDeleted(id); S.weights = S.weights.filter(w => w.id !== id); save(); renderWeights(); drawWeightChart(); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
@@ -1883,6 +1966,7 @@ $('#modalBody').addEventListener('click', e => {
 
 (function init() {
   applyZoom();
+  if (linkSavedWalksToCare()) save({ noPush: false });
   renderAll();
   if (!localStorage.getItem(LS_ME)) setTimeout(openMemberPicker, 400);
   loadWeather(false);
