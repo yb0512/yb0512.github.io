@@ -1015,11 +1015,12 @@
 
     if (!html) {
       html = '<div class="empty"><b>표시할 업무가 없습니다</b>위 입력창에 할 일을 적고 Enter를 누르면 선택한 날짜에 추가됩니다.</div>';
-    } else if (!total) {
-      var emptyMsg = (prefs.range === 'day' && !selCount)
-        ? longLabel(prefs.selected) + '에는 등록된 업무가 없습니다'
-        : '조건에 맞는 업무가 없습니다';
-      html = '<div class="empty"><b>' + emptyMsg + '</b>필터를 풀거나 위 입력창에 적고 Enter를 누르면 바로 추가됩니다.</div>' + html;
+    }
+    if (prefs.range === 'day' && !selCount) {
+      html = '<div class="empty" style="padding:18px 20px 16px"><b>' + longLabel(prefs.selected) +
+        '에는 등록된 업무가 없습니다</b>위 입력창에 적고 Enter를 누르면 바로 추가됩니다.</div>' + html;
+    } else if (!total && html) {
+      html = '<div class="empty" style="padding:16px 20px 14px"><b>조건에 맞는 업무가 없습니다</b>필터를 풀거나 검색어를 지워 보세요.</div>' + html;
     }
     $('#taskList').innerHTML = html;
 
