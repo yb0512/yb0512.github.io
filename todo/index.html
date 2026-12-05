@@ -474,6 +474,10 @@
   .foot-note { max-width: 1240px; margin: 0 auto; padding: 0 20px 28px; font-size: 11px; color: var(--muted); line-height: 1.6; }
   .foot-note code { font-size: 10.5px; background: var(--paper-2); padding: 1px 4px; border-radius: 4px; }
 
+  @media (max-width: 719px) {
+    .cell { min-height: 64px; }
+  }
+
   @media (max-width: 420px) {
     .brand h1 { font-size: 16px; }
     .brand p { font-size: 11px; }
@@ -992,7 +996,7 @@
       var openN = 0;
       items.forEach(function (e) { total++; if (isDone(e.task, e.date)) doneCnt++; else openN++; });
       var headCls = 'tgroup-head' + (g.kind === 'today' ? ' is-today' : '') + (g.kind === 'late' ? ' is-late' : '');
-      var cntLabel = items.length ? (openN ? openN + '건' : '완료') : '—';
+      var cntLabel = items.length ? (g.kind === 'done' ? items.length + '건' : (openN ? openN + '건' : '완료')) : '—';
       var head = '';
       if (g.date && prefs.range !== 'day') {
         head = '<div class="' + headCls + '">' +
@@ -1011,6 +1015,11 @@
 
     if (!html) {
       html = '<div class="empty"><b>표시할 업무가 없습니다</b>위 입력창에 할 일을 적고 Enter를 누르면 선택한 날짜에 추가됩니다.</div>';
+    } else if (!total) {
+      var emptyMsg = (prefs.range === 'day' && !selCount)
+        ? longLabel(prefs.selected) + '에는 등록된 업무가 없습니다'
+        : '조건에 맞는 업무가 없습니다';
+      html = '<div class="empty"><b>' + emptyMsg + '</b>필터를 풀거나 위 입력창에 적고 Enter를 누르면 바로 추가됩니다.</div>' + html;
     }
     $('#taskList').innerHTML = html;
 
@@ -1070,7 +1079,7 @@
   function renderSampleBar() {
     var n = db.tasks.filter(function (t) { return t.sample; }).length;
     if (!n) { $('#sampleBar').innerHTML = ''; return; }
-    $('#sampleBar').innerHTML = '<div class="sample-bar"><span>예시 업무 ' + n + '건이 들어 있습니다. 지우고 내 업무로 시작할 수 있어요.</span>' +
+    $('#sampleBar').innerHTML = '<div class="sample-bar"><span>예시 업무 ' + n + '건 · 지우고 내 업무로 시작</span>' +
       '<button type="button" id="btnClearSample">예시 지우기</button></div>';
   }
 
@@ -1210,7 +1219,7 @@
       '<label class="fld"><span>메모</span><textarea id="edNote" rows="3" maxlength="4000" placeholder="참고 사항·연락처·제출 기한 등"></textarea></label>' +
       '<div class="fld"><span>하위 체크리스트 <em id="edClCount"></em></span><div id="edCl"></div>' +
       '<div class="tagadd"><input type="text" id="edClInput" maxlength="200" placeholder="체크 항목 입력 후 Enter"><button type="button" id="edClAdd">추가</button></div></div>' +
-      (t.repeat ? '<div class="dialog-body" style="padding:0;font-size:11.5px;color:var(--muted)">반복 업무는 회차(날짜)별로 완료가 기록됩니다. 수정 시 이후 회차에 모두 반영됩니다.</div>' : '') +
+      (t.repeat ? '<div class="dialog-body" id="edRepeatHint" style="padding:0;font-size:11.5px;color:var(--muted)">반복 업무는 회차(날짜)별로 완료가 기록됩니다. 수정 시 이후 회차에 모두 반영됩니다.</div>' : '') +
       '</div>' +
       '<div class="sheet-foot">' +
       (isNew ? '<span class="grow"></span>' : '<button class="btn danger" id="edDel">삭제</button>') +
@@ -1307,6 +1316,12 @@
         else if (k === 'tomorrow') inp.value = addDays(TODAY, 1);
         else inp.value = '';
       });
+    });
+
+    $('#edRepeat', scrim).addEventListener('change', function () {
+      var hint = $('#edRepeatHint', scrim);
+      if (hint) hint.style.display = this.value ? '' : 'none';
+      if (this.value && !$('#edDue', scrim).value) $('#edDue', scrim).value = TODAY;
     });
 
     $('#edSave', scrim).addEventListener('click', function () {
