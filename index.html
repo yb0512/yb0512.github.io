@@ -272,6 +272,7 @@ code.small{font-size:.82rem;word-break:break-all}
   header{border-radius:0 0 1.2rem 1.2rem}
   .tabbar{max-width:760px;margin:0 auto;border-radius:1.2rem 1.2rem 0 0}
 }
+header > *{max-width:760px;margin-left:auto;margin-right:auto}
 </style>
 </head>
 <body>
@@ -656,10 +657,14 @@ function fmtDur(ms) {
   return h ? h + ':' + p2(m) + ':' + p2(ss) : p2(m) + ':' + p2(ss);
 }
 function fmtDurKo(ms) {
-  const m = Math.round(Math.max(0, ms) / 60000);
+  const s = Math.max(0, ms) / 1000;
+  if (s < 60) return Math.round(s) + '초';
+  const m = Math.round(s / 60);
   if (m < 60) return m + '분';
   return Math.floor(m / 60) + '시간 ' + (m % 60) + '분';
 }
+/* YYYY-MM-DD 만 인정 (기기·브라우저에 따라 날짜 입력이 깨질 때 대비) */
+function normDate(v) { v = String(v || '').trim(); return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
 const WD = '일월화수목금토';
 function fmtDate(ts) { const d = new Date(ts); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; }
 function todayKey(d) { const t = d ? new Date(d) : new Date(); return t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate()); }
@@ -1352,7 +1357,7 @@ function addSnack(name, kcal) {
 function renderHeartworm() {
   const h = S.heartworm || {};
   const badge = $('#hwBadge');
-  $('#hwLast').value = h.lastDate || '';
+  $('#hwLast').value = normDate(h.lastDate || '');
   $('#hwCycle').value = h.cycleDays || 30;
   if (!h.lastDate) {
     badge.innerHTML = '최근 접종일을 넣어주세요<small>넣으면 다음 예정일과 D-day가 계산돼요</small>';
@@ -1699,7 +1704,7 @@ $('#snackPresets').addEventListener('click', e => {
 });
 $('#hwLast').addEventListener('change', () => {
   S.heartworm = S.heartworm || {};
-  S.heartworm.lastDate = $('#hwLast').value; S.heartworm.updatedAt = Date.now();
+  S.heartworm.lastDate = normDate($('#hwLast').value); S.heartworm.updatedAt = Date.now();
   save(); renderHeartworm(); toast('심장사상충 접종일 저장');
 });
 $('#hwCycle').addEventListener('change', () => {
@@ -1716,7 +1721,7 @@ $('#hwToday').addEventListener('click', () => {
 $('#addVax').addEventListener('click', () => {
   const name = ($('#vaxName').value || '').trim();
   if (!name) { toast('항목 이름을 넣어주세요'); return; }
-  S.vaccines.push({ id: uid(), name: name, date: $('#vaxDate').value || '', hospital: '', updatedAt: Date.now() });
+  S.vaccines.push({ id: uid(), name: name, date: normDate($('#vaxDate').value), hospital: '', updatedAt: Date.now() });
   $('#vaxName').value = ''; $('#vaxDate').value = '';
   save(); renderVaccines(); toast('백신 항목 추가');
 });
@@ -1724,7 +1729,8 @@ $('#wDate').value = todayKey();
 $('#addWeight').addEventListener('click', () => {
   const kg = num($('#wKg').value);
   if (!(kg > 0.5 && kg < 20)) { toast('체중을 kg로 넣어주세요 (예: 2.65)'); return; }
-  const date = $('#wDate').value || todayKey();
+  const date = normDate($('#wDate').value) || todayKey();
+  if (date !== ($('#wDate').value || '')) $('#wDate').value = date;
   const ex = S.weights.find(w => w.date === date);
   if (ex) { ex.kg = kg; ex.by = ME; ex.ts = Date.now(); ex.updatedAt = Date.now(); }
   else S.weights.push({ id: uid(), date: date, kg: kg, by: ME, ts: Date.now(), updatedAt: Date.now() });
@@ -1793,14 +1799,15 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset && el.dataset.act === 'vax-date') {
     const v = S.vaccines.find(x => x.id === el.dataset.id);
-    if (v) { v.date = el.value; v.updatedAt = Date.now(); save(); renderVaccines(); }
+    if (v) { v.date = normDate(el.value); if (!v.date) el.value = ''; v.updatedAt = Date.now(); save(); renderVaccines(); }
   }
 });
 
 /* --- 1초 틱: 타이머 · 배너 --- */
 setInterval(() => {
   if (S.activeWalk) {
-    if (currentTab === 'walk') refreshLive(); else renderStatus();
+    if (currentTab === 'walk') refreshLive();
+    renderStatus();
   }
 }, 1000);
 
