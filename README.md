@@ -1,0 +1,107 @@
+# 🐾 예콩이 산책일지
+
+말티푸 **예콩이**(여아 · 2.7kg)의 산책·사료·간식·배변·백신·체중을 **온 가족(예분 · 엄마 · 아빠)** 이 함께 기록하는 웹앱입니다.
+설치 없이 휴대폰 브라우저에서 열고, 홈 화면에 추가하면 앱처럼 씁니다.
+
+- 주소: **https://yb0512.github.io/**
+- 큰 글씨 · 큰 버튼 (부모님 사용 기준), 상단 `가 100%` 버튼으로 더 크게
+- 인터넷이 없어도 기록되고, 주소만 넣으면 가족 폰과 자동 동기화
+
+## 탭 구성
+
+| 탭 | 내용 |
+|---|---|
+| 🐾 산책 | 실시간 날씨(Open-Meteo) · 산책 시작/종료 · 타이머 · 거리 · 지도 경로(Leaflet) · 배변(소변/대변·변 상태) · 산책 사진 · GPX 내려받기 |
+| 🍚 케어 | 2.7kg 맞춤 사료량 계산(RER/DER → 하루 g·한 끼 g) · 오늘의 케어 체크(누가·몇 시) · 간식 기록과 허용량(10%) |
+| 💉 건강 | 심장사상충 한 달 주기 D-day · 백신/검진 D-day · 체중 기록과 그래프 |
+| 🏥 동네 | 매탄동 산책 공원 4곳 · 수원 24시 응급 동물병원 4곳 (전화·지도 1탭) |
+| ⚙️ 설정 | 가족 동기화 주소 · 카톡 현황 복사 · JSON 백업/복구 · 글씨 크기 |
+
+## 가족 동기화 (선택, 무료)
+
+1. <https://script.google.com> → **새 프로젝트**
+2. 아래 코드를 편집기에 붙여넣기
+   (앱의 `⚙️ 설정 → 동기화 서버 만드는 법 → Apps Script 코드 복사` 버튼으로 그대로 복사할 수 있습니다)
+3. **배포 → 새 배포 → 유형: 웹 앱 / 실행: 나 / 액세스: 모든 사용자 → 배포**
+4. 나온 주소(`…/exec`)를 앱 설정 칸에 붙여넣고 **연결 테스트**
+5. 엄마·아빠 폰에도 같은 주소 입력
+
+```javascript
+/** 예콩이 산책일지 - 가족 동기화 서버 (Google Apps Script) */
+var CHUNK = 40000;
+
+function getSS_() {
+  var p = PropertiesService.getScriptProperties();
+  var id = p.getProperty('SHEET_ID');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) ss = SpreadsheetApp.create('예콩이 산책일지 데이터');
+  p.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+
+function getSheet_(ss) {
+  return ss.getSheetByName('state') || ss.insertSheet('state');
+}
+
+function doGet(e) {
+  var out = { ok: true, updated: null, state: null };
+  try {
+    var ss = getSS_(), sh = getSheet_(ss);
+    var last = sh.getLastColumn();
+    if (last > 0) {
+      var json = sh.getRange(1, 1, 1, last).getValues()[0].join("");
+      if (json) out.state = JSON.parse(json);
+      out.updated = sh.getRange(2, 1).getValue() || null;
+    }
+  } catch (err) { out.ok = false; out.error = String(err); }
+  return ContentService.createTextOutput(JSON.stringify(out))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var out;
+  try {
+    var body = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var data = JSON.parse(body);
+    var state = data.state || data;
+    var json = JSON.stringify(state);
+    var chunks = json.match(/[\s\S]{1,40000}/g) || [""];
+    var ss = getSS_(), sh = getSheet_(ss);
+    sh.clear();
+    sh.getRange(1, 1, 1, chunks.length).setNumberFormat('@').setValues([chunks]);
+    var now = new Date().toISOString();
+    sh.getRange(2, 1).setValue(now);
+    out = { ok: true, chunks: chunks.length, bytes: json.length, updated: now, state: state };
+  } catch (err) { out = { ok: false, error: String(err) }; }
+  return ContentService.createTextOutput(JSON.stringify(out))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+```
+
+- 데이터는 사용자의 구글 드라이브 시트 한 칸에 JSON으로 저장됩니다. 기록은 id 기준으로 **합쳐지므로** 두 사람이 동시에 기록해도 서로 덮어쓰지 않습니다.
+- 산책 사진은 용량 때문에 **찍은 폰에만** 저장되고 동기화되지 않습니다.
+- 동기화를 끄면 이 폰의 저장소만 사용합니다(기능은 그대로).
+
+## 파일
+
+- `index.html` — 앱 전체 (HTML/CSS/JS 한 파일, 빌드 없음)
+- `og.png` — 카톡·인스타 링크 미리보기 이미지
+
+## 고치기
+
+`index.html`을 고쳐 `main` 브랜치에 push하면 1분 안에 반영됩니다.
+
+```bash
+git clone https://github.com/yb0512/yb0512.github.io.git
+cd yb0512.github.io
+# index.html 수정
+git commit -am "내용 수정"
+git push
+```
+
+## 참고
+
+- 지도: OpenStreetMap + Leaflet / 날씨: Open-Meteo / 그래프: Chart.js — 모두 무료, API 키 없음
+- 예콩이 알러지: **오리 · 돼지 · 닭 · 칠면조 · 양** (간식 고를 때 확인)
+- 다이어트 목표: 2.7kg → 2.4~2.45kg, 하루 140~145kcal
