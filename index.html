@@ -129,6 +129,30 @@ main{max-width:760px;margin:0 auto;padding:.85rem .8rem 1rem}
 .intake-legend .dot{display:inline-block;width:.62rem;height:.62rem;border-radius:50%;margin-right:.25rem}
 .intake-legend .dot.food{background:var(--accent)}
 .intake-legend .dot.snack{background:#F2B441}
+.intake-bar i.kg{background:#7C6BE0}
+.intake-legend .dot.kg{background:#7C6BE0}
+
+/* ===== 유치원 고정 루틴 ===== */
+.kg-card{border:1.5px solid #E4DDF9;background:linear-gradient(180deg,#FBFAFF,#fff)}
+.kg-head{display:flex;align-items:center;gap:.4rem;font-size:1.02rem;font-weight:900;color:#4B3E8F;flex-wrap:wrap;line-height:1.35}
+.kg-badge{font-size:.83rem;font-weight:800;background:#EDE9FF;color:#4B3E8F;border-radius:999px;padding:.2rem .55rem;white-space:nowrap}
+.kg-items{font-size:.93rem;font-weight:700;color:#5B5280;margin-top:.35rem;line-height:1.45}
+.kg-sum{font-size:.87rem;color:var(--muted);margin-top:.3rem;line-height:1.4}
+.kg-acts{margin-top:.6rem}
+.kg-acts .btn{min-height:2.9rem;font-size:.95rem}
+details.kg-set>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.35rem;font-size:1.02rem;font-weight:900;flex-wrap:wrap}
+details.kg-set>summary::-webkit-details-marker{display:none}
+details.kg-set>summary::after{content:'▾';margin-left:auto;color:var(--muted);font-weight:900}
+details.kg-set[open]>summary::after{content:'▴'}
+details.kg-set>summary .sub{font-size:.84rem;font-weight:700;color:var(--muted)}
+.kg-sub{font-size:.9rem;font-weight:800;color:#6F6157;margin-top:.85rem}
+.kg-sub .sub{font-size:.8rem;font-weight:700;color:var(--muted)}
+.kg-switch{display:flex;align-items:center;gap:.5rem;font-size:1rem;font-weight:800;margin-top:.8rem}
+.kg-switch input{width:1.4rem;height:1.4rem;accent-color:#7C6BE0;flex:none}
+.kg-item{display:grid;grid-template-columns:1fr 5rem 2.7rem;gap:.4rem;align-items:center;margin-top:.45rem}
+.kg-item input{min-height:2.9rem;border:1.5px solid var(--line);border-radius:.8rem;padding:.4rem .6rem;background:#FFFDFB;font-weight:700;width:100%;min-width:0}
+.kg-item input.kg-kcal{text-align:right;padding-right:.45rem}
+.kg-item .rec-chip{justify-self:center}
 .snack-db{border-top:1px dashed var(--line);margin-top:.9rem;padding-top:.2rem}
 #snackDbList button{font-size:.9rem}
 
@@ -375,12 +399,31 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
     <div class="card">
       <div class="card-title">🍽️ 오늘 하루 섭취 <span class="sub" id="dailySub">사료 + 간식</span></div>
       <div class="calc-row" style="margin-top:.15rem"><span>오늘 총 섭취</span><b id="dailyTotal">0 / 140 kcal</b></div>
-      <div class="intake-bar" style="margin:.45rem 0 .5rem"><i class="food" id="dailyFoodBar" style="width:0%"></i><i class="snack" id="dailySnackBar" style="width:0%"></i></div>
+      <div class="intake-bar" style="margin:.45rem 0 .5rem"><i class="food" id="dailyFoodBar" style="width:0%"></i><i class="snack" id="dailySnackBar" style="width:0%"></i><i class="kg" id="dailyKgBar" style="width:0%"></i></div>
       <div class="intake-legend">
         <span><i class="dot food"></i>사료 <b id="dailyFood">0</b> kcal <small id="dailyMeals">(0끼 기록)</small></span>
         <span><i class="dot snack"></i>간식 <b id="dailySnack">0</b> kcal</span>
+        <span id="dailyKgLegend" class="hidden"><i class="dot kg"></i>유치원 <b id="dailyKg">0</b> kcal</span>
       </div>
       <div class="hint" id="dailyHint">권장 칼로리 안에서 먹고 있어요.</div>
+    </div>
+
+    <div class="card kg-card" id="kgBannerCard">
+      <div id="kgBanner"></div>
+    </div>
+
+    <div class="card kg-card">
+      <details class="kg-set">
+        <summary>🎒 유치원 고정 루틴 설정 <span class="sub" id="kgSummary">월·화·목·금 · 85 kcal</span></summary>
+        <label class="kg-switch"><input type="checkbox" id="kgEnabled"> 유치원 고정 루틴 사용</label>
+        <div class="kg-sub">등원 요일</div>
+        <div class="chips" id="kgDays"></div>
+        <div class="kg-sub">유치원에서 먹는 고정 메뉴 <span class="sub">이름·kcal 수정 가능</span></div>
+        <div id="kgItems"></div>
+        <button class="btn btn-ghost" id="kgAddItem" style="margin-top:.45rem">＋ 메뉴 추가</button>
+        <div class="calc-row" style="margin-top:.55rem"><span>유치원 총 kcal</span><b id="kgTotal">85 kcal</b></div>
+        <p class="hint">등원 요일(기본 <b>월·화·목·금</b>)에는 유치원 급여가 <b>오늘 총 섭취</b>에 자동으로 더해져요. 그날 가지 않으면 위의 <b>오늘 휴원 / 안 감</b>을 누르면 돼요.<br>‘아침 사료 1끼’는 케어 탭에서 <b>아침 사료</b>를 체크하면 두 번 더하지 않아요.</p>
+      </details>
     </div>
 
     <div class="card">
@@ -425,15 +468,17 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
 
     <div class="card">
       <div class="card-title">🍠 오늘 간식 <span class="sub">누가 얼마나 줬는지</span></div>
+      <p class="hint" style="margin-top:0">⭐ 예콩이가 먹는 <b>고정 간식 7종</b> — 누르면 바로 기록돼요.</p>
       <div class="chips" id="snackPresets">
-        <button data-snack="고구마" data-kcal="10">🍠 고구마 <small class="kcal-ref">1조각 ~10kcal</small></button>
-        <button data-snack="북어트릿" data-kcal="5">🐟 북어트릿 <small class="kcal-ref">1개 ~5kcal</small></button>
-        <button data-snack="덴탈껌" data-kcal="25">🦷 덴탈껌 <small class="kcal-ref">1개 ~25kcal</small></button>
-        <button data-snack="소고기육포" data-kcal="12">🥩 소고기육포 <small class="kcal-ref">1조각 ~12kcal</small></button>
-        <button data-snack="물개펠릿" data-kcal="8">🐾 물개펠릿 <small class="kcal-ref">1개 ~8kcal</small></button>
-        <button data-snack="브로콜리" data-kcal="3">🥦 브로콜리 <small class="kcal-ref">1조각 ~3kcal</small></button>
+        <button data-snack="프로덴 덴탈케어본(혼합야채)" data-kcal="49">🦷 프로덴 덴탈케어본 <small class="kcal-ref">1개 ~49kcal<br>하루 권장 1/3개</small></button>
+        <button data-snack="골드로니 순살스틱(소고기)" data-kcal="12">🥩 골드로니 순살스틱 <small class="kcal-ref">1스틱 ~12kcal<br>하루 권장 1스틱</small></button>
+        <button data-snack="진짜육포 한우 미니" data-kcal="5">🥓 진짜육포 한우 미니 <small class="kcal-ref">1알 ~5kcal<br>하루 권장 2~3알</small></button>
+        <button data-snack="ZEAL 쇠고기 져키" data-kcal="19">🍖 ZEAL 쇠고기 져키 <small class="kcal-ref">1조각 ~19kcal<br>하루 권장 1/2~1조각</small></button>
+        <button data-snack="ZEAL 송아지 갈비뼈" data-kcal="65">🦴 ZEAL 송아지 갈비뼈 <small class="kcal-ref">1대 ~65kcal<br>하루 권장 1/4대</small></button>
+        <button data-snack="바야 송아지 목뼈" data-kcal="45">🦴 바야 송아지 목뼈 <small class="kcal-ref">1개 ~45kcal<br>하루 권장 1/3개</small></button>
+        <button data-snack="삶은 브로콜리" data-kcal="3">🥦 삶은 브로콜리 <small class="kcal-ref">1~2송이 ~3kcal<br>하루 권장 3~5송이</small></button>
       </div>
-      <p class="hint" style="margin-top:.35rem">버튼에 적힌 kcal은 <b>1개·1조각 기준 대략값</b>이에요. 기록한 뒤 숫자를 눌러 실제 양으로 고칠 수 있어요.</p>
+      <p class="hint" style="margin-top:.35rem">버튼에 적힌 kcal은 <b>1개·1조각 기준 대략값</b>이에요. 기록한 뒤 숫자를 눌러 실제 양으로 고칠 수 있어요.<br>‘하루 권장’은 2.7kg 기준 <b>하루 간식 허용량 약 14kcal(권장 섭취량의 10%)</b>를 넘지 않는 양이에요.</p>
 
       <div class="snack-db">
         <div class="card-title" style="font-size:1.02rem;margin-top:.9rem">🔎 강아지 안전 간식 칼로리 찾기 <span class="sub">모르면 여기서 골라요</span></div>
@@ -760,6 +805,18 @@ function freshState() {
     ],
     heartworm: { lastDate: '', cycleDays: 30, updatedAt: 0 },
     settings: { petKg: 2.7, factor: 1.2, feedKcal: 360, targetKcal: 140, updatedAt: 0 },
+    /* 유치원 고정 루틴 — 등원 요일에 유치원 급여를 오늘 총 섭취에 자동 반영 */
+    kindergarten: {
+      enabled: true,
+      label: '유치원 급여 (아침 사료 + 진짜육포)',
+      days: [1, 2, 4, 5],
+      items: [
+        { id: 'kgfeed1', name: '아침 사료 1끼', kcal: 70, meal: 'feed1' },
+        { id: 'kgjerky', name: '진짜육포 한우 미니', kcal: 15, meal: null }
+      ],
+      updatedAt: 0
+    },
+    kindergartenOff: {},
     deleted: {},
     activeWalk: null
   };
@@ -777,6 +834,7 @@ function loadState() {
   if (!s.settings) s.settings = d.settings;
   if (!s.heartworm) s.heartworm = d.heartworm;
   if (!s.deleted || typeof s.deleted !== 'object' || Array.isArray(s.deleted)) s.deleted = {};
+  normalizeKindergarten(s, d);
   return s;
 }
 
@@ -866,6 +924,20 @@ function mergeStates(local, remote) {
   });
   if (remote.settings && (remote.settings.updatedAt || 0) > ((out.settings || {}).updatedAt || 0)) out.settings = remote.settings;
   if (remote.heartworm && (remote.heartworm.updatedAt || 0) > ((out.heartworm || {}).updatedAt || 0)) out.heartworm = remote.heartworm;
+  /* 유치원 설정은 통째로 최신 updatedAt 우선 */
+  if (remote.kindergarten && (num(remote.kindergarten.updatedAt) || 0) > (num((out.kindergarten || {}).updatedAt) || 0)) {
+    out.kindergarten = JSON.parse(JSON.stringify(remote.kindergarten));
+  }
+  /* 날짜별 휴원/특별등원 기록은 날짜별로 최신 ts 우선(묘비와 같이 합칩니다) */
+  const kgo = Object.assign({}, (out.kindergartenOff && typeof out.kindergartenOff === 'object' && !Array.isArray(out.kindergartenOff)) ? out.kindergartenOff : {});
+  const rkgo = (remote.kindergartenOff && typeof remote.kindergartenOff === 'object' && !Array.isArray(remote.kindergartenOff)) ? remote.kindergartenOff : {};
+  Object.keys(rkgo).forEach(dk => {
+    const b = kgOffRec(rkgo[dk]); if (!b) return;
+    const a = kgOffRec(kgo[dk]);
+    if (!a || (b.ts || 0) > (a.ts || 0)) kgo[dk] = { off: b.off, ts: b.ts || 0 };
+  });
+  out.kindergartenOff = kgo;
+  normalizeKindergarten(out, freshState());
   const la = out.activeWalk, ra = (remote.activeWalk && !del[remote.activeWalk.id]) ? remote.activeWalk : null;
   if (!la || del[la.id]) out.activeWalk = ra || null;
   else if (ra && ra.id !== la.id) {
@@ -1397,6 +1469,14 @@ function derived() {
    예콩이 알러지(오리·돼지·닭·칠면조·양) 재료는 목록에서 뺐어요
    ========================================================= */
 const SNACK_DB = [
+  /* ⭐ 예콩이 고정 간식 7종 — 맨 앞에 나오게 */
+  { n: '프로덴 덴탈케어본(혼합야채)', u: '1개', k: 49, c: '고정 간식', i: '🦷', r: '권장 1/3개' },
+  { n: '골드로니 순살스틱(소고기)', u: '1스틱', k: 12, c: '고정 간식', i: '🥩', r: '권장 1스틱' },
+  { n: '진짜육포 한우 미니', u: '1알', k: 5, c: '고정 간식', i: '🥓', r: '권장 2~3알' },
+  { n: 'ZEAL 쇠고기 져키', u: '1조각', k: 19, c: '고정 간식', i: '🍖', r: '권장 1/2~1조각' },
+  { n: 'ZEAL 송아지 갈비뼈', u: '1대', k: 65, c: '고정 간식', i: '🦴', r: '권장 1/4대' },
+  { n: '바야 송아지 목뼈', u: '1개', k: 45, c: '고정 간식', i: '🦴', r: '권장 1/3개' },
+  { n: '삶은 브로콜리', u: '1~2송이', k: 3, c: '고정 간식', i: '🥦', r: '권장 3~5송이' },
   { n: '사과', u: '1조각', k: 12, c: '과일', i: '🍎' },
   { n: '배', u: '1조각', k: 15, c: '과일', i: '🍐' },
   { n: '바나나', u: '1조각', k: 10, c: '과일', i: '🍌' },
@@ -1434,11 +1514,11 @@ function renderSnackDb(q) {
   const items = SNACK_DB.filter(x => !key || x.n.indexOf(key) >= 0 || x.c.indexOf(key) >= 0);
   box.innerHTML = items.length ? items.map(x =>
     '<button data-db="' + esc(x.n) + '">' + x.i + ' ' + esc(x.n) + ' ' + esc(x.u) +
-    ' <small class="kcal-ref">~' + Math.round(x.k * snackPortion) + 'kcal</small></button>'
+    ' <small class="kcal-ref">~' + Math.round(x.k * snackPortion) + 'kcal' + (x.r ? ' · ' + esc(x.r) : '') + '</small></button>'
   ).join('') : '<p class="empty">찾는 간식이 없어요. 위의 직접 입력 칸에 이름과 kcal을 넣어 기록해 주세요.</p>';
 }
 
-/* 오늘 하루 섭취(사료 + 간식) 계산 */
+/* 오늘 하루 섭취(사료 + 간식 + 유치원) 계산 */
 function todayIntake() {
   const d = derived();
   const today = todayKey();
@@ -1446,7 +1526,9 @@ function todayIntake() {
   const meals = S.care.filter(r => r.date === today && (r.type === 'feed1' || r.type === 'feed2')).length;
   const foodKcal = perMeal * Math.min(2, meals);
   const snackKcal = S.snacks.filter(s => s.date === today).reduce((a, s) => a + (num(s.kcal) || 0), 0);
-  return { target: d.daily, perMeal: perMeal, meals: meals, foodKcal: foodKcal, snackKcal: snackKcal, total: foodKcal + snackKcal };
+  const kg = kgBreakdown();
+  const kgKcal = kg.applied ? kg.appliedKcal : 0;
+  return { target: d.daily, perMeal: perMeal, meals: meals, foodKcal: foodKcal, snackKcal: snackKcal, kgKcal: kgKcal, total: foodKcal + snackKcal + kgKcal };
 }
 function renderDailyIntake() {
   const box = $('#dailyTotal');
@@ -1455,13 +1537,17 @@ function renderDailyIntake() {
   const target = t.target || 0;
   const foodW = target > 0 ? Math.min(100, t.foodKcal / target * 100) : 0;
   const snackW = target > 0 ? Math.min(100 - foodW, t.snackKcal / target * 100) : 0;
+  const kgW = target > 0 ? Math.max(0, Math.min(100 - foodW - snackW, t.kgKcal / target * 100)) : 0;
   box.textContent = Math.round(t.total) + ' / ' + Math.round(target) + ' kcal';
   $('#dailySub').textContent = '권장 ' + Math.round(target) + ' kcal 기준';
   $('#dailyFood').textContent = Math.round(t.foodKcal);
   $('#dailySnack').textContent = Math.round(t.snackKcal);
   $('#dailyMeals').textContent = '(' + t.meals + '끼 기록)';
+  if ($('#dailyKg')) $('#dailyKg').textContent = Math.round(t.kgKcal);
+  if ($('#dailyKgLegend')) $('#dailyKgLegend').classList.toggle('hidden', !(t.kgKcal > 0));
   $('#dailyFoodBar').style.width = foodW.toFixed(1) + '%';
   $('#dailySnackBar').style.width = snackW.toFixed(1) + '%';
+  if ($('#dailyKgBar')) $('#dailyKgBar').style.width = kgW.toFixed(1) + '%';
   const diff = Math.round(t.total - target);
   let msg;
   if (!t.meals && !t.snackKcal) msg = '아침·저녁 사료를 체크하면 사료 kcal도 함께 계산돼요.';
@@ -1514,6 +1600,7 @@ function renderCare() {
       '<button class="add-btn" data-act="add-care" data-type="' + t.id + '">기록</button></div>';
   }).join('');
   renderSnack();
+  renderKindergarten();
 }
 function addCare(type) {
   S.care.push({ id: uid(), date: todayKey(), type: type, by: ME, ts: Date.now(), updatedAt: Date.now() });
@@ -1556,6 +1643,138 @@ function addSnack(name, kcal) {
   S.snacks = S.snacks.slice(-2000);
   save(); renderSnack();
   toast('🍠 ' + n + ' 기록 · ' + meLabel());
+}
+
+/* =========================================================
+   유치원 고정 루틴 — 등원 요일 자동 반영 + 날짜별 휴원/특별등원
+   ========================================================= */
+const KG_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const KG_DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
+/* 저장 모양: kindergartenOff['YYYY-MM-DD'] = { off: true|false, ts }  (날짜별 최신 ts 우선으로 합침) */
+function kgOffRec(v) {
+  if (!v) return null;
+  if (v === true) return { off: true, ts: 0 };
+  if (typeof v === 'object') return { off: !!v.off, ts: num(v.ts) };
+  return null;
+}
+function normalizeKindergarten(s, d) {
+  if (!s || typeof s !== 'object') return;
+  const kg = s.kindergarten;
+  if (!kg || typeof kg !== 'object' || Array.isArray(kg)) s.kindergarten = d.kindergarten;
+  else {
+    kg.enabled = kg.enabled === undefined ? true : !!kg.enabled;
+    kg.days = Array.isArray(kg.days)
+      ? Array.from(new Set(kg.days.map(Number).filter(n => n >= 0 && n <= 6))).sort((a, b) => a - b)
+      : d.kindergarten.days.slice();
+    if (typeof kg.label !== 'string' || !kg.label.trim()) kg.label = d.kindergarten.label;
+    kg.items = Array.isArray(kg.items) ? kg.items.filter(it => it && typeof it === 'object').map(it => ({
+      id: it.id || 'kg' + uid(),
+      name: String(it.name == null ? '' : it.name).slice(0, 60),
+      kcal: clamp(num(it.kcal), 0, 900),
+      meal: (it.meal === 'feed1' || it.meal === 'feed2') ? it.meal : null
+    })) : d.kindergarten.items.map(x => Object.assign({}, x));
+    kg.updatedAt = num(kg.updatedAt);
+  }
+  if (!s.kindergartenOff || typeof s.kindergartenOff !== 'object' || Array.isArray(s.kindergartenOff)) s.kindergartenOff = {};
+  pruneKgOff(s);
+}
+function pruneKgOff(s) {
+  const map = (s && s.kindergartenOff) || {};
+  const lim = Date.now() - 120 * 86400000;
+  Object.keys(map).forEach(k => {
+    const rec = kgOffRec(map[k]);
+    if (!rec || (rec.ts && rec.ts < lim)) delete map[k];
+  });
+}
+function kgDaysLabel(kg) {
+  const days = (kg && kg.days) || [];
+  return KG_DOW_ORDER.filter(d => days.indexOf(d) >= 0).map(d => KG_DOW[d]).join('·') || '없음';
+}
+function kgTotalKcal(kg) { return ((kg && kg.items) || []).reduce((a, it) => a + (num(it.kcal) || 0), 0); }
+function kgBreakdown() {
+  const kg = S.kindergarten || {};
+  const today = todayKey();
+  const dow = new Date().getDay();
+  const scheduled = ((kg.days) || []).indexOf(dow) >= 0;
+  const rec = kgOffRec((S.kindergartenOff || {})[today]);
+  /* 오늘 기록이 있으면 그게 우선, 없으면 등원 요일대로 */
+  const attending = rec ? !rec.off : scheduled;
+  const enabled = kg.enabled !== false;
+  const items = ((kg.items) || []).map(it => ({
+    name: it.name || '유치원 급여',
+    kcal: num(it.kcal),
+    meal: it.meal || null,
+    skipped: !!(it.meal && S.care.some(r => r.date === today && r.type === it.meal))
+  }));
+  const total = items.reduce((a, it) => a + it.kcal, 0);
+  const appliedKcal = items.reduce((a, it) => a + (it.skipped ? 0 : it.kcal), 0);
+  return { enabled: enabled, scheduled: scheduled, attending: attending, dow: dow, items: items, total: total, appliedKcal: appliedKcal, applied: enabled && attending };
+}
+function setKgAttend(attend) {
+  const today = todayKey();
+  S.kindergartenOff = S.kindergartenOff || {};
+  S.kindergartenOff[today] = { off: !attend, ts: Date.now() };
+  pruneKgOff(S);
+  save();
+  renderKindergarten(); renderSnack(); renderSettings();
+  toast(attend ? '🎒 오늘 유치원 가는 날로 바꿨어요' : '🎒 오늘 휴원 — 유치원 급여를 뺐어요');
+}
+function renderKgBanner() {
+  const box = $('#kgBanner');
+  if (!box) return;
+  const kg = S.kindergarten || {};
+  const t = kgBreakdown();
+  if (!t.enabled) {
+    box.innerHTML = '<div class="kg-head">🎒 유치원 루틴 <span class="kg-badge">꺼짐</span></div>' +
+      '<div class="kg-sum">아래 설정에서 켜면 등원 요일에 유치원 급여가 자동으로 더해져요.</div>';
+    return;
+  }
+  if (!t.attending) {
+    box.innerHTML = '<div class="kg-head">' + (t.scheduled ? '🎒 유치원 안 감' : '🎒 오늘은 유치원 안 가는 날') +
+      ' <span class="kg-badge">' + KG_DOW[t.dow] + '요일</span></div>' +
+      '<div class="kg-sum">' + (t.scheduled ? '오늘은 유치원 급여를 빼고 계산해요.' : '등원 요일: ' + kgDaysLabel(kg)) + '</div>' +
+      '<div class="kg-acts"><button class="btn btn-ghost" data-act="kg-on">' + (t.scheduled ? '다시 켜기' : '오늘 특별 등원') + '</button></div>';
+    return;
+  }
+  const parts = t.items.map(it => esc(it.name) + ' ' + Math.round(it.kcal) + 'kcal' + (it.skipped ? ' (케어에 체크됨·중복 없음)' : '')).join(' + ');
+  const note = t.items.some(it => it.skipped) ? ' · 아침 사료는 케어 체크와 겹치지 않게 뺐어요' : '';
+  box.innerHTML = '<div class="kg-head">🎒 오늘 유치원 가는 날 <span class="kg-badge">자동 반영 +' + Math.round(t.appliedKcal) + ' kcal</span></div>' +
+    '<div class="kg-items">' + (parts || '메뉴 없음') + '</div>' +
+    '<div class="kg-sum">' + esc(kg.label || '') + note + '</div>' +
+    '<div class="kg-acts"><button class="btn btn-ghost" data-act="kg-off">오늘 휴원 / 안 감</button></div>';
+}
+function paintKgSummary() {
+  const kg = S.kindergarten || {};
+  const tot = $('#kgTotal'); if (tot) tot.textContent = Math.round(kgTotalKcal(kg)) + ' kcal';
+  const sum = $('#kgSummary'); if (sum) sum.textContent = kgDaysLabel(kg) + ' · ' + Math.round(kgTotalKcal(kg)) + ' kcal';
+}
+function renderKgSettings() {
+  const kg = S.kindergarten || {};
+  const en = $('#kgEnabled');
+  if (en) en.checked = kg.enabled !== false;
+  const daysBox = $('#kgDays');
+  if (daysBox) daysBox.innerHTML = KG_DOW_ORDER.map(d =>
+    '<button data-kgday="' + d + '"' + (((kg.days) || []).indexOf(d) >= 0 ? ' class="on"' : '') + '>' + KG_DOW[d] + '</button>'
+  ).join('');
+  const box = $('#kgItems');
+  if (box) box.innerHTML = ((kg.items) || []).length ? kg.items.map(it =>
+    '<div class="kg-item">' +
+    '<input class="kg-name" data-kgitem="' + esc(it.id) + '" value="' + esc(it.name) + '" placeholder="메뉴 이름 (예: 아침 사료 1끼)" aria-label="유치원 메뉴 이름">' +
+    '<input class="kg-kcal" data-kgitem="' + esc(it.id) + '" type="number" inputmode="numeric" min="0" max="900" value="' + (num(it.kcal) > 0 ? num(it.kcal) : '') + '" placeholder="kcal" aria-label="유치원 메뉴 kcal">' +
+    '<button class="rec-chip" data-act="kg-del-item" data-id="' + esc(it.id) + '" aria-label="메뉴 빼기">✕</button>' +
+    '</div>'
+  ).join('') : '<p class="empty">메뉴가 없어요. [+ 메뉴 추가]로 넣어 주세요.</p>';
+  paintKgSummary();
+}
+function renderKindergarten() { renderKgBanner(); renderKgSettings(); }
+function kgDelItem(id) {
+  const kg = S.kindergarten;
+  if (!kg) return;
+  if (!confirm('이 유치원 메뉴를 뺄까요?')) return;
+  kg.items = (kg.items || []).filter(it => it.id !== id);
+  kg.updatedAt = Date.now();
+  save(); renderKindergarten(); renderSnack();
+  toast('유치원 메뉴를 뺐어요');
 }
 
 /* =========================================================
@@ -1856,6 +2075,11 @@ function kakaoText() {
     const who = Array.from(new Set(sn.map(s => (s.by === '나' ? '나' : s.by)))).join(', ');
     lines.push('간식 ' + sn.length + '건' + (kcal ? ' ' + kcal + 'kcal' : '') + ' (' + who + ')');
   }
+  const kgb = kgBreakdown();
+  if (kgb.enabled && kgb.attending && kgb.appliedKcal > 0) {
+    const kgParts = kgb.items.filter(it => !it.skipped && it.kcal > 0).map(it => it.name + ' ' + Math.round(it.kcal) + 'kcal').join(' + ');
+    lines.push('🎒 유치원 급여 ' + Math.round(kgb.appliedKcal) + 'kcal' + (kgParts ? ' (' + kgParts + ')' : ''));
+  }
   const wt = S.weights.slice().filter(w => normDate(w.date) && num(w.kg) > 0).sort((x, y) => (x.date < y.date ? 1 : -1))[0];
   if (wt) lines.push('체중 ' + Number(wt.kg).toFixed(2) + 'kg (' + wt.date + ')');
   const h = S.heartworm || {};
@@ -1964,6 +2188,36 @@ $('#snackDbList').addEventListener('click', e => {
   const kcal = Math.round(item.k * snackPortion * 10) / 10;
   addSnack(item.n, kcal);
 });
+/* --- 유치원 고정 루틴 --- */
+$('#kgEnabled').addEventListener('change', () => {
+  S.kindergarten = S.kindergarten || {};
+  S.kindergarten.enabled = $('#kgEnabled').checked;
+  S.kindergarten.updatedAt = Date.now();
+  save(); renderKindergarten(); renderSnack();
+  toast(S.kindergarten.enabled ? '🎒 유치원 루틴을 켰어요' : '🎒 유치원 루틴을 껐어요');
+});
+$('#kgDays').addEventListener('click', e => {
+  const b = e.target.closest('button[data-kgday]');
+  if (!b) return;
+  const d = Number(b.dataset.kgday);
+  const kg = S.kindergarten = S.kindergarten || {};
+  kg.days = kg.days || [];
+  const i = kg.days.indexOf(d);
+  if (i >= 0) kg.days.splice(i, 1); else kg.days.push(d);
+  kg.days.sort((a, b2) => a - b2);
+  kg.updatedAt = Date.now();
+  save(); renderKindergarten(); renderSnack();
+});
+$('#kgAddItem').addEventListener('click', () => {
+  const kg = S.kindergarten = S.kindergarten || {};
+  kg.items = kg.items || [];
+  if (kg.items.length >= 6) { toast('메뉴는 6개까지 넣을 수 있어요'); return; }
+  kg.items.push({ id: 'kg' + uid(), name: '', kcal: 0, meal: null });
+  kg.updatedAt = Date.now();
+  save(); renderKindergarten(); renderSnack();
+  const inputs = $$('#kgItems .kg-name');
+  if (inputs.length) inputs[inputs.length - 1].focus();
+});
 $('#hwLast').addEventListener('change', () => {
   S.heartworm = S.heartworm || {};
   S.heartworm.lastDate = normDate($('#hwLast').value); S.heartworm.updatedAt = Date.now();
@@ -2065,6 +2319,9 @@ document.addEventListener('click', e => {
   }
   else if (act === 'del-vax') { markDeleted(id); S.vaccines = S.vaccines.filter(v => v.id !== id); save(); renderVaccines(); }
   else if (act === 'del-weight') { markDeleted(id); S.weights = S.weights.filter(w => w.id !== id); save(); renderWeights(); drawWeightChart(); }
+  else if (act === 'kg-off') setKgAttend(false);
+  else if (act === 'kg-on') setKgAttend(true);
+  else if (act === 'kg-del-item') kgDelItem(id);
 });
 document.addEventListener('change', e => {
   const el = e.target;
@@ -2081,6 +2338,17 @@ document.addEventListener('change', e => {
   if (el.dataset && el.dataset.act === 'vax-date') {
     const v = S.vaccines.find(x => x.id === el.dataset.id);
     if (v) { v.date = normDate(el.value); if (!v.date) el.value = ''; v.updatedAt = Date.now(); save(); renderVaccines(); }
+  }
+  if (el.classList && (el.classList.contains('kg-name') || el.classList.contains('kg-kcal'))) {
+    const kg = S.kindergarten = S.kindergarten || {};
+    const it = (kg.items || []).find(x => x.id === el.dataset.kgitem);
+    if (it) {
+      if (el.classList.contains('kg-name')) it.name = String(el.value || '').slice(0, 60);
+      else { it.kcal = clamp(num(el.value), 0, 900); el.value = it.kcal > 0 ? it.kcal : ''; }
+      kg.updatedAt = Date.now();
+      save();
+      paintKgSummary(); renderKgBanner(); renderSnack();
+    }
   }
 });
 
