@@ -555,7 +555,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
   <!-- ============ 탭 5 설정 ============ -->
   <section id="tab-setting" class="tab">
     <div class="card">
-      <div class="card-title">👨‍👩‍👧 가족 실시간 동기화 <span class="sub">선택</span></div>
+      <div class="card-title">👨‍👩‍👧 가족 실시간 동기화 <span class="sub">자동</span></div>
       <label class="field">Google Apps Script 웹훅 주소
         <input id="webhookUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
       </label>
@@ -563,7 +563,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
         <button class="btn btn-ok" id="testSync">🔌 연결 테스트</button>
         <button class="btn btn-accent" id="syncNow">🔄 지금 동기화</button>
       </div>
-      <div class="sync-state" id="syncStatus">주소를 넣지 않아도 이 폰에 저장되고 정상 작동해요.</div>
+      <div class="sync-state" id="syncStatus">가족 동기화가 기본으로 켜져 있어요. 주소를 넣지 않아도 엄마·아빠 폰과 자동으로 맞춰져요.</div>
       <details>
         <summary>📜 동기화 서버 만드는 법 (5분, 무료)</summary>
         <ol>
@@ -575,7 +575,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
         </ol>
         <button class="btn btn-ghost" id="copyScript" style="margin-top:.6rem">📜 Apps Script 코드 복사</button>
       </details>
-      <p class="hint">동기화를 켜면 산책 기록·케어·간식·백신·체중이 가족 폰에 함께 보여요. 사진은 용량 때문에 <b>찍은 폰에만</b> 저장돼요.</p>
+      <p class="hint">동기화가 켜져 있어요. 산책 기록·케어·간식·백신·체중이 가족 폰에 함께 보여요. 사진은 용량 때문에 <b>찍은 폰에만</b> 저장돼요. 주소 칸을 지우면 동기화를 끌 수 있어요.</p>
     </div>
 
     <div class="card">
@@ -642,6 +642,8 @@ window.addEventListener('unhandledrejection', function (e) { (window.YK_ERRS = w
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const LS_STATE = 'yk_state_v1', LS_ME = 'yk_me', LS_WEBHOOK = 'yk_webhook', LS_ZOOM = 'yk_zoom', LS_DEV = 'yk_device';
+/* 가족 동기화 기본 주소 — 비워 두면 이 주소로 자동 연결돼요(엄마·아빠 폰도 주소 입력 없이 바로 공유) */
+const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbyhWsxxthRz8MpmIr2o-rdIUFI61fF956ZQK5Q7HPbwkJdpleLTq6ZHhXu37RG997To/exec';
 const DEVICE = (() => { let d = localStorage.getItem(LS_DEV); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 9); localStorage.setItem(LS_DEV, d); } return d; })();
 const HOME = { lat: 37.2667, lng: 127.0561, label: '매탄동' };
 
@@ -779,7 +781,12 @@ function mergeStates(local, remote) {
     (Array.isArray(remote[k]) ? remote[k] : []).forEach(r => {
       if (!r || !r.id) return;
       const cur = map.get(r.id);
-      if (!cur || (r.updatedAt || 0) > (cur.updatedAt || 0)) map.set(r.id, r);
+      if (!cur || (r.updatedAt || 0) > (cur.updatedAt || 0)) {
+        let next = r;
+        /* 사진은 동기화에 안 실리므로, 합칠 때 이미 이 폰에 있던 사진은 잃지 않게 유지 */
+        if (cur && (cur.photos || []).length && !(r.photos || []).length) next = Object.assign({}, r, { photos: cur.photos });
+        map.set(r.id, next);
+      }
     });
     out[k] = Array.from(map.values());
   });
@@ -1434,8 +1441,16 @@ function renderHealth() {
 /* =========================================================
    10. 설정 · 동기화
    ========================================================= */
-let webhook = (localStorage.getItem(LS_WEBHOOK) || '').trim();
-let syncing = false, pushT = null, lastSync = 0, lastSyncErr = '';
+const SYNC_OFF = 'off';
+let webhook = (() => {
+  const v = localStorage.getItem(LS_WEBHOOK);
+  if (v === null) { try { localStorage.setItem(LS_WEBHOOK, DEFAULT_SYNC_URL); } catch (e) { } return DEFAULT_SYNC_URL; }
+  if (v === SYNC_OFF) return '';
+  return v.trim() || DEFAULT_SYNC_URL;
+})();
+let syncing = false, pushT = null, lastSync = 0, lastSyncErr = '', lastTry = 0, pendingSync = false;
+const SYNC_MIN_GAP = 8000;
+const usingDefaultSync = () => !!webhook && webhook === DEFAULT_SYNC_URL;
 
 function setSyncStatus(msg, cls) {
   const el = $('#syncStatus');
@@ -1451,9 +1466,10 @@ function renderSettings() {
   $('#stWeights').textContent = S.weights.length + '건';
   $('#stPhotos').textContent = allPhotos().length + '장';
   $('#stSync').textContent = lastSync ? hm(lastSync) : '–';
-  if (!webhook) setSyncStatus('주소를 넣지 않아도 이 폰에 저장되고 정상 작동해요.');
+  if (!webhook) setSyncStatus('동기화를 껐어요. 기록은 이 폰에만 저장돼요.');
   else if (lastSyncErr) setSyncStatus(lastSyncErr, 'err');
-  else if (lastSync) setSyncStatus('마지막 동기화 ' + hm(lastSync), 'ok');
+  else if (lastSync) setSyncStatus('마지막 동기화 ' + hm(lastSync) + (usingDefaultSync() ? ' · 가족 자동 연결 중' : ''), 'ok');
+  else if (usingDefaultSync()) setSyncStatus('가족 동기화가 기본으로 켜져 있어요. 주소를 넣지 않아도 엄마·아빠 폰과 자동으로 맞춰져요.', 'ok');
   else setSyncStatus('주소가 저장됐어요. [연결 테스트]를 눌러 확인해 보세요.');
 }
 
@@ -1463,14 +1479,15 @@ function syncUrl(base) {
   return base + sep + 't=' + Date.now();
 }
 async function syncNow(manual) {
-  webhook = ($('#webhookUrl').value || webhook || '').trim();
+  webhook = (($('#webhookUrl') || {}).value || webhook || '').trim();
   if (!webhook) {
     if (manual) { setSyncStatus('동기화 주소를 먼저 넣어주세요. 없어도 이 폰에는 저장돼요.', 'err'); toast('동기화 주소가 없어요'); }
     return false;
   }
   localStorage.setItem(LS_WEBHOOK, webhook);
-  if (syncing) return false;
+  if (syncing) { pendingSync = true; return false; }
   syncing = true;
+  lastTry = Date.now();
   if (manual) setSyncStatus('동기화 중…');
   try {
     const r = await fetch(syncUrl(webhook), { method: 'GET', cache: 'no-store', redirect: 'follow' });
@@ -1487,7 +1504,7 @@ async function syncNow(manual) {
     const post = await fetch(webhook, {
       method: 'POST', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ state: S })
+      body: JSON.stringify({ state: syncPayload(S) })
     });
     if (!post.ok) throw new Error('저장 HTTP ' + post.status);
     const pj = await post.json().catch(() => null);
@@ -1506,12 +1523,36 @@ async function syncNow(manual) {
     return false;
   } finally {
     syncing = false;
+    if (pendingSync) {
+      pendingSync = false;
+      clearTimeout(pushT);
+      pushT = setTimeout(() => requestSync(false), 1500);
+    }
   }
+}
+/* 사진은 용량이 커서 가족 동기화에서 빼고 찍은 폰에만 남겨요(산책 기록·케어·간식·백신·체중만 주고받음) */
+function syncPayload(state) {
+  const out = JSON.parse(JSON.stringify(state || {}));
+  (out.walks || []).forEach(w => { delete w.photos; });
+  if (out.activeWalk) delete out.activeWalk.photos;
+  return out;
 }
 function schedulePush() {
   if (!webhook) return;
   clearTimeout(pushT);
-  pushT = setTimeout(() => { syncNow(false); }, 2000);
+  pushT = setTimeout(() => { requestSync(false); }, 2000);
+}
+/* 자동 동기화는 너무 자주 돌지 않도록 최소 간격을 둡니다(구글 서버 호출 한도 보호). 버튼을 누른 수동 동기화는 바로 실행 */
+function requestSync(manual) {
+  if (manual) return syncNow(true);
+  if (!webhook) return false;
+  const wait = SYNC_MIN_GAP - (Date.now() - lastTry);
+  if (wait > 0) {
+    clearTimeout(pushT);
+    pushT = setTimeout(() => requestSync(false), wait + 50);
+    return false;
+  }
+  return syncNow(false);
 }
 
 const APPS_SCRIPT = [
@@ -1743,9 +1784,11 @@ $('#addWeight').addEventListener('click', () => {
 $('#testSync').addEventListener('click', () => syncNow(true));
 $('#syncNow').addEventListener('click', () => syncNow(true));
 $('#webhookUrl').addEventListener('change', () => {
-  webhook = ($('#webhookUrl').value || '').trim();
-  localStorage.setItem(LS_WEBHOOK, webhook);
+  const v = ($('#webhookUrl').value || '').trim();
+  webhook = v;
+  localStorage.setItem(LS_WEBHOOK, v || SYNC_OFF);
   renderSettings();
+  if (v) schedulePush();
 });
 $('#copyScript').addEventListener('click', async () => {
   const ok = await copyText(APPS_SCRIPT);
@@ -1816,10 +1859,10 @@ setInterval(() => {
 
 /* --- 자동 동기화 --- */
 setInterval(() => {
-  if (webhook && document.visibilityState === 'visible' && Date.now() - lastSync > 60000) syncNow(false);
+  if (webhook && document.visibilityState === 'visible' && Date.now() - lastSync > 60000) requestSync(false);
 }, 60000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && webhook && Date.now() - lastSync > 20000) syncNow(false);
+  if (document.visibilityState === 'visible' && webhook && Date.now() - lastSync > 20000) requestSync(false);
 });
 
 /* --- 시작 --- */
@@ -1849,7 +1892,7 @@ $('#modalBody').addEventListener('click', e => {
     if (walkMap) { locMarker.setLatLng([p.lat, p.lng]); }
   }).catch(() => { });
   if (S.activeWalk) { startGeo(); updateLiveMap(); }
-  if (webhook) setTimeout(() => syncNow(false), 800);
+  if (webhook) setTimeout(() => requestSync(false), 800);
 })();
 
 window.addEventListener('beforeunload', () => { if (S.activeWalk) save({ noPush: true }); });
