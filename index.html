@@ -340,6 +340,9 @@ code.small{font-size:.82rem;word-break:break-all}
       <div id="livePoopList" class="poop-list"></div>
       <div id="livePhotos" class="thumbs"></div>
       <button class="btn btn-danger" id="endWalk" style="margin-top:.85rem;min-height:3.9rem;font-size:1.2rem">🏁 산책 종료</button>
+      <div style="text-align:center;margin-top:.5rem">
+        <button id="discardWalk" style="border:0;background:none;color:#B3A399;font-size:.88rem;font-weight:800;text-decoration:underline;padding:.4rem">잘못 시작했어요 (기록 지우기)</button>
+      </div>
     </div>
 
     <div class="map-wrap"><div id="walkMap"><div class="map-fallback">지도를 불러오는 중…</div></div></div>
@@ -936,7 +939,7 @@ function paintWeather(d) {
    7. 산책
    ========================================================= */
 let walkMap = null, walkLine = null, walkMarker = null, locMarker = null;
-let lastPos = null, watchId = null, geoMsg = '', modalMapObj = null;
+let lastPos = null, watchId = null, geoMsg = '', modalMapObj = null, liveSig = '';
 
 function initWalkMap() {
   if (walkMap) return;
@@ -1104,12 +1107,16 @@ function refreshLive() {
   const mins = (Date.now() - a.start) / 60000;
   $('#livePace').textContent = km > 0.02 ? (mins / km).toFixed(1) : '–';
   $('#livePoop').textContent = (a.poops || []).length;
-  $('#livePoopList').innerHTML = (a.poops || []).map(p =>
-    '<button class="poop-chip" data-act="undo-poop-id" data-id="' + p.id + '">' + (p.type === '소변' ? '💛' : '💩') + ' ' + p.type + (p.stool ? '·' + p.stool : '') + ' ✕</button>'
-  ).join('');
-  $('#livePhotos').innerHTML = (a.photos || []).map((src, i) =>
-    '<img src="' + src + '" data-act="view-photo" data-i="' + i + '" alt="산책 사진">'
-  ).join('');
+  const sig = (a.poops || []).map(p => p.id + p.type + p.stool).join(',') + '|' + (a.photos || []).join('').length + '|' + (a.photos || []).length;
+  if (liveSig !== sig) {
+    liveSig = sig;
+    $('#livePoopList').innerHTML = (a.poops || []).map(p =>
+      '<button class="poop-chip" data-act="undo-poop-id" data-id="' + p.id + '">' + (p.type === '소변' ? '💛' : '💩') + ' ' + p.type + (p.stool ? '·' + p.stool : '') + ' ✕</button>'
+    ).join('');
+    $('#livePhotos').innerHTML = (a.photos || []).map((src, i) =>
+      '<img src="' + src + '" data-act="view-photo" data-i="' + i + '" alt="산책 사진">'
+    ).join('');
+  }
   if (a.deviceId === DEVICE && watchId == null) startGeo();
   updateLiveMap();
 }
@@ -1660,6 +1667,7 @@ $('#wxRefresh').addEventListener('click', () => { toast('날씨 새로고침'); 
 $('#startWalk').addEventListener('click', startWalk);
 $('#endWalk').addEventListener('click', endWalk);
 $('#undoPoop').addEventListener('click', undoPoop);
+$('#discardWalk').addEventListener('click', discardWalk);
 $('#addPhoto').addEventListener('click', () => $('#photoInput').click());
 $('#photoInput').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; handlePhoto(f); });
 $$('[data-poop]').forEach(b => b.addEventListener('click', () => {
@@ -1805,9 +1813,25 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* --- 시작 --- */
+function openMemberPicker() {
+  openModal('<div class="modal-title">누구세요? 🐾</div>' +
+    '<p class="hint" style="margin-bottom:.8rem">기록에 이 이름이 남아요. 나중에 위쪽에서 바꿀 수 있어요.</p>' +
+    '<div style="display:grid;gap:.55rem">' +
+    '<button class="btn btn-accent btn-big" data-pick-me="나">👩 나(예분)</button>' +
+    '<button class="btn btn-big" data-pick-me="엄마">👩‍🦱 엄마</button>' +
+    '<button class="btn btn-big" data-pick-me="아빠">👨 아빠</button></div>');
+}
+$('#modalBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick-me]');
+  if (!b) return;
+  setMe(b.dataset.pickMe);
+  closeModal();
+});
+
 (function init() {
   applyZoom();
   renderAll();
+  if (!localStorage.getItem(LS_ME)) setTimeout(openMemberPicker, 400);
   loadWeather(false);
   initWalkMap();
   geoOnce(6000).then(p => {
