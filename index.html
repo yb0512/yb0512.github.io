@@ -115,6 +115,12 @@ main{max-width:760px;margin:0 auto;padding:.85rem .8rem 1rem}
   padding:.5rem .85rem;font-size:.98rem;font-weight:750;min-height:2.8rem;
 }
 .chips button.on{background:var(--accent-soft);border-color:#FFC7AC;color:#B14A1A}
+.chips button .kcal-ref{display:block;font-size:.74rem;font-weight:700;color:var(--muted);margin-top:.1rem}
+.snack-kcal-in{
+  width:4.6rem;min-height:2.3rem;border:1.5px solid var(--line);border-radius:.7rem;
+  background:#FFFDFB;padding:.15rem .35rem;font-weight:800;font-size:.95rem;text-align:right;color:var(--ink);
+}
+.snack-kcal-in:focus{outline:2px solid #FFC7AC;outline-offset:1px}
 
 /* ===== 날씨 ===== */
 .weather{background:linear-gradient(135deg,#EAF4FF,#FFF6EC);border:1px solid #E6EEF8}
@@ -399,15 +405,16 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
     <div class="card">
       <div class="card-title">🍠 오늘 간식 <span class="sub">누가 얼마나 줬는지</span></div>
       <div class="chips" id="snackPresets">
-        <button data-snack="고구마">🍠 고구마</button>
-        <button data-snack="북어트릿">🐟 북어트릿</button>
-        <button data-snack="덴탈껌">🦷 덴탈껌</button>
-        <button data-snack="소고기육포">🥩 소고기육포</button>
-        <button data-snack="물개펠릿">🐾 물개펠릿</button>
-        <button data-snack="브로콜리">🥦 브로콜리</button>
+        <button data-snack="고구마" data-kcal="10">🍠 고구마 <small class="kcal-ref">1조각 ~10kcal</small></button>
+        <button data-snack="북어트릿" data-kcal="5">🐟 북어트릿 <small class="kcal-ref">1개 ~5kcal</small></button>
+        <button data-snack="덴탈껌" data-kcal="25">🦷 덴탈껌 <small class="kcal-ref">1개 ~25kcal</small></button>
+        <button data-snack="소고기육포" data-kcal="12">🥩 소고기육포 <small class="kcal-ref">1조각 ~12kcal</small></button>
+        <button data-snack="물개펠릿" data-kcal="8">🐾 물개펠릿 <small class="kcal-ref">1개 ~8kcal</small></button>
+        <button data-snack="브로콜리" data-kcal="3">🥦 브로콜리 <small class="kcal-ref">1조각 ~3kcal</small></button>
       </div>
+      <p class="hint" style="margin-top:.35rem">버튼에 적힌 kcal은 <b>1개·1조각 기준 대략값</b>이에요. 기록한 뒤 숫자를 눌러 실제 양으로 고칠 수 있어요.</p>
       <div style="margin-top:.6rem">
-        <input id="snackName" placeholder="직접 입력 (예: 수제 오리육포 → 알러지 주의!)" style="width:100%;min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700">
+        <input id="snackName" placeholder="직접 입력 (예: 블루베리 2알)" style="width:100%;min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700">
         <div class="grid2" style="margin-top:.45rem">
           <input id="snackKcal" type="number" inputmode="numeric" placeholder="kcal (모르면 비움)" style="min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700">
           <button class="btn" id="addSnack">＋ 기록</button>
@@ -1421,8 +1428,10 @@ function renderSnack() {
   $('#snackAllow').textContent = '하루 허용 ' + Math.round(d.allow) + ' kcal (하루 ' + Math.round(d.daily) + ' kcal의 10%) · ' +
     (total > d.allow ? '⚠️ 허용량을 넘었어요!' : '남은 양 ' + Math.max(0, Math.round(d.allow - total)) + ' kcal');
   $('#snackList').innerHTML = list.length ? list.map(s =>
-    '<div class="wrow"><span>' + (s.name ? esc(s.name) : '간식') + ' <b>' + (num(s.kcal) > 0 ? num(s.kcal) + 'kcal' : 'kcal?') + '</b></span>' +
-    '<span><button class="rec-chip" data-act="del-snack" data-id="' + s.id + '">' + esc(s.by === '나' ? '나(예분)' : s.by) + ' ' + hm(s.ts) + ' ✕</button></span></div>'
+    '<div class="wrow"><span>' + (s.name ? esc(s.name) : '간식') + '</span>' +
+    '<span style="display:flex;align-items:center;gap:.35rem">' +
+    '<input class="snack-kcal-in" data-act="snack-kcal" data-id="' + s.id + '" type="number" inputmode="numeric" value="' + (num(s.kcal) > 0 ? num(s.kcal) : '') + '" placeholder="kcal" aria-label="' + esc((s.name || '간식') + ' kcal') + '"><span style="font-weight:800">kcal</span>' +
+    '<button class="rec-chip" data-act="del-snack" data-id="' + s.id + '">' + esc(s.by === '나' ? '나(예분)' : s.by) + ' ' + hm(s.ts) + ' ✕</button></span></div>'
   ).join('') : '<p class="empty">오늘 간식 기록이 없어요.</p>';
 }
 function addSnack(name, kcal) {
@@ -1819,7 +1828,9 @@ $('#snackName').addEventListener('keydown', e => { if (e.key === 'Enter') { $('#
 $('#snackPresets').addEventListener('click', e => {
   const b = e.target.closest('button[data-snack]');
   if (!b) return;
-  addSnack(b.dataset.snack, $('#snackKcal').value);
+  const typed = num($('#snackKcal').value);
+  const ref = num(b.dataset.kcal);
+  addSnack(b.dataset.snack, typed > 0 ? typed : ref);
   $('#snackKcal').value = '';
 });
 $('#hwLast').addEventListener('change', () => {
@@ -1926,6 +1937,16 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.dataset && el.dataset.act === 'snack-kcal') {
+    const s = S.snacks.find(x => x.id === el.dataset.id);
+    if (s) {
+      const k = num(el.value);
+      s.kcal = k > 0 ? k : null;
+      s.updatedAt = Date.now();
+      save(); renderSnack();
+      toast(k > 0 ? '간식 kcal을 ' + k + 'kcal로 저장했어요' : 'kcal을 비웠어요');
+    }
+  }
   if (el.dataset && el.dataset.act === 'vax-date') {
     const v = S.vaccines.find(x => x.id === el.dataset.id);
     if (v) { v.date = normDate(el.value); if (!v.date) el.value = ''; v.updatedAt = Date.now(); save(); renderVaccines(); }
