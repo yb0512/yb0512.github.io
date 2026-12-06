@@ -1743,7 +1743,7 @@ function setMapLock(locked) {
    펼쳐(fan-out) 겹치지 않게 하고, 줌이 바뀌면 현재 줌 기준으로 다시 배치합니다. */
 const POOP_GLYPH = 17;   /* 이모지 글자 크기(줌과 무관하게 고정) */
 const POOP_BOX = 28;     /* 투명 터치 영역 */
-const POOP_FAN_R = 9;    /* 같은 좌표 겹침 방지 반경(px) */
+const POOP_FAN_R = 10;   /* 같은 좌표 겹침 방지 반경(px, 8~10 권장) */
 let livePoopMk = new Map(), modalPoopMk = new Map(), poopSig = '', poopGeoBusy = false;
 function poopSize() { return POOP_GLYPH; }
 function poopDivIcon(type) {
@@ -1763,14 +1763,16 @@ function poopFanOffsets(n) {
   }
   return out;
 }
-/* marker._ll(진짜 좌표) + marker._off(px) → 현재 줌에서의 표시 좌표 */
+/* marker._poopLL(진짜 좌표) + marker._poopOff(px) → 현재 줌에서의 표시 좌표
+   ⚠️ 속성명에 '_off'를 쓰면 Leaflet 내부 이벤트 해지 함수(_off)를 덮어써
+   removeLayer 가 'this._off is not a function' 으로 실패해 마커가 지워지지 않습니다. */
 function placePoopMarker(map, m) {
-  if (!map || !m || !m._ll) return;
-  const off = m._off || [0, 0];
+  if (!map || !m || !m._poopLL) return;
+  const off = m._poopOff || [0, 0];
   try {
-    if (!off[0] && !off[1]) { m.setLatLng(m._ll); return; }
+    if (!off[0] && !off[1]) { m.setLatLng(m._poopLL); return; }
     const z = map.getZoom();
-    const pt = map.project(L.latLng(m._ll[0], m._ll[1]), z).add(L.point(off[0], off[1]));
+    const pt = map.project(L.latLng(m._poopLL[0], m._poopLL[1]), z).add(L.point(off[0], off[1]));
     m.setLatLng(map.unproject(pt, z));
   } catch (e) { }
 }
@@ -1799,8 +1801,8 @@ function syncPoopMarkers(map, store, poops) {
         m.setIcon(poopDivIcon(p.type));
       }
       m._poopType = p.type;
-      m._ll = [p.geo.lat, p.geo.lng];
-      m._off = offs[i];
+      m._poopLL = [p.geo.lat, p.geo.lng];
+      m._poopOff = offs[i];
       m.bindTooltip((p.type === '소변' ? '💧 소변' : '💩 대변') + (p.stool ? ' · ' + p.stool : '') + ' · ' + hm(p.ts), { direction: 'top', offset: [0, -4] });
       placePoopMarker(map, m);
     });
