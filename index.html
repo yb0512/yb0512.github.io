@@ -280,6 +280,48 @@ details.fold-card>summary .sub{font-size:.85rem;font-weight:700;color:var(--mute
 .walk-acts{display:flex;gap:.4rem;margin-top:.6rem}
 .walk-acts .btn{min-height:2.7rem;font-size:.9rem}
 
+/* ===== 최근 산책 접기/펼치기 ===== */
+.recent-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;border:0;background:none;padding:.1rem 0;min-height:2.5rem;text-align:left}
+.recent-head .card-title{margin:0}
+.recent-head .sub{white-space:nowrap}
+.recent-arrow{flex:none;font-size:.78rem;font-weight:900;color:#A99A8E;padding:.25rem .35rem;border-radius:.5rem;background:#F7EFE7}
+
+/* ===== 🔆 화면 켜짐 유지 토글 ===== */
+.wake-toggle{display:flex;align-items:center;gap:.55rem;width:100%;margin-top:.75rem;border:1.5px solid var(--line);background:#FFFDFB;border-radius:.95rem;padding:.55rem .7rem;text-align:left;min-height:3.1rem}
+.wake-toggle .wake-ic{font-size:1.05rem;flex:none}
+.wake-toggle .wake-tx{display:flex;flex-direction:column;gap:.08rem;flex:1;min-width:0}
+.wake-toggle .wake-tx b{font-size:.92rem;font-weight:850;color:#6F6157;line-height:1.25}
+.wake-toggle .wake-tx small{font-size:.75rem;font-weight:700;color:var(--muted);line-height:1.3}
+.wake-toggle .wake-sw{flex:none;width:2.6rem;height:1.5rem;border-radius:999px;background:#E8DED4;position:relative;transition:.16s}
+.wake-toggle .wake-sw i{position:absolute;top:.15rem;left:.15rem;width:1.2rem;height:1.2rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.16s}
+.wake-toggle.on{border-color:#FFC7AC;background:#FFF6EF}
+.wake-toggle.on .wake-sw{background:linear-gradient(135deg,#FF9159,#FF6A38)}
+.wake-toggle.on .wake-sw i{left:1.25rem}
+.wake-toggle.on .wake-tx b{color:#B14A1A}
+.wake-toggle[disabled]{opacity:.6}
+#walkActive .wake-toggle{margin-top:.5rem}
+
+/* ===== 🏆 주간 랭킹 ===== */
+.rank-total{margin-top:.2rem;font-size:.95rem;font-weight:800;color:#5C4F46;line-height:1.5}
+.rank-total b{font-size:1.18rem;color:#2C2119}
+.rank-total .sub{font-size:.8rem;font-weight:700;color:var(--muted)}
+.rank-row{display:grid;grid-template-columns:1.9rem 1fr;gap:.45rem;align-items:start;margin-top:.65rem}
+.rank-medal{font-size:1.2rem;line-height:1.4;text-align:center}
+.rank-line{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.rank-name{font-size:.98rem;font-weight:850;color:#3B2F2A}
+.rank-num{font-size:.88rem;font-weight:800;color:#7A6A5E;white-space:nowrap}
+.rank-num b{font-size:1.02rem;color:#2C2119}
+.rank-bar{height:.5rem;border-radius:999px;background:#F2E7DD;overflow:hidden;margin-top:.28rem}
+.rank-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FFC08F,#FF7043);transition:width .3s}
+.rank-row.top .rank-name{color:#B14A1A}
+.rank-row.top .rank-bar i{background:linear-gradient(90deg,#FFB061,#FF5E2E)}
+.rank-poops .rank-num{font-size:.85rem}
+.rank-hall-line{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border:1px dashed #E9D9CB;border-radius:.85rem;padding:.6rem .7rem;margin-top:.5rem;font-size:.92rem;font-weight:800;color:#5C4F46;line-height:1.45}
+.rank-hall-line b{color:#2C2119}
+.rank-hint{font-size:.8rem;color:var(--muted);font-weight:700;margin-top:.7rem;line-height:1.45}
+.mini.icon{padding:.42rem .55rem;font-size:1.05rem;line-height:1}
+.hact{display:flex;align-items:center;gap:.4rem;flex:none}
+
 /* ===== 입력 ===== */
 .field{display:block;font-size:.9rem;font-weight:800;color:#6F6157}
 .field input,.field select{
@@ -469,7 +511,10 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
 <header>
   <div class="hrow">
     <div class="brand">🐾 <span>예콩이 산책일지</span></div>
-    <button class="mini" id="zoomBtn" aria-label="글씨 크기">가 100%</button>
+    <div class="hact">
+      <button class="mini" id="zoomBtn" aria-label="글씨 크기">가 100%</button>
+      <button class="mini icon" id="openSettings" type="button" aria-label="설정 열기" title="설정">⚙️</button>
+    </div>
   </div>
   <div class="members" id="memberBar">
     <button class="member on" data-me="나">👩 나(예분)</button>
@@ -503,6 +548,11 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
 
     <div id="walkStart" class="card">
       <button class="btn btn-accent btn-big" id="startWalk">🐾 산책 시작</button>
+      <button class="wake-toggle" id="wakeToggle" type="button" role="switch" aria-checked="false">
+        <span class="wake-ic">🔆</span>
+        <span class="wake-tx"><b>산책 중 화면 켜짐 유지</b><small>배터리 사용이 늘 수 있어요</small></span>
+        <span class="wake-sw"><i></i></span>
+      </button>
       <p class="hint" id="geoHint">위치 권한을 허용하면 지도에 산책 경로가 그려져요. 거부해도 시간·배변 기록은 그대로 됩니다.</p>
     </div>
 
@@ -533,6 +583,11 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
       </div>
       <div id="livePoopList" class="poop-list"></div>
       <div id="livePhotos" class="thumbs"></div>
+      <button class="wake-toggle" id="wakeToggleLive" type="button" role="switch" aria-checked="false">
+        <span class="wake-ic">🔆</span>
+        <span class="wake-tx"><b>산책 중 화면 켜짐 유지</b><small>배터리 사용이 늘 수 있어요</small></span>
+        <span class="wake-sw"><i></i></span>
+      </button>
       <button class="btn btn-danger" id="endWalk" style="margin-top:.85rem;min-height:3.9rem;font-size:1.2rem">🏁 산책 종료</button>
       <div style="text-align:center;margin-top:.5rem">
         <button id="discardWalk" style="border:0;background:none;color:#B3A399;font-size:.88rem;font-weight:800;text-decoration:underline;padding:.4rem">잘못 시작했어요 (기록 지우기)</button>
@@ -542,9 +597,17 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
     <div class="map-wrap"><div id="walkMap"><div class="map-fallback">지도를 불러오는 중…</div></div><button class="map-lock" id="mapLockBtn" aria-pressed="false" title="지도를 움직이려면 잠금을 풀어주세요">🔒 지도 잠금</button><button class="map-locate" id="mapLocateBtn" type="button" aria-label="현위치로 이동" title="현위치로 이동">🎯 <span>현위치</span></button><div class="map-legend" id="mapLegend">💧 소변 · 💩 대변 <small>배변 위치</small></div></div>
 
     <div class="card">
-      <div class="card-title">🐾 최근 산책 <span class="sub" id="walkCount"></span></div>
-      <div id="walkList"><p class="empty">아직 산책 기록이 없어요. 위의 <b>산책 시작</b> 버튼을 눌러보세요!</p></div>
+      <button class="recent-head" id="recentToggle" type="button" aria-expanded="false" aria-controls="walkList">
+        <span class="card-title">🐾 최근 산책 <span class="sub" id="walkCount">· 오늘 0회</span></span>
+        <span class="recent-arrow" id="recentArrow">▼</span>
+      </button>
+      <div id="walkList" class="hidden"><p class="empty">아직 산책 기록이 없어요. 위의 <b>산책 시작</b> 버튼을 눌러보세요!</p></div>
     </div>
+  </section>
+
+  <!-- ============ 탭 · 🏆 랭킹 ============ -->
+  <section id="tab-rank" class="tab">
+    <div id="rankBody"></div>
   </section>
 
   <!-- ============ 탭 2 케어 ============ -->
@@ -958,11 +1021,11 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
 
 <nav class="tabbar" id="tabbar">
   <button data-tab="walk" class="active"><span>🐾</span>산책</button>
-  <button data-tab="care"><span>🍚</span>케어</button>
+  <button data-tab="rank" aria-label="산책왕 주간 랭킹"><span>🏆</span>랭킹</button>
+  <button data-tab="care"><span>🥣</span>케어</button>
   <button data-tab="food"><span>🩺</span>먹어도?</button>
   <button data-tab="health"><span>💉</span>건강</button>
   <button data-tab="place"><span>🏥</span>동네</button>
-  <button data-tab="setting"><span>⚙️</span>설정</button>
 </nav>
 
 <div id="toast"></div>
@@ -1547,6 +1610,7 @@ function switchTab(id) {
   $$('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
   window.scrollTo(0, 0);
   if (id === 'walk') { initWalkMap(); setTimeout(() => { if (walkMap) walkMap.invalidateSize(); }, 160); }
+  if (id === 'rank') renderRank();
   if (id === 'food') renderFood();
   if (id === 'health') setTimeout(drawWeightChart, 100);
   if (id === 'setting') renderSettings();
@@ -1673,44 +1737,91 @@ function setMapLock(locked) {
   });
 }
 
-/* ===== 배변 마커(💧/💩) — zoomend에서만 크기 재계산 ===== */
-const POOP_BASE_ZOOM = 16;
+/* ===== 배변 마커(💧/💩) — 글자는 항상 작게(17px) · 터치 영역만 28px =====
+   예전에는 26*2^(z-16) 이라 줌 17에서 48px까지 커져 지도를 가렸어요(4차 개선).
+   같은 좌표에 여러 개가 찍히면 데이터 좌표는 그대로 두고 '보이는 위치'만 8~10px 원형으로
+   펼쳐(fan-out) 겹치지 않게 하고, 줌이 바뀌면 현재 줌 기준으로 다시 배치합니다. */
+const POOP_GLYPH = 17;   /* 이모지 글자 크기(줌과 무관하게 고정) */
+const POOP_BOX = 28;     /* 투명 터치 영역 */
+const POOP_FAN_R = 9;    /* 같은 좌표 겹침 방지 반경(px) */
 let livePoopMk = new Map(), modalPoopMk = new Map(), poopSig = '', poopGeoBusy = false;
-function poopSize(zoom) { return Math.round(clamp(26 * Math.pow(2, (zoom == null ? POOP_BASE_ZOOM : zoom) - POOP_BASE_ZOOM), 13, 48)); }
-function poopDivIcon(type, zoom) {
-  const s = poopSize(zoom);
+function poopSize() { return POOP_GLYPH; }
+function poopDivIcon(type) {
   return L.divIcon({
     className: 'poop-mk',
-    html: '<i style="font-size:' + Math.round(s * 0.9) + 'px;line-height:' + s + 'px">' + (type === '소변' ? '💧' : '💩') + '</i>',
-    iconSize: [s, s], iconAnchor: [s / 2, s / 2], tooltipAnchor: [0, -s / 2]
+    html: '<i style="font-size:' + POOP_GLYPH + 'px;line-height:' + POOP_BOX + 'px">' + (type === '소변' ? '💧' : '💩') + '</i>',
+    iconSize: [POOP_BOX, POOP_BOX], iconAnchor: [POOP_BOX / 2, POOP_BOX / 2], tooltipAnchor: [0, -POOP_BOX / 2 + 2]
   });
+}
+/* 같은 개수일 때 원형으로 펼치는 픽셀 오프셋 */
+function poopFanOffsets(n) {
+  if (n <= 1) return [[0, 0]];
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+    out.push([Math.cos(ang) * POOP_FAN_R, Math.sin(ang) * POOP_FAN_R]);
+  }
+  return out;
+}
+/* marker._ll(진짜 좌표) + marker._off(px) → 현재 줌에서의 표시 좌표 */
+function placePoopMarker(map, m) {
+  if (!map || !m || !m._ll) return;
+  const off = m._off || [0, 0];
+  try {
+    if (!off[0] && !off[1]) { m.setLatLng(m._ll); return; }
+    const z = map.getZoom();
+    const pt = map.project(L.latLng(m._ll[0], m._ll[1]), z).add(L.point(off[0], off[1]));
+    m.setLatLng(map.unproject(pt, z));
+  } catch (e) { }
 }
 function syncPoopMarkers(map, store, poops) {
   if (!map) return;
-  const z = map.getZoom(), seen = new Set();
-  (poops || []).forEach(p => {
-    const g = p && p.geo;
-    if (!p || !p.id || !g || !isFinite(g.lat) || !isFinite(g.lng)) return;
-    seen.add(p.id);
-    let m = store.get(p.id);
-    if (!m) {
-      m = L.marker([g.lat, g.lng], { icon: poopDivIcon(p.type, z), keyboard: false, riseOnHover: true });
+  const seen = new Set();
+  const list = (poops || []).filter(p => p && p.id && p.geo && isFinite(p.geo.lat) && isFinite(p.geo.lng));
+  /* 같은 좌표끼리 묶어 ts·id 순서로 원형 배치(재렌더해도 순서가 흔들리지 않게) */
+  const groups = new Map();
+  list.slice().sort((a, b) => ((Number(a.ts) || 0) - (Number(b.ts) || 0)) || String(a.id).localeCompare(String(b.id)))
+    .forEach(p => {
+      const key = Number(p.geo.lat).toFixed(6) + ',' + Number(p.geo.lng).toFixed(6);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    });
+  groups.forEach(arr => {
+    const offs = poopFanOffsets(arr.length);
+    arr.forEach((p, i) => {
+      seen.add(p.id);
+      let m = store.get(p.id);
+      if (!m) {
+        m = L.marker([p.geo.lat, p.geo.lng], { icon: poopDivIcon(p.type), keyboard: false, riseOnHover: true });
+        m.addTo(map);
+        store.set(p.id, m);
+      } else {
+        m.setIcon(poopDivIcon(p.type));
+      }
       m._poopType = p.type;
+      m._ll = [p.geo.lat, p.geo.lng];
+      m._off = offs[i];
       m.bindTooltip((p.type === '소변' ? '💧 소변' : '💩 대변') + (p.stool ? ' · ' + p.stool : '') + ' · ' + hm(p.ts), { direction: 'top', offset: [0, -4] });
-      m.addTo(map);
-      store.set(p.id, m);
-    } else {
-      m._poopType = p.type;
-      m.setLatLng([g.lat, g.lng]);
-      m.setIcon(poopDivIcon(p.type, z));
-    }
+      placePoopMarker(map, m);
+    });
   });
   store.forEach((m, id) => { if (!seen.has(id)) { try { map.removeLayer(m); } catch (e) { } store.delete(id); } });
 }
+/* 줌 변경/재배치 — 아이콘 크기는 고정이라 위치만 현재 줌 기준으로 다시 계산 */
 function rescalePoopMarkers(map, store) {
   if (!map) return;
-  const z = map.getZoom();
-  store.forEach(m => { try { m.setIcon(poopDivIcon(m._poopType || '소변', z)); } catch (e) { } });
+  store.forEach(m => placePoopMarker(map, m));
+}
+/* 산책 종료(수동/자동/취소/초기화) 시 메인 지도의 배변 마커·경로선을 즉시 비움.
+   S.walks 기록과 과거 산책 🗺️ 경로 모달(modalPoopMk)은 건드리지 않습니다. */
+function clearLiveWalkMap() {
+  poopSig = '';
+  try {
+    livePoopMk.forEach(m => { try { if (walkMap) walkMap.removeLayer(m); } catch (e) { } });
+  } catch (e) { }
+  livePoopMk.clear();
+  if (walkLine) { try { walkLine.setLatLngs([]); } catch (e) { } }
+  if (walkMarker && lastPos) { try { walkMarker.setLatLng([lastPos.lat, lastPos.lng]); } catch (e) { } }
 }
 
 let mapTries = 0;
@@ -1911,16 +2022,20 @@ function onPos(p) {
 function updateLiveMap() {
   if (!walkMap || !walkLine) return;
   const a = S.activeWalk;
-  const pts = (a && a.coords) ? a.coords.map(c => [c[0], c[1]]) : [];
+  /* ⚠️ 끝난 뒤(activeWalk 없음)에는 무조건 비웁니다.
+     예전엔 poopSig='' 로 두고 sig===poopSig 라 syncPoopMarkers 를 건너뛰어
+     종료 후에도 지도 위에 💧/💩 가 남었어요(4차 개선에서 원인 수정). */
+  if (!a) { clearLiveWalkMap(); return; }
+  const pts = (a.coords) ? a.coords.map(c => [c[0], c[1]]) : [];
   walkLine.setLatLngs(pts);
   const last = pts.length ? pts[pts.length - 1] : (lastPos ? [lastPos.lat, lastPos.lng] : null);
   if (last && walkMarker) walkMarker.setLatLng(last);
-  if (a && pts.length === 1) walkMap.setView(pts[0], 17);
+  if (pts.length === 1) walkMap.setView(pts[0], 17);
   /* 배변 마커 — 기록이 바뀔 때만 다시 그림 */
-  const sig = ((a && a.poops) || []).map(p => p.id + (p.geo ? '1' : '0')).join(',');
+  const sig = ((a.poops) || []).map(p => p.id + (p.geo ? '1' : '0')).join(',');
   if (sig !== poopSig) {
     poopSig = sig;
-    syncPoopMarkers(walkMap, livePoopMk, (a && a.poops) || []);
+    syncPoopMarkers(walkMap, livePoopMk, (a.poops) || []);
   }
 }
 
@@ -1939,13 +2054,75 @@ function startWalk() {
   }
   S.activeWalk = w;
   save(); renderWalk(); renderStatus(); startGeo(); updateLiveMap(); initWalkMap();
-  try {
-    if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(l => { walkWake = l; }).catch(() => { });
-  } catch (e) { }
+  /* 화면 켜짐 유지는 '토글 ON'일 때만 시도 — 실패해도 산책·GPS·타이머는 그대로 */
+  requestWake();
   toast('산책 시작! 다녀와서 종료를 눌러주세요 · 30분 움직임이 없으면 자동 종료돼요');
 }
-let walkWake = null;
-function releaseWake() { try { if (walkWake) { walkWake.release(); walkWake = null; } } catch (e) { } }
+
+/* ── 🔆 화면 켜짐 유지(Wake Lock) ──────────────────────────────
+   기본 OFF(배터리 절약). 값은 S(가족 동기화)가 아닌 '기기별' localStorage 에 저장해
+   엄마·아빠 폰 설정을 덮지 않습니다. request 는 비동기라 요청 중 산책 종료/토글 OFF 가
+   되면 늦게 도착한 lock 을 즉시 풀 수 있게 token(wakeSeq)과 산책 id 로 가드합니다. */
+const LS_WAKE = 'yk_wakelock_pref';
+let wakePref = LSget(LS_WAKE) === '1';
+let walkWake = null, wakeSeq = 0;
+function wakeSupported() {
+  try {
+    return !!(typeof navigator !== 'undefined' && navigator.wakeLock &&
+      typeof navigator.wakeLock.request === 'function' && window.isSecureContext !== false);
+  } catch (e) { return false; }
+}
+function paintWakeUI() {
+  const sup = wakeSupported();
+  $$('#wakeToggle, #wakeToggleLive').forEach(btn => {
+    const on = !!wakePref && sup;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', String(on));
+    btn.disabled = !sup;
+    const sm = btn.querySelector('.wake-tx small');
+    if (sm) sm.textContent = sup ? '배터리 사용이 늘 수 있어요' : '이 브라우저에서는 지원하지 않아요';
+  });
+}
+function requestWake() {
+  if (!wakePref || !wakeSupported()) return;
+  const a = S.activeWalk;
+  if (!a || walkWake) return;
+  const seq = ++wakeSeq, wid = a.id;
+  let p = null;
+  try { p = navigator.wakeLock.request('screen'); } catch (e) { return; }
+  if (!p || typeof p.then !== 'function') return;
+  p.then(lock => {
+    /* 요청 대기 중에 종료·취소·토글 OFF·새 요청이 있었으면 유령 lock 을 바로 해제 */
+    if (seq !== wakeSeq || !wakePref || !S.activeWalk || S.activeWalk.id !== wid || walkWake) {
+      try { const r = lock.release(); if (r && r.catch) r.catch(() => { }); } catch (e) { }
+      return;
+    }
+    walkWake = lock;
+    try {
+      lock.addEventListener('release', () => { if (walkWake === lock) { walkWake = null; paintWakeUI(); } });
+    } catch (e) { }
+    paintWakeUI();
+  }).catch(() => { walkWake = null; paintWakeUI(); });
+}
+function releaseWake() {
+  const lock = walkWake;
+  walkWake = null;
+  wakeSeq++;                 /* 대기 중인 요청도 무효화 → 늦게 오면 즉시 해제 */
+  if (lock) { try { const r = lock.release(); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
+}
+function toggleWakePref() {
+  if (!wakeSupported()) { toast('이 브라우저에서는 화면 켜짐 유지를 지원하지 않아요'); return; }
+  wakePref = !wakePref;
+  LSset(LS_WAKE, wakePref ? '1' : '0');
+  paintWakeUI();
+  if (wakePref) {
+    if (S.activeWalk) requestWake();
+    toast('🔆 산책하는 동안 화면을 켜 둘게요 · 배터리 사용이 늘 수 있어요');
+  } else {
+    releaseWake();
+    toast('화면 켜짐 유지를 껐어요');
+  }
+}
 
 /* ── 종료 공통 루틴 (수동 🏁 / 30분 자동 공용) ─────────────────
    endAt 시각으로 완료 기록을 만들고, 배변→케어 연결·GPS/화면잠금 정리·저장·화면 갱신을 한 번에 합니다.
@@ -1960,7 +2137,7 @@ function finishWalkAt(a, endAt, auto) {
   /* 다른 폰에서 이미 끝난 산책이면 기록을 또 만들지 않고 내려놓기만 해요 (Vooy ④) */
   if (S.walkClosed[a.id]) {
     if (S.activeWalk && S.activeWalk.id === a.id) S.activeWalk = null;
-    stopGeo(); releaseWake();
+    stopGeo(); releaseWake(); clearLiveWalkMap();
     save(); renderWalk(); renderStatus();
     return null;
   }
@@ -1973,7 +2150,7 @@ function finishWalkAt(a, endAt, auto) {
     S.walkClosed[a.id] = Date.now();
     pruneWalkClosed(S);
     S.activeWalk = null;
-    stopGeo(); releaseWake();
+    stopGeo(); releaseWake(); clearLiveWalkMap();
     save(); renderWalk(); renderCare(); renderStatus();
     return null;
   }
@@ -1985,6 +2162,8 @@ function finishWalkAt(a, endAt, auto) {
   /* 같은 id가 이미 있으면(다른 폰·중복 호출) 기록은 한 건만 */
   S.walks = [w].concat((S.walks || []).filter(x => x && x.id !== w.id)).slice(0, 300);
   S.activeWalk = null;
+  /* 지도 위 진행 상황(배변 마커·경로선)은 즉시 비우고, 기록(S.walks)·과거 경로 모달만 유지 */
+  clearLiveWalkMap();
   /* 이 산책은 끝났으니 다른 폰이 '산책 중'으로 되살리지 못하게 표시 */
   S.walkClosed[w.id] = Date.now();
   pruneWalkClosed(S);
@@ -2041,7 +2220,7 @@ function autoEndIdleWalk(from) {
   /* 다른 폰이 이미 닫은 산책이면 기록 없이 정리만 */
   if (S.walkClosed && S.walkClosed[a.id]) {
     S.activeWalk = null;
-    stopGeo(); releaseWake();
+    stopGeo(); releaseWake(); clearLiveWalkMap();
     save(); renderWalk(); renderStatus();
     return false;
   }
@@ -2088,7 +2267,7 @@ function discardWalk() {
   S.walkClosed[a.id] = Date.now();
   pruneWalkClosed(S);
   S.activeWalk = null;
-  stopGeo(); releaseWake(); save(); renderWalk(); renderCare(); renderStatus();
+  stopGeo(); releaseWake(); clearLiveWalkMap(); save(); renderWalk(); renderCare(); renderStatus();
   toast('산책을 지웠어요');
 }
 
@@ -2189,9 +2368,8 @@ function refreshLive() {
   if (!a) {
     live.classList.add('hidden'); st.classList.remove('hidden');
     if (!watchId) paintGeoMsg();
-    /* 산책이 끝나거나 취소되면 지도 위 배변 마커·경로도 지워요 */
-    poopSig = '';
-    updateLiveMap();
+    /* 산책이 끝나거나 취소되면 지도 위 배변 마커·경로도 즉시 지워요 */
+    clearLiveWalkMap();
     return;
   }
   live.classList.remove('hidden'); st.classList.add('hidden');
@@ -2220,8 +2398,12 @@ function refreshLive() {
 function renderWalk() {
   refreshLive();
   const n = S.walks.length;
-  $('#walkCount').textContent = n ? n + '회' : '';
+  /* 요약 헤더에는 '오늘 몇 회'만 — 상세 카드는 펼쳤을 때만 보여요 */
+  const todayN = (S.walks || []).filter(w => w && sameDay(w.start, Date.now())).length;
+  const cnt = $('#walkCount');
+  if (cnt) cnt.textContent = '· 오늘 ' + todayN + '회';
   const box = $('#walkList');
+  if (!box) return;
   if (!n) {
     box.innerHTML = '<p class="empty">아직 산책 기록이 없어요. 위의 <b>산책 시작</b> 버튼을 눌러보세요!</p>';
     return;
@@ -2246,6 +2428,121 @@ function renderWalk() {
       '<button class="btn btn-ghost" data-act="del-walk" data-id="' + w.id + '">🗑</button>' +
       '</div></div>';
   }).join('');
+}
+
+/* ===== 🐾 최근 산책 접기/펼치기 ===== */
+let recentOpen = false;
+function setRecentOpen(v) {
+  recentOpen = !!v;
+  const list = $('#walkList');
+  if (list) list.classList.toggle('hidden', !recentOpen);
+  const btn = $('#recentToggle');
+  if (btn) btn.setAttribute('aria-expanded', String(recentOpen));
+  const ar = $('#recentArrow');
+  if (ar) ar.textContent = recentOpen ? '▲' : '▼';
+}
+
+/* ===== 🏆 산책왕 · 주간 랭킹 (Asia/Seoul 월 00:00 ~ 일 23:59) =====
+   S.walks·배변 기록에서 매번 그때그때 계산하므로 월요일 0시가 지나면 자동으로
+   이번 주 0부터 새로 시작합니다(별도 초기화 작업 없음). */
+const WEEK_MS = 7 * 86400e3;
+const KST_OFF = 9 * 3600e3;   /* Asia/Seoul = UTC+9 (서머타임 없음) */
+const FAMILY = ['나', '엄마', '아빠'];
+function kstWeekStart(ts) {
+  const d = new Date((ts == null ? Date.now() : ts) + KST_OFF);
+  const back = (d.getUTCDay() + 6) % 7;   /* 월=0 … 일=6 */
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back) - KST_OFF;
+}
+function kstMdWd(ts) {
+  const d = new Date(ts + KST_OFF);
+  return (d.getUTCMonth() + 1) + '/' + p2(d.getUTCDate()) + '(' + WD[d.getUTCDay()] + ')';
+}
+function weekRangeText(start) { return kstMdWd(start) + ' ~ ' + kstMdWd(start + 6 * 86400e3); }
+function whoName(n) { return (!n || n === '나') ? '나(예분)' : String(n); }
+function blankPerson(n) { return { name: n, km: 0, count: 0, last: 0, pee: 0, poop: 0 }; }
+function aggWeek(start) {
+  const end = start + WEEK_MS;
+  const rows = [];
+  (S.walks || []).forEach(w => {
+    if (w && isFinite(w.start) && w.start >= start && w.start < end) rows.push({ w: w, end: Number(w.end) || Number(w.start) });
+  });
+  let liveN = 0;
+  const act = S.activeWalk;
+  if (act && isFinite(act.start) && act.start >= start && act.start < end) { rows.push({ w: act, end: Date.now(), live: true }); liveN = 1; }
+  const people = {};
+  FAMILY.forEach(n => { people[n] = blankPerson(n); });
+  const touch = n => (people[n] = people[n] || blankPerson(n));
+  let km = 0, mins = 0;
+  rows.forEach(r => {
+    const w = r.w, who = w.walker || '나';
+    const k = Math.max(0, Number(w.distanceM) || 0) / 1000;
+    km += k;
+    mins += Math.max(0, (Number(r.end) || 0) - (Number(w.start) || 0)) / 60000;
+    const p = touch(who);
+    p.km += k; p.count += 1; p.last = Math.max(p.last, Number(w.start) || 0);
+    (w.poops || []).forEach(pp => {
+      if (!pp || !pp.id || isDeleted(pp.id)) return;   /* 묘비(지운 기록)는 세지 않음 */
+      const q = touch(pp.by || who);
+      if (pp.type === '소변') q.pee++; else q.poop++;
+    });
+  });
+  const all = FAMILY.map(n => people[n] || blankPerson(n));
+  /* 동점이면 산책 횟수 → 최근 산책 순 */
+  const byKm = all.slice().sort((a, b) => (b.km - a.km) || (b.count - a.count) || (b.last - a.last));
+  const byPoop = all.slice().sort((a, b) => ((b.pee + b.poop) - (a.pee + a.poop)) || (b.km - a.km) || (b.last - a.last));
+  return { start: start, km: km, count: rows.length, mins: Math.round(mins), liveN: liveN, byKm: byKm, byPoop: byPoop };
+}
+function renderRank() {
+  const box = $('#rankBody');
+  if (!box) return;
+  const now = Date.now();
+  const w1 = kstWeekStart(now), w0 = w1 - WEEK_MS;
+  const cur = aggWeek(w1), prev = aggWeek(w0);
+  const medals = ['🥇', '🥈', '🥉'];
+  const topKm = Math.max(0, cur.byKm[0] ? cur.byKm[0].km : 0);
+  const rows = cur.byKm.map((p, i) => {
+    const wpc = topKm > 0 ? Math.max(4, Math.round(p.km / topKm * 100)) : 0;
+    const top = i === 0 && p.km > 0;
+    return '<div class="rank-row' + (top ? ' top' : '') + '">' +
+      '<div class="rank-medal">' + medals[i] + '</div>' +
+      '<div><div class="rank-line"><span class="rank-name">' + esc(whoName(p.name)) + '</span>' +
+      '<span class="rank-num"><b>' + p.km.toFixed(2) + '</b> km · ' + p.count + '회' + (top ? ' · 산책왕' : '') + '</span></div>' +
+      '<div class="rank-bar"><i style="width:' + wpc + '%"></i></div></div></div>';
+  }).join('');
+  const poopTop = cur.byPoop[0] ? (cur.byPoop[0].pee + cur.byPoop[0].poop) : 0;
+  const poopRows = (poopTop > 0) ? cur.byPoop.map((p, i) => {
+    const tot = p.pee + p.poop;
+    const top = i === 0;
+    return '<div class="rank-row rank-poops' + (top ? ' top' : '') + '">' +
+      '<div class="rank-medal">' + medals[i] + '</div>' +
+      '<div class="rank-line"><span class="rank-name">' + esc(whoName(p.name)) + (top ? ' · 배변왕' : '') + '</span>' +
+      '<span class="rank-num"><b>' + tot + '</b>회 · 💧' + p.pee + ' · 💩' + p.poop + '</span></div></div>';
+  }).join('') : '<p class="empty" style="margin-top:.55rem">이번 주 배변 기록이 아직 없어요.</p>';
+  const prevKm = prev.byKm[0], prevPoop = prev.byPoop[0];
+  const prevPoopN = prevPoop ? (prevPoop.pee + prevPoop.poop) : 0;
+  let hall = '';
+  if (prev.count > 0) {
+    hall += '<div class="rank-hall-line"><span>🥇 산책왕</span><span><b>' + esc(whoName(prevKm.name)) + '</b> · ' + prevKm.km.toFixed(2) + 'km · ' + prevKm.count + '회</span></div>';
+    hall += prevPoopN > 0
+      ? '<div class="rank-hall-line"><span>💧💩 배변왕</span><span><b>' + esc(whoName(prevPoop.name)) + '</b> · ' + prevPoopN + '회 (💧' + prevPoop.pee + ' · 💩' + prevPoop.poop + ')</span></div>'
+      : '<div class="rank-hall-line"><span>💧💩 배변왕</span><span>지난주 배변 기록은 없어요</span></div>';
+  }
+  box.innerHTML =
+    '<div class="card">' +
+      '<div class="card-title">🏆 이번 주 산책왕 <span class="sub">' + weekRangeText(w1) + '</span></div>' +
+      '<div class="rank-total">🐾 이번 주 예콩이 총 산책 <b>' + cur.km.toFixed(2) + '</b> km · <b>' + cur.count + '</b>회 · <b>' + cur.mins + '</b>분' +
+        (cur.liveN ? ' <span class="sub">(산책 중 ' + cur.liveN + '건 포함)</span>' : '') + '</div>' +
+      (cur.count ? rows : '<p class="empty" style="margin-top:.7rem">이번 주 산책을 아직 기록하지 않았어요. 산책을 시작하면 여기에 바로 쌓여요.</p>') +
+      '<p class="rank-hint">한국 시간 월요일 00:00에 새 주차로 자동 리셋돼요 · 동점이면 산책 횟수 → 최근 산책 순</p>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-title">💧💩 이번 주 배변왕 <span class="sub">소변 + 대변</span></div>' +
+      poopRows +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-title">🏅 지난주 명예의 전당 <span class="sub">' + weekRangeText(w0) + '</span></div>' +
+      (hall || '<p class="empty" style="margin-top:.4rem">지난주(' + weekRangeText(w0) + ') 기록이 없어요.</p>') +
+    '</div>';
 }
 
 /* 사진 */
@@ -3445,7 +3742,7 @@ function resetTestData() {
     S.walkClosed = S.walkClosed || {};
     S.walkClosed[S.activeWalk.id] = Date.now();
     S.activeWalk = null;
-    stopGeo(); releaseWake();
+    stopGeo(); releaseWake(); clearLiveWalkMap();
   }
   if (S.kindergartenOff && S.kindergartenOff[today]) delete S.kindergartenOff[today];
   pruneWalkClosed(S);
@@ -3456,7 +3753,7 @@ function resetTestData() {
 function renderAll() {
   /* 한 영역에서 예외가 나도 나머지 화면(특히 상단 배너)은 반드시 그려지게 항목별로 감쌉니다 */
   [renderMembers, renderStatus, renderWalk, paintCalcInputs, renderCare,
-   renderHealth, renderSettings, paintPlaceStatus, renderFood].forEach(fn => {
+   renderHealth, renderSettings, paintPlaceStatus, renderFood, renderRank, paintWakeUI].forEach(fn => {
     try { fn(); } catch (e) { (window.YK_RENDER_ERRS = window.YK_RENDER_ERRS || []).push(String((e && e.message) || e)); }
   });
 }
@@ -3471,6 +3768,10 @@ on('#tabbar', 'click', e => {
 });
 on('#wxRefresh', 'click', () => { toast('날씨 새로고침'); loadWeather(true); });
 on('#startWalk', 'click', startWalk);
+on('#openSettings', 'click', () => switchTab('setting'));
+on('#recentToggle', 'click', () => setRecentOpen(!recentOpen));
+on('#wakeToggle', 'click', toggleWakePref);
+on('#wakeToggleLive', 'click', toggleWakePref);
 if ($('#mapLockBtn')) on('#mapLockBtn', 'click', () => setMapLock(!mapLocked));
 wireMapLocate();
 on('#endWalk', 'click', endWalk);
@@ -3762,10 +4063,12 @@ document.addEventListener('change', e => {
 });
 
 /* --- 1초 틱: 타이머 · 배너 · 30분 정체 자동 종료 --- */
+let rankPaintAt = 0;
 setInterval(() => {
   if (!S.activeWalk) return;
   if (isIdleWalk(S.activeWalk)) { autoEndIdleWalk('tick'); return; }
   if (currentTab === 'walk') refreshLive();
+  if (currentTab === 'rank' && Date.now() - rankPaintAt > 5000) { rankPaintAt = Date.now(); renderRank(); }
   renderStatus();
 }, 1000);
 
@@ -3779,6 +4082,8 @@ document.addEventListener('visibilitychange', () => {
 /* 화면을 껐다 다시 켜거나(백그라운드 타이머 제한) 홈 화면 앱으로 다시 열 때도 30분 규칙을 확인 */
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') autoEndIdleWalk('visible');
+  /* 화면이 꺼지면 브라우저가 lock 을 푸는 경우가 있어, 돌아왔을 때 토글 ON이면 1개만 다시 요청 */
+  if (document.visibilityState === 'visible' && S.activeWalk && wakePref && !walkWake) requestWake();
 });
 window.addEventListener('pageshow', () => autoEndIdleWalk('pageshow'));
 
