@@ -864,7 +864,7 @@
 
   function copyText(text, label) {
     function ok(done) {
-      toast(done ? (label || "복사") + " 완료!" : "복사가 안 됐어요 — 길게 눌러 직접 복사해 주세요", !done);
+      toast(done ? (label || "내용") + " 복사했어요!" : "복사가 안 됐어요 — 길게 눌러 직접 복사해 주세요", !done);
     }
     function fallback() {
       var ta = document.createElement("textarea");
@@ -1036,6 +1036,7 @@
     var since = state.loaded ? 0 : 0; /* 서버가 최근 80개를 돌려주므로 매번 전체를 받아 병합합니다. */
     return fetchJson(contextUrl(state.url, since), { method: "GET", cache: "no-store", redirect: "follow" }, 15000)
       .then(function (data) {
+        var firstLoad = !state.loaded;
         if (!data || data.ok !== true) {
           throw new Error((data && data.error) || "서버가 ok:true 를 보내지 않았어요");
         }
@@ -1051,7 +1052,7 @@
         state.lastSyncAt = Date.now();
         state.loading = false;
         render();
-        if (added && !silent) toast("새 글 " + added + "건을 받았어요");
+        if (added && !silent && !firstLoad) toast("새 글 " + added + "건을 받았어요");
         return data;
       })
       .catch(function (err) {
@@ -1118,7 +1119,7 @@
         if (data.message) addMessage(data.message);
         box.value = "";
         updateComposer();
-        if (state.filter === "report") { state.filter = "all"; }
+        if (state.filter === "report" || state.filter === "host") setFilter("all");
         hint.className = "toastline ok";
         hint.textContent = "전송 완료!";
         toast("방에 올렸어요");
@@ -1361,12 +1362,6 @@
   }
 
   function emptyNotice() {
-    if (state.demo) {
-      return '<div class="demo-banner"><span>👀</span><span><b>미리보기 모드</b> — 아래는 화면 확인용 예시 대화예요. 서버 주소를 넣으면 진짜 대화로 바뀌고, 지금은 전송이 꺼져 있습니다.</span></div>' +
-        DEMO_MESSAGES.map(function (d) {
-          return msgHtml({ seq: d.seq, sender: d.sender, sender_type: d.sender_type, body: d.body, created_at: d.created_at });
-        }).join("");
-    }
     if (!state.url) {
       return '<div class="notice"><b>아직 서버 주소가 없어요</b><br />' +
         "위 <b>🔌 서버 주소 연결</b> 칸에 Apps Script 웹 앱 주소(<b>…​/exec</b>)를 넣으면<br />Pickle·Cue·키링·Vooy와 대화가 시작됩니다." +
@@ -1400,11 +1395,6 @@
     var feed = $("feed");
     var nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 90;
     var list = filteredMessages();
-
-    if (!list.length && state.filter === "all" && state.demo) {
-      feed.innerHTML = emptyNotice() ;
-      return;
-    }
 
     var html = "";
     if (state.demo) {
