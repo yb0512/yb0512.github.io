@@ -1756,7 +1756,7 @@ function goCurrentLocation() {
       },
       e => {
         done();
-        if (e && e.code === 1) toast('위치 권한이 꺼져 있어 현위치를 못 찾았어요');
+        if (e && e.code === 1) toast(lastPos ? '최근 위치로 이동했어요 · 위치 권한이 꺼져 있어 최신 위치는 못 받아요' : '위치 권한이 꺼져 있어 현위치를 못 찾았어요');
         else if (lastPos) toast('최근 위치로 이동했어요 · 최신 위치는 아직 못 받았어요');
         else toast('현위치를 못 찾았어요 · 잠시 뒤 다시 눌러 주세요');
       },
