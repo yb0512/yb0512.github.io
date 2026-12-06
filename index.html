@@ -544,9 +544,14 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
   var sp = document.getElementById('ykSplash');
   if (!sp) return;
   var t0 = Date.now(), done = false;
+  /* 커버가 떠 있는 동안은 상단 상태바도 사진과 같은 하늘색으로 맞춰 이질감을 줄입니다(닫힐 때 원래 색으로 복구) */
+  var metaTheme = document.querySelector('meta[name="theme-color"]');
+  var themeOrig = metaTheme ? metaTheme.getAttribute('content') : null;
+  if (metaTheme) metaTheme.setAttribute('content', '#14A9C9');
   function hide(fast) {
     if (done) return; done = true;
     window.YK_SPLASH_DONE = true;
+    try { if (metaTheme && themeOrig) metaTheme.setAttribute('content', themeOrig); } catch (e) { }
     try { sp.classList.add('out'); sp.style.pointerEvents = 'none'; } catch (e) { }
     setTimeout(function () { try { if (sp.parentNode) sp.parentNode.removeChild(sp); } catch (e) { } }, fast ? 200 : 400);
   }
