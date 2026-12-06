@@ -1232,7 +1232,12 @@ function loadStateCore() {
   };
   s.walks = s.walks.map(normWalkObj).filter(Boolean);
   if (s.activeWalk && (typeof s.activeWalk !== 'object' || Array.isArray(s.activeWalk) || !s.activeWalk.id)) s.activeWalk = null;
-  if (s.activeWalk) normWalkObj(s.activeWalk);
+  if (s.activeWalk) {
+    normWalkObj(s.activeWalk);
+    /* 시작 시각이 숫자가 아니면 진행 중 산책으로 볼 수 없어요(예전 'NaN:NaN' 표시 방지) */
+    if (!isFinite(Number(s.activeWalk.start)) || Number(s.activeWalk.start) <= 0) s.activeWalk = null;
+    else if (!s.activeWalk.walker) s.activeWalk.walker = '나';
+  }
   if (!s.settings) s.settings = d.settings;
   if (!s.heartworm) s.heartworm = d.heartworm;
   if (!s.deleted || typeof s.deleted !== 'object' || Array.isArray(s.deleted)) s.deleted = {};
