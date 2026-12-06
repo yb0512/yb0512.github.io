@@ -2583,11 +2583,12 @@ function renderRank() {
       '<span class="rank-num"><b>' + tot + '</b>회 · 💧' + p.pee + ' · 💩' + p.poop + '</span></div></div>';
   }).join('') : '<p class="empty" style="margin-top:.55rem">이번 주 배변 기록이 아직 없어요.</p>';
   const prevPoopN = prev.byPoop[0] ? poopTot(prev.byPoop[0]) : 0;
+  const prevPoopWinners = prev.byPoop.filter(p => prev.samePoop(p, prev.byPoop[0]));
   let hall = '';
   if (prev.count > 0) {
     hall += '<div class="rank-hall-line"><span>🥇 산책왕</span><span><b>' + esc(jointNames(prev.byKm, prev.sameKm)) + '</b> · ' + (prev.byKm[0].meters / 1000).toFixed(2) + 'km · ' + prev.byKm[0].count + '회</span></div>';
     hall += prevPoopN > 0
-      ? '<div class="rank-hall-line"><span>💧💩 배변왕</span><span><b>' + esc(jointNames(prev.byPoop, prev.samePoop)) + '</b> · ' + prevPoopN + '회 (💧' + prev.byPoop[0].pee + ' · 💩' + prev.byPoop[0].poop + ')</span></div>'
+      ? '<div class="rank-hall-line"><span>💧💩 배변왕</span><span>' + prevPoopWinners.map(p => '<b>' + esc(whoName(p.name)) + '</b> ' + poopTot(p) + '회(💧' + p.pee + ' · 💩' + p.poop + ')').join(' · ') + '</span></div>'
       : '<div class="rank-hall-line"><span>💧💩 배변왕</span><span>지난주 배변 기록은 없어요</span></div>';
   }
   box.innerHTML =
