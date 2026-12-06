@@ -212,6 +212,11 @@ details.kg-set>summary .sub{font-size:.84rem;font-weight:700;color:var(--muted)}
 /* ===== 지도 잠금 ===== */
 .map-lock{position:absolute;top:.55rem;right:.55rem;z-index:600;border:0;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.2);padding:.45rem .75rem;font-size:.82rem;font-weight:900;color:#6F6157;min-height:2.3rem}
 .map-lock.on{background:var(--accent);color:#fff}
+/* ===== 🎯 현위치 버튼 (지도 잠금 버튼 아래·범례와 겹치지 않게 우측 상단) ===== */
+.map-locate{position:absolute;top:3.2rem;right:.55rem;z-index:600;border:0;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.2);padding:.45rem .7rem .45rem .6rem;font-size:.82rem;font-weight:900;color:#2F8F5B;min-height:2.3rem;display:flex;align-items:center;gap:.25rem;touch-action:manipulation;transition:transform .15s,background .15s,opacity .15s}
+.map-locate:active{transform:scale(.95);background:#E8F3EC}
+.map-locate.busy{opacity:.55}
+.map-locate small{font-size:.72rem;font-weight:800;color:var(--muted)}
 
 /* ===== 유치원 1줄 토글 ===== */
 .kg-toggle{display:flex;align-items:center;gap:.5rem;margin-top:.6rem;border:1.5px solid #E4DDF9;background:#fff;border-radius:999px;padding:.3rem .35rem .3rem .75rem}
@@ -534,7 +539,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
       </div>
     </div>
 
-    <div class="map-wrap"><div id="walkMap"><div class="map-fallback">지도를 불러오는 중…</div></div><button class="map-lock" id="mapLockBtn" aria-pressed="false" title="지도를 움직이려면 잠금을 풀어주세요">🔒 지도 잠금</button><div class="map-legend" id="mapLegend">💧 소변 · 💩 대변 <small>배변 위치</small></div></div>
+    <div class="map-wrap"><div id="walkMap"><div class="map-fallback">지도를 불러오는 중…</div></div><button class="map-lock" id="mapLockBtn" aria-pressed="false" title="지도를 움직이려면 잠금을 풀어주세요">🔒 지도 잠금</button><button class="map-locate" id="mapLocateBtn" type="button" aria-label="현위치로 이동" title="현위치로 이동">🎯 <span>현위치</span></button><div class="map-legend" id="mapLegend">💧 소변 · 💩 대변 <small>배변 위치</small></div></div>
 
     <div class="card">
       <div class="card-title">🐾 최근 산책 <span class="sub" id="walkCount"></span></div>
@@ -1709,6 +1714,73 @@ function rescalePoopMarkers(map, store) {
 }
 
 let mapTries = 0;
+/* ===== 🎯 현위치 — 지도 잠금/해제와 상관없이 항상 동작 =====
+   ① 최근 위치(lastPos)를 알고 있으면 누르는 즉시 그 자리로 이동하고,
+   ② 동시에 getCurrentPosition 1회로 최신 위치를 보정해요. */
+let locateBusy = false, locateWired = false, locateL = false, pendingLocate = null;
+function moveMapTo(lat, lng) {
+  if (!isFinite(lat) || !isFinite(lng)) return;
+  if (!walkMap) { pendingLocate = { lat: lat, lng: lng }; initWalkMap(); return; }
+  pendingLocate = null;
+  const z = Math.max(walkMap.getZoom() || 16, 17);
+  try { walkMap.setView([lat, lng], z, { animate: true }); }
+  catch (e) { try { walkMap.setView([lat, lng], z); } catch (e2) { } }
+}
+function applyCurrentPos(lat, lng, acc) {
+  if (!isFinite(lat) || !isFinite(lng)) return;
+  lastPos = { lat: lat, lng: lng, acc: acc || 0 };
+  if (locMarker && walkMap) { try { locMarker.setLatLng([lat, lng]); } catch (e) { } }
+  /* 산책 중이 아닐 때만 '현재 위치 점'도 함께 옮겨요 — 산책 경로 마커는 경로 기록이 우선 */
+  if (!S.activeWalk && walkMarker && walkMap) { try { walkMarker.setLatLng([lat, lng]); } catch (e) { } }
+  moveMapTo(lat, lng);
+}
+function goCurrentLocation() {
+  const btn = $('#mapLocateBtn');
+  /* ① 이미 아는 좌표가 있으면 기다리지 않고 바로 이동 */
+  if (lastPos && isFinite(lastPos.lat) && isFinite(lastPos.lng)) moveMapTo(lastPos.lat, lastPos.lng);
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    toast('위치 권한이 꺼져 있어 현위치를 못 찾았어요');
+    return;
+  }
+  if (locateBusy) return;
+  locateBusy = true;
+  if (btn) btn.classList.add('busy');
+  const done = () => { locateBusy = false; if (btn) btn.classList.remove('busy'); };
+  try {
+    /* ② getCurrentPosition 1회 — watchPosition은 건드리지 않아요 */
+    navigator.geolocation.getCurrentPosition(
+      p => {
+        done();
+        applyCurrentPos(p.coords.latitude, p.coords.longitude, p.coords.accuracy);
+        if (S.activeWalk && p.coords.accuracy > 100) toast('현위치로 이동했어요 · 정확도가 낮아요 (' + Math.round(p.coords.accuracy) + 'm)');
+      },
+      e => {
+        done();
+        if (e && e.code === 1) toast('위치 권한이 꺼져 있어 현위치를 못 찾았어요');
+        else if (lastPos) toast('최근 위치로 이동했어요 · 최신 위치는 아직 못 받았어요');
+        else toast('현위치를 못 찾았어요 · 잠시 뒤 다시 눌러 주세요');
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+    );
+  } catch (e) {
+    done();
+    toast(lastPos ? '최근 위치로 이동했어요 · 최신 위치는 아직 못 받았어요' : '위치 권한이 꺼져 있어 현위치를 못 찾았어요');
+  }
+}
+/* 지도 클릭·드래그·줌 제스처가 버튼을 먹지 않게 (버튼 자체는 지도 밖 형제 요소) */
+function wireMapLocate() {
+  const btn = $('#mapLocateBtn');
+  if (!btn) return;
+  if (!locateWired) {
+    locateWired = true;
+    btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); goCurrentLocation(); });
+  }
+  /* Leaflet(defer)이 아직 없을 수 있어, 준비된 뒤(initWalkMap)에 한 번 더 시도 */
+  if (!locateL && typeof L !== 'undefined' && L.DomEvent) {
+    locateL = true;
+    try { L.DomEvent.disableClickPropagation(btn); L.DomEvent.disableScrollPropagation(btn); } catch (e) { }
+  }
+}
 /* 지도 CSS(비동기 로드)가 늦게 도착하면 지도 크기를 다시 계산해요 */
 window.YK_mapCssReady = function () { if (walkMap) { try { walkMap.invalidateSize(); } catch (e) { } } };
 function initWalkMap() {
@@ -1743,6 +1815,16 @@ function initWalkMap() {
     locMarker = L.circleMarker(c, { radius: 6, color: '#2F8F5B', fillColor: '#2F8F5B', fillOpacity: .9, weight: 2 }).addTo(walkMap);
     walkMarker = L.circleMarker(c, { radius: 8, color: '#fff', fillColor: '#FF7043', fillOpacity: 1, weight: 3 }).addTo(walkMap);
     walkMap.on('zoomend', () => rescalePoopMarkers(walkMap, livePoopMk));
+    /* 지도를 만들기 전에 🎯를 눌렀다면 그때의 좌표로 바로 이동 */
+    if (pendingLocate) {
+      const pl = pendingLocate; pendingLocate = null;
+      try {
+        locMarker.setLatLng([pl.lat, pl.lng]);
+        if (!S.activeWalk && walkMarker) walkMarker.setLatLng([pl.lat, pl.lng]);
+        walkMap.setView([pl.lat, pl.lng], Math.max(walkMap.getZoom() || 16, 17), { animate: true });
+      } catch (e) { }
+    }
+    wireMapLocate();
     setTimeout(() => walkMap && walkMap.invalidateSize(), 200);
   } catch (e) {
     if (box) box.innerHTML = '<div class="map-fallback">지도를 그리지 못했어요. 기록은 정상 저장됩니다.</div>';
@@ -3389,6 +3471,7 @@ on('#tabbar', 'click', e => {
 on('#wxRefresh', 'click', () => { toast('날씨 새로고침'); loadWeather(true); });
 on('#startWalk', 'click', startWalk);
 if ($('#mapLockBtn')) on('#mapLockBtn', 'click', () => setMapLock(!mapLocked));
+wireMapLocate();
 on('#endWalk', 'click', endWalk);
 on('#undoPoop', 'click', undoPoop);
 on('#discardWalk', 'click', discardWalk);
