@@ -1,0 +1,2810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8F1">
+<title>🐾 예콩이 산책일지</title>
+<meta name="description" content="예콩이(말티푸·2.7kg) 산책, 사료, 간식, 배변, 백신, 체중을 온 가족이 함께 기록하는 앱">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="예콩이 산책일지">
+<meta property="og:title" content="🐾 예콩이 산책일지">
+<meta property="og:description" content="산책·사료·간식·배변·백신·체중을 온 가족이 함께 기록해요. 엄마·아빠도 큰 글씨로 편하게.">
+<meta property="og:url" content="https://yb0512.github.io/">
+<meta property="og:image" content="https://yb0512.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="예콩이 산책일지">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+/* ===== 기본 ===== */
+:root{
+  --bg:#FFF8F1; --card:#FFFFFF; --ink:#2C2119; --muted:#93837A;
+  --accent:#FF7A45; --accent-d:#EE5F26; --accent-soft:#FFEDE3;
+  --ok:#2F8F5B; --ok-soft:#E7F5EC; --warn:#C97A00; --warn-soft:#FFF3DC;
+  --bad:#D33B3B; --bad-soft:#FDECEC;
+  --line:#F2E6DA; --shadow:0 3px 14px rgba(176,120,80,.10);
+  --zoom:1;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;font-size:calc(16px * var(--zoom))}
+body{
+  margin:0;background:var(--bg);color:var(--ink);line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  padding-bottom:calc(5.6rem + env(safe-area-inset-bottom));
+  word-break:keep-all;
+}
+.hidden{display:none!important}
+b{font-weight:800}
+h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;color:inherit}
+input,select{font-size:1.05rem}
+
+/* ===== 상단 ===== */
+header{
+  position:sticky;top:0;z-index:500;background:rgba(255,248,241,.94);
+  backdrop-filter:saturate(160%) blur(10px);
+  border-bottom:1px solid var(--line);
+  padding:calc(.5rem + env(safe-area-inset-top)) .85rem .6rem;
+}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
+.brand{font-size:1.22rem;font-weight:900;letter-spacing:-.02em}
+.brand span{font-size:1.15rem}
+.mini{
+  border:1px solid var(--line);background:#fff;border-radius:999px;
+  padding:.42rem .8rem;font-size:.92rem;font-weight:800;color:var(--muted);
+  min-height:2.4rem;
+}
+.mini:active{transform:scale(.97)}
+.members{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.member{
+  border:1.5px solid var(--line);background:#fff;border-radius:999px;
+  min-height:3.05rem;font-size:1rem;font-weight:800;color:#6F6157;
+  padding:.3rem .2rem;transition:.15s;
+}
+.member.on{
+  background:linear-gradient(135deg,#FF9A5B,#FF6A38);color:#fff;border-color:transparent;
+  box-shadow:0 4px 12px rgba(255,106,56,.28);
+}
+.banner{
+  margin-top:.55rem;border-radius:.9rem;padding:.6rem .8rem;font-size:.98rem;
+  background:var(--accent-soft);color:#9C3F14;display:flex;align-items:center;gap:.45rem;
+  font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.banner.live{background:linear-gradient(135deg,#FF8A5B,#FF5E2E);color:#fff;box-shadow:0 4px 14px rgba(255,94,46,.28)}
+.banner .dot{width:.6rem;height:.6rem;border-radius:50%;background:#fff;flex:none;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ===== 레이아웃 ===== */
+main{max-width:760px;margin:0 auto;padding:.85rem .8rem 1rem}
+.tab{display:none}
+.tab.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+.card{
+  background:var(--card);border-radius:1.25rem;padding:.95rem;box-shadow:var(--shadow);
+  margin-bottom:.85rem;border:1px solid rgba(242,230,218,.7);
+}
+.card-title{font-size:1.1rem;font-weight:900;margin-bottom:.7rem;display:flex;align-items:center;gap:.35rem}
+.card-title .sub{font-size:.85rem;font-weight:700;color:var(--muted)}
+.hint{font-size:.88rem;color:var(--muted);line-height:1.45;margin-top:.55rem}
+.empty{color:#B3A399;font-size:.95rem}
+
+/* ===== 버튼 ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;width:100%;
+  min-height:3.25rem;padding:.55rem .7rem;border:0;border-radius:1rem;
+  background:#F5EDE5;color:var(--ink);font-size:1.02rem;font-weight:800;
+  transition:.12s;text-align:center;
+}
+.btn:active{transform:scale(.975);filter:brightness(.97)}
+.btn-accent{background:linear-gradient(135deg,#FF9159,#FF6A38);color:#fff;box-shadow:0 6px 16px rgba(255,106,56,.3)}
+.btn-big{min-height:4.6rem;font-size:1.28rem;border-radius:1.3rem}
+.btn-poop{background:#FFF1E6;color:#A9501C;font-size:1.1rem;min-height:3.6rem}
+.btn-danger{background:linear-gradient(135deg,#FF7B6B,#E33A3A);color:#fff;box-shadow:0 6px 16px rgba(227,58,58,.28)}
+.btn-ghost{background:#fff;border:1.5px solid var(--line);color:#6F6157}
+.btn-ok{background:var(--ok-soft);color:var(--ok)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
+.chips button{
+  border:1.5px solid var(--line);background:#fff;border-radius:999px;
+  padding:.5rem .85rem;font-size:.98rem;font-weight:750;min-height:2.8rem;
+}
+.chips button.on{background:var(--accent-soft);border-color:#FFC7AC;color:#B14A1A}
+.chips button .kcal-ref{display:block;font-size:.74rem;font-weight:700;color:var(--muted);margin-top:.1rem}
+.snack-kcal-in{
+  width:4.6rem;min-height:2.3rem;border:1.5px solid var(--line);border-radius:.7rem;
+  background:#FFFDFB;padding:.15rem .35rem;font-weight:800;font-size:.95rem;text-align:right;color:var(--ink);
+}
+.snack-kcal-in:focus{outline:2px solid #FFC7AC;outline-offset:1px}
+.intake-bar{display:flex;height:.95rem;border-radius:999px;background:#F5EBE2;overflow:hidden}
+.intake-bar i{display:block;height:100%}
+.intake-bar i.food{background:var(--accent)}
+.intake-bar i.snack{background:#F2B441}
+.intake-legend{display:flex;justify-content:space-between;gap:.4rem;font-size:.9rem;font-weight:700;color:#6B5A4E;flex-wrap:wrap}
+.intake-legend .dot{display:inline-block;width:.62rem;height:.62rem;border-radius:50%;margin-right:.25rem}
+.intake-legend .dot.food{background:var(--accent)}
+.intake-legend .dot.snack{background:#F2B441}
+.intake-bar i.kg{background:#7C6BE0}
+.intake-legend .dot.kg{background:#7C6BE0}
+
+/* ===== 유치원 고정 루틴 ===== */
+.kg-card{border:1.5px solid #E4DDF9;background:linear-gradient(180deg,#FBFAFF,#fff)}
+.kg-head{display:flex;align-items:center;gap:.4rem;font-size:1.02rem;font-weight:900;color:#4B3E8F;flex-wrap:wrap;line-height:1.35}
+.kg-badge{font-size:.83rem;font-weight:800;background:#EDE9FF;color:#4B3E8F;border-radius:999px;padding:.2rem .55rem;white-space:nowrap}
+.kg-items{font-size:.93rem;font-weight:700;color:#5B5280;margin-top:.35rem;line-height:1.45}
+.kg-sum{font-size:.87rem;color:var(--muted);margin-top:.3rem;line-height:1.4}
+.kg-acts{margin-top:.6rem}
+.kg-acts .btn{min-height:2.9rem;font-size:.95rem}
+details.kg-set>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.35rem;font-size:1.02rem;font-weight:900;flex-wrap:wrap}
+details.kg-set>summary::-webkit-details-marker{display:none}
+details.kg-set>summary::after{content:'▾';margin-left:auto;color:var(--muted);font-weight:900}
+details.kg-set[open]>summary::after{content:'▴'}
+details.kg-set>summary .sub{font-size:.84rem;font-weight:700;color:var(--muted)}
+.kg-sub{font-size:.9rem;font-weight:800;color:#6F6157;margin-top:.85rem}
+.kg-sub .sub{font-size:.8rem;font-weight:700;color:var(--muted)}
+.kg-switch{display:flex;align-items:center;gap:.5rem;font-size:1rem;font-weight:800;margin-top:.8rem}
+.kg-switch input{width:1.4rem;height:1.4rem;accent-color:#7C6BE0;flex:none}
+.kg-item{display:grid;grid-template-columns:1fr 5rem 2.7rem;gap:.4rem;align-items:center;margin-top:.45rem}
+.kg-item input{min-height:2.9rem;border:1.5px solid var(--line);border-radius:.8rem;padding:.4rem .6rem;background:#FFFDFB;font-weight:700;width:100%;min-width:0}
+.kg-item input.kg-kcal{text-align:right;padding-right:.45rem}
+.kg-item .rec-chip{justify-self:center}
+.snack-db{border-top:1px dashed var(--line);margin-top:.9rem;padding-top:.2rem}
+
+/* ===== 오늘 간식 (컴팩트 행) ===== */
+.snack-top{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.snack-top b{font-size:1.3rem;font-weight:900}
+.snack-top span{font-size:.85rem;color:var(--muted);font-weight:700}
+.snack-list{margin-top:.55rem}
+.snack-row{display:flex;align-items:center;gap:.45rem;padding:.42rem 0;border-bottom:1px solid #F8F0E9}
+.snack-row:last-child{border-bottom:0}
+.snack-l{flex:1;min-width:0;display:flex;align-items:center;gap:.35rem}
+.snack-nm{font-size:.95rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snack-tm{font-size:.74rem;color:var(--muted);font-weight:700;flex:none}
+.snack-r{display:flex;align-items:center;gap:.2rem;flex:none}
+.snack-r .u{font-size:.78rem;font-weight:800;color:#6F6157}
+.snack-kcal-in{width:3.6rem;min-height:2.15rem;border:1.5px solid var(--line);border-radius:.6rem;background:#FFFDFB;padding:.1rem .3rem;font-weight:800;font-size:.92rem;text-align:right;color:var(--ink)}
+.snack-x{border:0;background:#F5EDE5;color:#93837A;border-radius:999px;width:1.95rem;height:1.95rem;font-size:.8rem;font-weight:900;flex:none;padding:0}
+.who-tag{font-size:.72rem;font-weight:900;border-radius:.45rem;padding:.1rem .34rem;white-space:nowrap;flex:none}
+.w-me{background:#FFEDE3;color:#B14A1A}
+.w-mom{background:#FDE8F1;color:#A33A6B}
+.w-dad{background:#E7EFFB;color:#2C5AA0}
+.snack-more{width:100%;margin-top:.7rem;border:1.5px dashed #FFC7AC;background:#FFF7F0;color:#B14A1A;border-radius:.9rem;padding:.55rem .7rem;font-size:.98rem;font-weight:900;display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.9rem}
+.snack-more small{font-size:.78rem;font-weight:700;color:#A9603A}
+.snack-more[aria-expanded="true"]{background:#fff;border-style:solid}
+.snack-sec{margin-top:.85rem;border-top:1px dashed var(--line);padding-top:.7rem}
+.snack-sec-h{display:flex;align-items:center;justify-content:space-between;font-size:.92rem;font-weight:900;color:#6F6157;margin-bottom:.45rem}
+.linkbtn{border:0;background:none;color:var(--accent-d);font-size:.82rem;font-weight:900;padding:.2rem .3rem;text-decoration:underline}
+.preset-chips{gap:.35rem;margin-top:0}
+.preset-chip{position:relative;display:inline-flex;align-items:center;gap:.28rem;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.42rem .6rem;font-size:.88rem;font-weight:800;min-height:2.4rem}
+.preset-chip .pk{font-size:.74rem;font-weight:800;color:var(--muted)}
+.preset-chip .pdel{display:none}
+.preset-chip.edit{padding-right:1.55rem}
+.preset-chip.edit .pdel{display:flex;position:absolute;right:.14rem;top:50%;transform:translateY(-50%);width:1.3rem;height:1.3rem;align-items:center;justify-content:center;background:#FDECEC;color:#D33B3B;border-radius:999px;font-size:.66rem;font-weight:900}
+.snack-find{margin-top:.85rem;background:#FFFDFB}
+.snack-find>summary{font-size:.95rem}
+.db-list{margin-top:.5rem}
+.db-row{display:flex;align-items:center;gap:.4rem;padding:.42rem 0;border-bottom:1px solid #F8F0E9}
+.db-row:last-child{border-bottom:0}
+.db-n{flex:1;min-width:0;font-size:.92rem;font-weight:800;line-height:1.25}
+.db-n small{display:block;font-size:.76rem;font-weight:700;color:var(--muted)}
+.db-add,.db-star{border:0;border-radius:.6rem;min-height:2.2rem;padding:.2rem .5rem;font-size:.8rem;font-weight:900;flex:none}
+.db-add{background:var(--accent-soft);color:#B14A1A}
+.db-star{background:#FFF6DA;color:#8A6300}
+.db-empty{font-size:.9rem;color:var(--muted);margin-top:.5rem;line-height:1.4}
+
+/* ===== 지도 잠금 ===== */
+.map-lock{position:absolute;top:.55rem;right:.55rem;z-index:600;border:0;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.2);padding:.45rem .75rem;font-size:.82rem;font-weight:900;color:#6F6157;min-height:2.3rem}
+.map-lock.on{background:var(--accent);color:#fff}
+
+/* ===== 유치원 1줄 토글 ===== */
+.kg-toggle{display:flex;align-items:center;gap:.5rem;margin-top:.6rem;border:1.5px solid #E4DDF9;background:#fff;border-radius:999px;padding:.3rem .35rem .3rem .75rem}
+.kg-toggle .t{flex:1;min-width:0;font-size:.92rem;font-weight:900;color:#4B3E8F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kg-toggle button{border:0;border-radius:999px;background:#EDE9FF;color:#4B3E8F;font-size:.86rem;font-weight:900;padding:.45rem .7rem;min-height:2.2rem;white-space:nowrap;flex:none}
+.kg-toggle button.on{background:#7C6BE0;color:#fff}
+
+/* ===== 접이식 카드 ===== */
+details.fold-card{border:0;background:none;padding:0;margin:0}
+details.fold-card>summary{list-style:none;font-size:1.1rem;font-weight:900;display:flex;align-items:center;gap:.35rem;min-height:2.4rem}
+details.fold-card>summary::-webkit-details-marker{display:none}
+details.fold-card>summary::after{content:'▾';margin-left:auto;color:var(--muted);font-weight:900}
+details.fold-card[open]>summary::after{content:'▴'}
+details.fold-card>summary .sub{font-size:.85rem;font-weight:700;color:var(--muted)}
+
+/* ===== 동네 · 반려견 놀이터 ===== */
+.tag-dog{background:#EDE9FF;color:#4B3E8F}
+.tag-closed{background:var(--bad-soft);color:var(--bad)}
+.place-meta{display:flex;flex-direction:column;gap:.18rem;font-size:.88rem;font-weight:700;color:#5C4F46;margin:.1rem 0 .45rem}
+.place-meta span{line-height:1.35}
+.place-status{display:inline-flex;align-items:center;gap:.3rem;font-size:.82rem;font-weight:900;border-radius:.55rem;padding:.18rem .5rem;margin-bottom:.5rem;background:#F3EDE7;color:var(--muted)}
+.place-status.open{background:var(--ok-soft);color:var(--ok)}
+.place-status.closed{background:var(--bad-soft);color:var(--bad)}
+.place-status.winter{background:#E7EFFB;color:#2C5AA0}
+
+/* ===== 날씨 ===== */
+.weather{background:linear-gradient(135deg,#EAF4FF,#FFF6EC);border:1px solid #E6EEF8}
+.wx-top{display:flex;align-items:center;gap:.8rem}
+.wx-emoji{font-size:2.8rem;line-height:1}
+.wx-temp{font-size:2.1rem;font-weight:900;letter-spacing:-.03em}
+.wx-desc{font-size:.95rem;color:#6E6257;font-weight:700}
+.wx-advice{margin-top:.7rem;border-radius:.85rem;padding:.65rem .8rem;font-size:.98rem;font-weight:750}
+.wx-good{background:var(--ok-soft);color:#20693F}
+.wx-warn{background:var(--warn-soft);color:#8A5600}
+.wx-bad{background:var(--bad-soft);color:#A52A2A}
+.wx-meta{display:flex;justify-content:space-between;align-items:center;margin-top:.6rem;font-size:.85rem;color:var(--muted)}
+
+/* ===== 산책 ===== */
+.walk-live{border:2px solid #FFD9C7}
+.live-top{display:flex;align-items:center;gap:.4rem;font-size:1rem;font-weight:800;color:#B14A1A}
+.live-top .dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--accent);animation:pulse 1.2s infinite}
+.timer{font-size:3.3rem;font-weight:900;letter-spacing:-.04em;text-align:center;margin:.35rem 0 .1rem;font-variant-numeric:tabular-nums}
+.live-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.5rem 0 .8rem;text-align:center}
+.live-stats b{display:block;font-size:1.65rem;letter-spacing:-.02em}
+.live-stats span{font-size:.82rem;color:var(--muted);font-weight:700}
+.poop-list{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.poop-chip{background:#FFF3E9;border-radius:999px;padding:.35rem .7rem;font-size:.9rem;font-weight:750;color:#A9501C;border:0}
+.thumbs{display:flex;gap:.45rem;overflow-x:auto;padding:.15rem 0 .2rem;margin-top:.6rem}
+.thumbs img{width:5.2rem;height:5.2rem;object-fit:cover;border-radius:.8rem;flex:none;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.chooser{background:#FFF7F0;border:1px dashed #FFC7AC;border-radius:.9rem;padding:.6rem;margin:.5rem 0}
+.chooser-label{font-size:.92rem;font-weight:800;color:#9C3F14;margin-bottom:.1rem}
+.map-wrap{position:relative;border-radius:1.25rem;overflow:hidden;box-shadow:var(--shadow);margin-bottom:.85rem;background:#EFE7DE}
+#walkMap{height:15rem;width:100%}
+.map-fallback{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;color:var(--muted);font-size:.92rem}
+.walk-card{border:1px solid var(--line);border-radius:1rem;padding:.75rem;margin-bottom:.6rem}
+.walk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+.walk-who{font-size:.9rem;font-weight:800;color:#B14A1A;background:#FFF1E6;border-radius:999px;padding:.2rem .55rem;white-space:nowrap}
+.walk-date{font-size:.95rem;font-weight:800}
+.walk-nums{display:flex;gap:.9rem;margin-top:.45rem;font-size:.95rem;color:#5C4F46;flex-wrap:wrap}
+.walk-nums b{font-size:1.15rem}
+.walk-acts{display:flex;gap:.4rem;margin-top:.6rem}
+.walk-acts .btn{min-height:2.7rem;font-size:.9rem}
+
+/* ===== 입력 ===== */
+.field{display:block;font-size:.9rem;font-weight:800;color:#6F6157}
+.field input,.field select{
+  display:block;width:100%;margin-top:.3rem;min-height:3.05rem;border:1.5px solid var(--line);
+  border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700;
+}
+input[type=date]{-webkit-appearance:none;appearance:none}
+.calc-in{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.calc-out{margin-top:.8rem;border-top:1px dashed var(--line);padding-top:.6rem}
+.calc-row{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;font-size:.98rem;color:#5C4F46}
+.calc-row b{font-size:1.1rem}
+.calc-row.accent{background:var(--accent-soft);border-radius:.8rem;padding:.6rem .7rem;margin-top:.35rem;color:#8F3A10}
+.calc-row.accent b{font-size:1.55rem}
+
+/* ===== 케어 ===== */
+.care-row{display:flex;align-items:center;gap:.6rem;padding:.55rem 0;border-bottom:1px solid #F8F0E9}
+.care-row:last-child{border-bottom:0}
+.care-main{flex:1;min-width:0}
+.care-label{font-size:1.02rem;font-weight:800}
+.care-label .sub{font-size:.82rem;font-weight:700;color:var(--muted);margin-left:.15rem}
+.care-recs{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+.rec-chip{
+  border:0;background:var(--ok-soft);color:#20693F;border-radius:999px;
+  padding:.32rem .6rem;font-size:.88rem;font-weight:800;min-height:2.1rem;
+}
+.add-btn{
+  border:0;border-radius:.85rem;background:var(--accent-soft);color:#B14A1A;
+  font-size:1rem;font-weight:900;min-width:4.2rem;min-height:3rem;padding:.3rem .5rem;
+}
+.add-btn:active{transform:scale(.96)}
+.allergy{background:#FFF3E9;border:1px solid #FFD9C7}
+.allergy .t{font-weight:900;color:#A9501C;font-size:1rem}
+.allergy .d{font-size:.92rem;color:#8A5A3A;margin-top:.25rem;line-height:1.45}
+.bar{height:.9rem;border-radius:999px;background:#F3E9E0;overflow:hidden;margin-top:.5rem}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#FFB07A,#FF6A38);border-radius:999px;transition:width .3s}
+.bar.over i{background:linear-gradient(90deg,#FF9C8A,#D33B3B)}
+
+/* ===== 건강 ===== */
+.dday{font-size:1.05rem;font-weight:900;border-radius:999px;padding:.28rem .7rem;white-space:nowrap}
+.dd-soon{background:var(--bad-soft);color:var(--bad)}
+.dd-mid{background:var(--warn-soft);color:var(--warn)}
+.dd-far{background:var(--ok-soft);color:var(--ok)}
+.dd-none{background:#F3EDE7;color:var(--muted)}
+.hw-badge{
+  border-radius:1rem;padding:.8rem;text-align:center;margin-bottom:.7rem;
+  background:var(--accent-soft);color:#8F3A10;font-size:1.25rem;font-weight:900;
+}
+.hw-badge small{display:block;font-size:.88rem;font-weight:750;color:#A9603A;margin-top:.2rem}
+.vax{border:1px solid var(--line);border-radius:1rem;padding:.7rem;margin-bottom:.55rem}
+.vax-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.vax-top b{font-size:1rem}
+.vax-row{display:flex;gap:.4rem;margin-top:.45rem}
+.vax-row input{flex:1;min-height:2.9rem;border:1.5px solid var(--line);border-radius:.75rem;padding:.4rem .6rem;background:#FFFDFB;font-weight:700}
+.icon-btn{border:1.5px solid var(--line);background:#fff;border-radius:.75rem;min-width:3rem;min-height:2.9rem;font-size:1rem}
+.chart-box{position:relative;height:13.5rem;margin-top:.6rem}
+.wrow{display:flex;justify-content:space-between;align-items:center;padding:.45rem 0;border-bottom:1px solid #F8F0E9;font-size:.98rem}
+.wrow:last-child{border-bottom:0}
+
+/* ===== 동네 ===== */
+.place{border:1px solid var(--line);border-radius:1.1rem;padding:.8rem;margin-bottom:.6rem;background:#fff}
+.place-name{font-size:1.06rem;font-weight:900}
+.place-addr{font-size:.88rem;color:var(--muted);margin:.2rem 0 .55rem;line-height:1.4}
+.place-phone{font-size:.95rem;font-weight:800;color:#5C4F46;margin-bottom:.5rem}
+.place .btn{min-height:2.9rem;font-size:.95rem}
+.tag{font-size:.8rem;font-weight:900;border-radius:.5rem;padding:.15rem .45rem;margin-left:.3rem;vertical-align:middle}
+.tag-24{background:var(--bad-soft);color:var(--bad)}
+.tag-park{background:var(--ok-soft);color:var(--ok)}
+
+/* ===== 설정 ===== */
+.srow{display:flex;justify-content:space-between;gap:.6rem;padding:.45rem 0;font-size:.95rem;border-bottom:1px solid #F8F0E9}
+.srow:last-child{border-bottom:0}
+.srow span{color:var(--muted);font-weight:700}
+.srow b{text-align:right}
+.sync-state{font-size:.9rem;font-weight:800;color:var(--muted);margin-top:.5rem;min-height:1.4rem;line-height:1.4}
+.sync-state.ok{color:var(--ok)}
+.sync-state.err{color:var(--bad)}
+details{border:1px solid var(--line);border-radius:.9rem;padding:.7rem;margin-top:.6rem;background:#FFFDFB}
+summary{font-weight:900;font-size:.98rem;cursor:pointer}
+details ol{margin:.6rem 0 0;padding-left:1.2rem;font-size:.9rem;color:#5C4F46;line-height:1.6}
+details ol li{margin-bottom:.3rem}
+code.small{font-size:.82rem;word-break:break-all}
+
+/* ===== 하단 탭 ===== */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:600;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  background:#fff;border-top:1px solid var(--line);
+  padding:.35rem .2rem calc(.35rem + env(safe-area-inset-bottom));
+  box-shadow:0 -3px 16px rgba(176,120,80,.10);
+}
+.tabbar button{
+  border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:.1rem;
+  padding:.35rem 0;font-size:.76rem;font-weight:800;color:#A99A8E;min-height:3.4rem;
+}
+.tabbar button span{font-size:1.42rem;line-height:1.2}
+.tabbar button.active{color:var(--accent-d)}
+
+/* ===== 토스트/모달 ===== */
+#toast{
+  position:fixed;left:50%;bottom:calc(5.9rem + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:rgba(44,33,25,.94);color:#fff;padding:.7rem 1.1rem;border-radius:999px;
+  font-size:.95rem;font-weight:750;z-index:900;max-width:88vw;text-align:center;
+  opacity:0;transition:.22s;pointer-events:none;
+}
+#toast.on{opacity:1;bottom:calc(6.4rem + env(safe-area-inset-bottom))}
+#modal{position:fixed;inset:0;z-index:800;background:rgba(29,20,14,.55);display:flex;align-items:flex-end;justify-content:center}
+.modal-inner{
+  background:var(--bg);width:100%;max-width:760px;border-radius:1.4rem 1.4rem 0 0;
+  padding:1rem 1rem calc(1.2rem + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;
+}
+.modal-title{font-size:1.1rem;font-weight:900;margin-bottom:.7rem}
+.modal-map{height:18rem;border-radius:1rem;margin-bottom:.6rem}
+.modal-close{width:100%;margin-top:.3rem}
+.modal-photo{width:100%;border-radius:1rem;display:block}
+@media (min-width:760px){
+  header{border-radius:0 0 1.2rem 1.2rem}
+  .tabbar{max-width:760px;margin:0 auto;border-radius:1.2rem 1.2rem 0 0}
+}
+header > *{max-width:760px;margin-left:auto;margin-right:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div class="brand">🐾 <span>예콩이 산책일지</span></div>
+    <button class="mini" id="zoomBtn" aria-label="글씨 크기">가 100%</button>
+  </div>
+  <div class="members" id="memberBar">
+    <button class="member on" data-me="나">👩 나(예분)</button>
+    <button class="member" data-me="엄마">👩‍🦱 엄마</button>
+    <button class="member" data-me="아빠">👨 아빠</button>
+  </div>
+  <div class="banner" id="statusBanner">오늘 기록을 불러오는 중…</div>
+</header>
+
+<main>
+  <!-- ============ 탭 1 산책 ============ -->
+  <section id="tab-walk" class="tab active">
+    <div class="card weather">
+      <div class="wx-top">
+        <div class="wx-emoji" id="wxEmoji">⏳</div>
+        <div>
+          <div class="wx-temp" id="wxTemp">–°</div>
+          <div class="wx-desc" id="wxDesc">날씨 불러오는 중…</div>
+        </div>
+      </div>
+      <div class="wx-advice wx-good" id="wxAdvice">잠시만요, 지금 날씨를 확인하고 있어요.</div>
+      <div class="wx-meta">
+        <span id="wxPlace">📍 매탄동</span>
+        <button class="mini" id="wxRefresh">🔄 새로고침</button>
+      </div>
+    </div>
+
+    <div id="walkStart" class="card">
+      <button class="btn btn-accent btn-big" id="startWalk">🐾 산책 시작</button>
+      <p class="hint" id="geoHint">위치 권한을 허용하면 지도에 산책 경로가 그려져요. 거부해도 시간·배변 기록은 그대로 됩니다.</p>
+    </div>
+
+    <div id="walkActive" class="card walk-live hidden">
+      <div class="live-top"><i class="dot"></i><span id="liveWho">산책 중</span></div>
+      <div class="timer" id="liveTimer">00:00</div>
+      <div class="live-stats">
+        <div><b id="liveDist">0.00</b><span>km</span></div>
+        <div><b id="livePace">–</b><span>분/km</span></div>
+        <div><b id="livePoop">0</b><span>배변</span></div>
+      </div>
+      <div class="grid2">
+        <button class="btn btn-poop" data-poop="소변">💛 소변</button>
+        <button class="btn btn-poop" data-poop="대변">💩 대변</button>
+      </div>
+      <div id="stoolChooser" class="chooser hidden">
+        <div class="chooser-label">💩 대변 상태는?</div>
+        <div class="chips" style="margin-top:.4rem">
+          <button data-stool="정상">정상</button>
+          <button data-stool="무름">무름</button>
+          <button data-stool="설사">설사</button>
+          <button data-stool="__cancel">취소</button>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:.5rem">
+        <button class="btn" id="undoPoop">↩️ 마지막 배변 취소</button>
+        <button class="btn" id="addPhoto">📷 산책 사진</button>
+      </div>
+      <div id="livePoopList" class="poop-list"></div>
+      <div id="livePhotos" class="thumbs"></div>
+      <button class="btn btn-danger" id="endWalk" style="margin-top:.85rem;min-height:3.9rem;font-size:1.2rem">🏁 산책 종료</button>
+      <div style="text-align:center;margin-top:.5rem">
+        <button id="discardWalk" style="border:0;background:none;color:#B3A399;font-size:.88rem;font-weight:800;text-decoration:underline;padding:.4rem">잘못 시작했어요 (기록 지우기)</button>
+      </div>
+    </div>
+
+    <div class="map-wrap"><div id="walkMap"><div class="map-fallback">지도를 불러오는 중…</div></div><button class="map-lock" id="mapLockBtn" aria-pressed="false" title="지도를 움직이려면 잠금을 풀어주세요">🔒 지도 잠금</button></div>
+
+    <div class="card">
+      <div class="card-title">🐾 최근 산책 <span class="sub" id="walkCount"></span></div>
+      <div id="walkList"><p class="empty">아직 산책 기록이 없어요. 위의 <b>산책 시작</b> 버튼을 눌러보세요!</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 탭 2 케어 ============ -->
+  <section id="tab-care" class="tab">
+    <div class="card">
+      <div class="card-title">🍽️ 오늘 하루 섭취 <span class="sub" id="dailySub">사료 + 간식</span></div>
+      <div class="calc-row" style="margin-top:.15rem"><span>오늘 총 섭취</span><b id="dailyTotal">0 / 140 kcal</b></div>
+      <div class="intake-bar" style="margin:.45rem 0 .5rem"><i class="food" id="dailyFoodBar" style="width:0%"></i><i class="snack" id="dailySnackBar" style="width:0%"></i><i class="kg" id="dailyKgBar" style="width:0%"></i></div>
+      <div class="intake-legend">
+        <span><i class="dot food"></i>사료 <b id="dailyFood">0</b> kcal <small id="dailyMeals">(0끼 기록)</small></span>
+        <span><i class="dot snack"></i>간식 <b id="dailySnack">0</b> kcal</span>
+        <span id="dailyKgLegend" class="hidden"><i class="dot kg"></i>유치원 <b id="dailyKg">0</b> kcal</span>
+      </div>
+      <div class="hint" id="dailyHint">권장 칼로리 안에서 먹고 있어요.</div>
+    </div>
+
+    <div class="card kg-card" id="kgBannerCard">
+      <div id="kgBanner"></div>
+    </div>
+
+    <div class="card kg-card">
+      <details class="kg-set">
+        <summary>🎒 유치원 고정 루틴 설정 <span class="sub" id="kgSummary">월·화·목·금 · 85 kcal</span></summary>
+        <label class="kg-switch"><input type="checkbox" id="kgEnabled"> 유치원 고정 루틴 사용</label>
+        <div class="kg-sub">등원 요일</div>
+        <div class="chips" id="kgDays"></div>
+        <div class="kg-sub">유치원에서 먹는 고정 메뉴 <span class="sub">이름·kcal 수정 가능</span></div>
+        <div id="kgItems"></div>
+        <button class="btn btn-ghost" id="kgAddItem" style="margin-top:.45rem">＋ 메뉴 추가</button>
+        <div class="calc-row" style="margin-top:.55rem"><span>유치원 총 kcal</span><b id="kgTotal">85 kcal</b></div>
+        <p class="hint">등원 요일(기본 <b>월·화·목·금</b>)에는 유치원 급여가 <b>오늘 총 섭취</b>에 자동으로 더해져요. 그날 가지 않으면 위의 <b>오늘 휴원 / 안 감</b>을 누르면 돼요.<br>‘아침 사료 1끼’는 케어 탭에서 <b>아침 사료</b>를 체크하면 두 번 더하지 않아요.</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <details class="fold-card">
+        <summary>🍚 예콩이 맞춤 사료량 <span class="sub">하루 사료량·간식 허용량</span></summary>
+        <div class="calc-in" style="margin-top:.8rem">
+        <label class="field">몸무게 (kg)
+          <input id="petKg" type="number" step="0.1" min="0.5" max="20" inputmode="decimal" value="2.7">
+        </label>
+        <label class="field">활동량
+          <select id="factorSel">
+            <option value="1.2">다이어트 1.2×</option>
+            <option value="1.6">성견 유지 1.6×</option>
+            <option value="1.8">활동적 1.8×</option>
+          </select>
+        </label>
+        <label class="field">사료 열량 (kcal/100g)
+          <input id="feedKcal" type="number" step="10" min="50" max="600" inputmode="numeric" value="360">
+        </label>
+        <label class="field">하루 목표 kcal
+          <input id="targetKcal" type="number" step="5" min="0" max="900" inputmode="numeric" placeholder="비우면 계산값">
+        </label>
+      </div>
+      <div class="calc-out">
+        <div class="calc-row"><span>RER (기초대사)</span><b id="outRer">–</b></div>
+        <div class="calc-row"><span>DER (활동 반영)</span><b id="outDer">–</b></div>
+        <div class="calc-row accent"><span>하루 사료량</span><b id="outGram">–</b></div>
+        <div class="calc-row"><span>한 끼 (2회 기준)</span><b id="outMeal">–</b></div>
+        <div class="calc-row"><span>간식 허용 (10%)</span><b id="outSnack">–</b></div>
+      </div>
+      <p class="hint">지금 급여: <b>아침 17g · 저녁 17g = 하루 34g</b> (벳큐어 USF 로우팻, 하루 140~145kcal 목표).<br>사료 봉투 뒷면의 <b>kcal/100g</b>을 넣으면 위 계산이 실제 급여량과 맞아요.</p>
+      </details>
+    </div>
+
+    <div class="card allergy">
+      <div class="t">🚫 예콩이 알러지</div>
+      <div class="d">오리 · 돼지 · 닭 · 칠면조 · 양 — 이 재료가 든 간식은 주지 마세요. (소고기·북어·고구마는 괜찮아요)</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✅ 오늘의 케어 <span class="sub" id="careDate"></span></div>
+      <div id="careList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🍠 오늘 간식 <span class="sub">누가 얼마나 줬는지</span></div>
+      <div class="snack-top"><b id="snackTotal">0 kcal</b><span>오늘 먹은 간식</span></div>
+      <div class="bar" id="snackBar" style="margin-top:.45rem"><i style="width:0%"></i></div>
+      <div class="hint" id="snackAllow" style="margin-top:.4rem">허용량 계산 중…</div>
+      <div id="snackList" class="snack-list"></div>
+      <button class="snack-more" id="snackAddToggle" aria-expanded="false" aria-controls="snackAddPanel">＋ 간식 기록하기 <small>자주 먹는 간식 · 직접 입력 · 칼로리 찾기</small></button>
+      <div id="snackAddPanel" class="hidden">
+        <div class="snack-sec">
+          <div class="snack-sec-h"><span>⭐ 자주 먹는 간식 <span style="font-size:.8rem;font-weight:700;color:var(--muted)">누르면 바로 기록</span></span><button class="linkbtn" id="presetEditBtn">편집</button></div>
+          <div class="chips preset-chips" id="snackPresets"></div>
+          <p class="hint" style="margin-top:.5rem">kcal은 <b>1개·1조각 기준 대략값</b>이에요. 기록한 뒤 숫자를 눌러 실제 양으로 고칠 수 있어요. 맨 아래 <b>칼로리 찾기</b>에서 ⭐를 누르면 이 목록에 추가돼요.</p>
+        </div>
+        <div class="snack-sec">
+          <div class="snack-sec-h"><span>✏️ 직접 입력</span></div>
+          <input id="snackName" placeholder="이름 (예: 블루베리 2알)" style="width:100%;min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700">
+          <div class="grid2" style="margin-top:.45rem">
+            <input id="snackKcal" type="number" inputmode="numeric" placeholder="kcal (모르면 비움)" style="min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700">
+            <button class="btn" id="addSnack">＋ 기록</button>
+          </div>
+        </div>
+        <details class="snack-find">
+          <summary>🔎 강아지 안전 간식 칼로리 찾기</summary>
+          <div class="chips" id="portionChips" style="margin-top:.6rem">
+            <button data-portion="0.5" class="on">조금 (½)</button>
+            <button data-portion="1">1개</button>
+            <button data-portion="2">2개</button>
+          </div>
+          <input id="snackSearch" placeholder="검색 (예: 사과, 계란, 고구마)" style="width:100%;margin-top:.5rem;min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700" enterkeyhint="search">
+          <div class="db-list" id="snackDbList"></div>
+          <p class="hint" id="snackDbHint">간식 이름을 검색하면 결과가 나와요. 강아지에게 안전한 재료만 담았어요(오리·돼지·닭·칠면조·양 제외).</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 탭 3 건강 ============ -->
+  <section id="tab-health" class="tab">
+    <div class="card">
+      <div class="card-title">💉 심장사상충 <span class="sub">한 달마다</span></div>
+      <div class="hw-badge" id="hwBadge">최근 접종일을 넣어주세요<small>넣으면 다음 예정일과 D-day가 계산돼요</small></div>
+      <div class="calc-in">
+        <label class="field">마지막 접종일
+          <input id="hwLast" type="date">
+        </label>
+        <label class="field">간격 (일)
+          <input id="hwCycle" type="number" min="20" max="90" inputmode="numeric" value="30">
+        </label>
+      </div>
+      <button class="btn btn-ok" id="hwToday" style="margin-top:.6rem">오늘 접종했어요</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🩺 백신 · 검진 <span class="sub">날짜를 누르면 수정</span></div>
+      <div id="vaccineList"></div>
+      <div style="margin-top:.6rem;border-top:1px dashed var(--line);padding-top:.7rem">
+        <input id="vaxName" placeholder="새 항목 (예: 켄넬코프)" style="width:100%;min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700">
+        <div class="grid2" style="margin-top:.45rem">
+          <input id="vaxDate" type="date" style="min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.5rem .7rem;background:#FFFDFB;font-weight:700">
+          <button class="btn" id="addVax">＋ 추가</button>
+        </div>
+      </div>
+      <p class="hint">수원 돌봄동물의료센터 기준으로 캘린더에 등록된 다음 접종일이에요. 바뀌면 날짜를 고쳐주세요.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚖️ 체중 <span class="sub">목표 2.4~2.45kg</span></div>
+      <div class="grid2">
+        <input id="wDate" type="date" style="min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.4rem .5rem;background:#FFFDFB;font-weight:700">
+        <input id="wKg" type="number" step="0.05" min="1" max="15" inputmode="decimal" placeholder="kg" style="min-height:3.05rem;border:1.5px solid var(--line);border-radius:.85rem;padding:.4rem .5rem;background:#FFFDFB;font-weight:700">
+      </div>
+      <button class="btn" id="addWeight" style="margin-top:.45rem">＋ 체중 기록</button>
+      <div class="chart-box"><canvas id="weightChart"></canvas></div>
+      <div class="hint" id="weightEmpty" style="display:none">아직 체중 기록이 없어요. 위에 오늘 몸무게를 넣으면 그래프가 그려져요.</div>
+      <div id="weightList" style="margin-top:.4rem"></div>
+    </div>
+  </section>
+
+  <!-- ============ 탭 4 동네 ============ -->
+  <section id="tab-place" class="tab">
+    <div class="card">
+      <div class="card-title">🐕 공공 반려견 놀이터 <span class="sub">수원 · 용인 · 화성</span></div>
+      <p class="hint" style="margin-top:0">공공기관이 운영하는 <b>무료</b> 놀이터만 모았어요. 공통으로 <b>동물등록 필수</b>, <b>13세 이상 견주 동반</b>, 입·퇴장 시 목줄 착용이에요. (2026-12-06 공식 안내 기준 · 방문 전 전화 확인 권장)</p>
+
+      <div class="place" data-open="10:00" data-close="22:00" data-closed="1" data-winter="open">
+        <div class="place-name">광교호수공원 반려견놀이터 <span class="tag tag-dog">반려견</span></div>
+        <div class="place-addr">경기 수원시 영통구 하동 1008 · 신대호수 주차장 옆 녹지대</div>
+        <div class="place-meta">
+          <span>🕒 화~일 10:00~22:00 · 월요일 휴무</span>
+          <span>🐕 3,524㎡ · 소형견 / 중·대형견 분리 (어질리티 시설)</span>
+          <span>🪪 동물등록 필수 · 인식표·목줄·배변봉투 지참</span>
+          <span>⚠️ 우천·강설 시 휴장 · 맹견·전염병견·발정견 출입 불가</span>
+        </div>
+        <div class="place-status">운영시간 확인 중…</div>
+        <div class="place-phone">📞 031-5191-4627 (수원시 공원관리과)</div>
+        <div class="grid2">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=37.285652,127.078690" target="_blank" rel="noopener">🗺️ 지도</a>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.285652,127.078690" target="_blank" rel="noopener">🧭 길찾기</a>
+        </div>
+      </div>
+
+      <div class="place" data-open="10:00" data-close="20:00" data-closed="" data-winter="open">
+        <div class="place-name">수원 올림픽공원 반려견쉼터 <span class="tag tag-dog">반려견</span></div>
+        <div class="place-addr">경기 수원시 권선구 권선동 1012 일원</div>
+        <div class="place-meta">
+          <span>🕒 10:00~20:00 (8~9월은 21:00까지) · 휴무 없음</span>
+          <span>🐕 724㎡ · 음수대</span>
+          <span>🪪 동물등록·목줄·배변봉투 지참</span>
+        </div>
+        <div class="place-status">운영시간 확인 중…</div>
+        <div class="place-phone">📞 031-5191-6160 (수원시 권선구 녹지공원과)</div>
+        <div class="grid2">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=37.261830,127.027898" target="_blank" rel="noopener">🗺️ 지도</a>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.261830,127.027898" target="_blank" rel="noopener">🧭 길찾기</a>
+        </div>
+      </div>
+
+      <div class="place" data-open="10:00" data-close="18:00" data-closed="" data-winter="open">
+        <div class="place-name">마중공원 반려견쉼터 <span class="tag tag-dog">반려견</span></div>
+        <div class="place-addr">경기 수원시 권선구 권선동 1348 일원</div>
+        <div class="place-meta">
+          <span>🕒 10:00~18:00 · 휴무 없음</span>
+          <span>🐕 575㎡ · 벤치·야외테이블</span>
+          <span>🅿️ 전용 주차장 없음</span>
+        </div>
+        <div class="place-status">운영시간 확인 중…</div>
+        <div class="place-phone">📞 031-5191-6160 (수원시 권선구 녹지공원과)</div>
+        <div class="grid2">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=37.238211,127.020541" target="_blank" rel="noopener">🗺️ 지도</a>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.238211,127.020541" target="_blank" rel="noopener">🧭 길찾기</a>
+        </div>
+      </div>
+
+      <div class="place" data-open="9:00" data-close="20:00" data-open-w="10:00" data-close-w="19:00" data-closed="1" data-winter="hours">
+        <div class="place-name">기흥호수공원 반려견놀이터 <span class="tag tag-dog">반려견</span></div>
+        <div class="place-addr">경기 용인시 기흥구 하갈동 126-6 (기흥레스피아호수공원 내)</div>
+        <div class="place-meta">
+          <span>🕒 09:00~20:00 · 동절기 10:00~19:00 · 월요일 휴무</span>
+          <span>🐕 4,000㎡ · 대형견 2,500㎡ / 중·소형견 1,500㎡</span>
+          <span>🪪 동물등록·13세 이상 견주 동반 · 배변봉투 지참</span>
+          <span>🎋 설·추석 당일 휴무</span>
+        </div>
+        <div class="place-status">운영시간 확인 중…</div>
+        <div class="place-phone">📞 031-324-3466 (용인시 동물보호과)</div>
+        <div class="grid2">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=37.253743,127.095253" target="_blank" rel="noopener">🗺️ 지도</a>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.253743,127.095253" target="_blank" rel="noopener">🧭 길찾기</a>
+        </div>
+      </div>
+
+      <div class="place" data-open="10:00" data-close="19:00" data-closed="1" data-winter="open">
+        <div class="place-name">상현레스피아 반려견놀이터 <span class="tag tag-dog">반려견</span></div>
+        <div class="place-addr">경기 용인시 수지구 상현동 1135-3</div>
+        <div class="place-meta">
+          <span>🕒 10:00~19:00 · 월요일 휴무 (설·추석 당일)</span>
+          <span>🐕 1,200㎡ · 대형견 850㎡ / 중·소형견 350㎡</span>
+          <span>🅿️ 레스피아 주차장</span>
+        </div>
+        <div class="place-status">운영시간 확인 중…</div>
+        <div class="place-phone">📞 031-324-3466 (용인시 동물보호과)</div>
+        <div class="grid2">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=37.294749,127.076253" target="_blank" rel="noopener">🗺️ 지도</a>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.294749,127.076253" target="_blank" rel="noopener">🧭 길찾기</a>
+        </div>
+      </div>
+
+      <div class="place" data-open="10:00" data-close="19:00" data-closed="1" data-winter="closed">
+        <div class="place-name">동탄여울공원 반려가족놀이터 <span class="tag tag-dog">반려견</span></div>
+        <div class="place-addr">경기 화성시 동탄구 여울동 1060 (동탄여울공원 내)</div>
+        <div class="place-meta">
+          <span>🕒 10:00~19:00 (하절기 07:00~21:00) · 월요일 휴무</span>
+          <span>❄️ 동절기(12~3월) 휴장</span>
+          <span>🐕 1,580㎡ · 대형견 580㎡ / 중·소형견 1,000㎡</span>
+          <span>📱 동물등록 QR 인식 후 입장 · 간식 급여·공놀이 금지</span>
+        </div>
+        <div class="place-status">운영시간 확인 중…</div>
+        <div class="place-phone">📞 031-5189-3229 (화성시 반려가족과)</div>
+        <div class="grid2">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=37.196173,127.084645" target="_blank" rel="noopener">🗺️ 지도</a>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.196173,127.084645" target="_blank" rel="noopener">🧭 길찾기</a>
+        </div>
+      </div>
+
+      <p class="hint">운영시간·휴장은 시설 사정에 따라 바뀔 수 있어요. 눈·비 온 날이나 공휴일에는 출발 전에 전화로 확인하는 게 가장 확실해요.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏥 24시 응급 동물병원 <span class="sub">수원</span></div>
+
+      <div class="place">
+        <div class="place-name">권앤정 24시 수원동물메디컬센터 <span class="tag tag-24">24시</span></div>
+        <div class="place-addr">경기 수원시 팔달구/영통구 덕영대로 1509</div>
+        <div class="place-phone">📞 050-71321-0121</div>
+        <div class="grid2">
+          <a class="btn btn-danger" href="tel:050713210121">📞 전화걸기</a>
+          <a class="btn btn-ghost" href="https://maps.google.com/?cid=10406006235850007728" target="_blank" rel="noopener">🗺️ 지도</a>
+        </div>
+      </div>
+
+      <div class="place">
+        <div class="place-name">24시 숨 동물의료센터 <span class="tag tag-24">24시</span></div>
+        <div class="place-addr">경기 수원시 권선구 권선로 715</div>
+        <div class="place-phone">📞 031-548-2475</div>
+        <div class="grid2">
+          <a class="btn btn-danger" href="tel:0315482475">📞 전화걸기</a>
+          <a class="btn btn-ghost" href="http://place.map.kakao.com/24876158" target="_blank" rel="noopener">🗺️ 지도</a>
+        </div>
+      </div>
+
+      <div class="place">
+        <div class="place-name">마음반려동물의료원</div>
+        <div class="place-addr">경기 수원시 팔달구 경수대로 461</div>
+        <div class="place-phone">📞 031-211-0975</div>
+        <div class="grid2">
+          <a class="btn btn-danger" href="tel:0312110975">📞 전화걸기</a>
+          <a class="btn btn-ghost" href="http://place.map.kakao.com/20151057" target="_blank" rel="noopener">🗺️ 지도</a>
+        </div>
+      </div>
+
+      <div class="place">
+        <div class="place-name">24시타임즈동물의료센터 <span class="tag tag-24">24시</span></div>
+        <div class="place-addr">경기 수원시 팔달구 경수대로 486</div>
+        <div class="place-phone">📞 031-232-3500</div>
+        <div class="grid2">
+          <a class="btn btn-danger" href="tel:0312323500">📞 전화걸기</a>
+          <a class="btn btn-ghost" href="http://place.map.kakao.com/27303561" target="_blank" rel="noopener">🗺️ 지도</a>
+        </div>
+      </div>
+
+      <p class="hint">🚨 응급일 때는 출발 전에 <b>전화해서 24시간 진료 여부와 지금 갈 수 있는지</b> 먼저 확인하세요.</p>
+    </div>
+  </section>
+
+  <!-- ============ 탭 5 설정 ============ -->
+  <section id="tab-setting" class="tab">
+    <div class="card">
+      <div class="card-title">👨‍👩‍👧 가족 실시간 동기화 <span class="sub">자동</span></div>
+      <label class="field">Google Apps Script 웹훅 주소
+        <input id="webhookUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="grid2" style="margin-top:.55rem">
+        <button class="btn btn-ok" id="testSync">🔌 연결 테스트</button>
+        <button class="btn btn-accent" id="syncNow">🔄 지금 동기화</button>
+      </div>
+      <div class="sync-state" id="syncStatus">가족 동기화가 기본으로 켜져 있어요. 주소를 넣지 않아도 엄마·아빠 폰과 자동으로 맞춰져요.</div>
+      <details>
+        <summary>📜 동기화 서버 만드는 법 (5분, 무료)</summary>
+        <ol>
+          <li><a href="https://script.google.com" target="_blank" rel="noopener"><b>script.google.com</b></a> → <b>새 프로젝트</b></li>
+          <li>아래 <b>코드 복사</b> 버튼을 눌러 편집기에 붙여넣기</li>
+          <li>오른쪽 위 <b>배포</b> → <b>새 배포</b> → 유형 <b>웹 앱</b> → 실행 <b>나</b> / 액세스 <b>모든 사용자</b> → <b>배포</b></li>
+          <li>나온 주소(<b>…/exec</b>)를 위 칸에 붙여넣고 <b>연결 테스트</b></li>
+          <li>엄마·아빠 폰에도 같은 주소를 넣으면 3명이 같이 봐요</li>
+        </ol>
+        <button class="btn btn-ghost" id="copyScript" style="margin-top:.6rem">📜 Apps Script 코드 복사</button>
+      </details>
+      <p class="hint">동기화가 켜져 있어요. 산책 기록·케어·간식·백신·체중이 가족 폰에 함께 보여요. 사진은 용량 때문에 <b>찍은 폰에만</b> 저장돼요. 주소 칸을 지우면 동기화를 끌 수 있어요.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📤 공유 · 백업</div>
+      <button class="btn btn-accent" id="copyKakao">📋 오늘 현황 카톡 공유 복사</button>
+      <div class="grid2" style="margin-top:.5rem">
+        <button class="btn" id="exportJson">⬇️ JSON 내보내기</button>
+        <button class="btn" id="importJson">⬆️ JSON 가져오기</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+      <p class="hint">카톡 복사는 평문이라 가족방에 그대로 붙여넣으면 돼요. JSON은 폰을 바꾸거나 백업할 때 쓰세요.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧹 테스트 기록 초기화</div>
+      <p class="hint" style="margin-top:0">시험 삼아 남긴 <b>오늘 기록</b>(산책·배변/케어·간식·체중·유치원 출퇴원 표시)을 한 번에 지워요. 지운 기록은 가족 폰에서도 같이 지워지고, 설정·백신·심장사상충은 그대로 남아요.</p>
+      <button class="btn btn-danger" id="resetTest" style="margin-top:.55rem">🧹 테스트 기록 초기화 (동기화 포함)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 저장 현황</div>
+      <div class="srow"><span>오늘 기록한 사람</span><b id="stMe">–</b></div>
+      <div class="srow"><span>산책 기록</span><b id="stWalks">0</b></div>
+      <div class="srow"><span>간식 기록</span><b id="stSnacks">0</b></div>
+      <div class="srow"><span>체중 기록</span><b id="stWeights">0</b></div>
+      <div class="srow"><span>사진</span><b id="stPhotos">0</b></div>
+      <div class="srow"><span>마지막 동기화</span><b id="stSync">–</b></div>
+      <div class="grid2" style="margin-top:.6rem">
+        <button class="btn" id="zoomBtn2">🔎 글씨 크기</button>
+        <button class="btn btn-ghost" id="howTo">📱 홈 화면에 추가</button>
+      </div>
+      <p class="hint" id="howToText" style="display:none">아이폰: 사파리에서 공유버튼 → <b>홈 화면에 추가</b> / 안드로이드: 크롬 오른쪽 위 ⋮ → <b>홈 화면에 추가</b>. 앱처럼 열려요.</p>
+    </div>
+
+    <p class="hint" style="text-align:center;padding-bottom:.5rem">예콩이 🐾 말티푸 · 여아 · 2.7kg<br>온 가족이 함께 쓰는 산책일지</p>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="walk" class="active"><span>🐾</span>산책</button>
+  <button data-tab="care"><span>🍚</span>케어</button>
+  <button data-tab="health"><span>💉</span>건강</button>
+  <button data-tab="place"><span>🏥</span>동네</button>
+  <button data-tab="setting"><span>⚙️</span>설정</button>
+</nav>
+
+<div id="toast"></div>
+<div id="modal" class="hidden">
+  <div class="modal-inner">
+    <div id="modalBody"></div>
+    <button class="btn btn-ghost modal-close" id="modalClose">닫기</button>
+  </div>
+</div>
+<input type="file" id="photoInput" accept="image/*" class="hidden">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+/*APPJS-START*/
+'use strict';
+
+/* 진단용: 페이지에서 난 오류를 남겨둠 (화면에는 표시하지 않음) */
+window.YK_ERRS = [];
+window.addEventListener('error', function (e) { (window.YK_ERRS = window.YK_ERRS || []).push(String((e && e.message) || e)); });
+window.addEventListener('unhandledrejection', function (e) { (window.YK_ERRS = window.YK_ERRS || []).push('rejection: ' + String(e && e.reason)); });
+
+/* =========================================================
+   1. 기본 유틸
+   ========================================================= */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const LS_STATE = 'yk_state_v1', LS_ME = 'yk_me', LS_WEBHOOK = 'yk_webhook', LS_ZOOM = 'yk_zoom', LS_DEV = 'yk_device';
+/* 가족 동기화 기본 주소 — 비워 두면 이 주소로 자동 연결돼요(엄마·아빠 폰도 주소 입력 없이 바로 공유) */
+const DEFAULT_SYNC_URL = '';
+const DEVICE = (() => { let d = localStorage.getItem(LS_DEV); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 9); localStorage.setItem(LS_DEV, d); } return d; })();
+const HOME = { lat: 37.2667, lng: 127.0561, label: '매탄동' };
+
+const p2 = n => String(n).padStart(2, '0');
+const num = v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; };
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* 가족 이름표 (A) — 기록마다 작게 표시 */
+const WHO_CLS = { '나': 'w-me', '엄마': 'w-mom', '아빠': 'w-dad' };
+function shortWho(by) { return (!by || by === '나') ? '예분' : String(by); }
+function whoTag(by) { return '<span class="who-tag ' + (WHO_CLS[by] || 'w-me') + '">' + esc(shortWho(by)) + '</span>'; }
+
+function hm(ts) { const d = new Date(ts); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+function fmtDur(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return h ? h + ':' + p2(m) + ':' + p2(ss) : p2(m) + ':' + p2(ss);
+}
+function fmtDurKo(ms) {
+  const s = Math.max(0, ms) / 1000;
+  if (s < 60) return Math.round(s) + '초';
+  const m = Math.round(s / 60);
+  if (m < 60) return m + '분';
+  return Math.floor(m / 60) + '시간 ' + (m % 60) + '분';
+}
+/* YYYY-MM-DD 만 인정 (기기·브라우저에 따라 날짜 입력이 깨질 때 대비) */
+function normDate(v) { v = String(v || '').trim(); return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
+const WD = '일월화수목금토';
+function fmtDate(ts) { const d = new Date(ts); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')'; }
+function todayKey(d) { const t = d ? new Date(d) : new Date(); return t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate()); }
+function sameDay(ts, ref) {
+  const a = new Date(ts), b = new Date(ref);
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const t = new Date(dateStr + 'T00:00:00');
+  if (isNaN(t)) return null;
+  const n = new Date(), base = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  return Math.round((t - base) / 86400000);
+}
+function ddayLabel(dstr) {
+  const d = daysUntil(dstr);
+  if (d === null) return { text: '날짜 없음', cls: 'dd-none' };
+  if (d === 0) return { text: 'D-DAY', cls: 'dd-soon' };
+  if (d > 0) return { text: 'D-' + d, cls: d <= 7 ? 'dd-soon' : d <= 30 ? 'dd-mid' : 'dd-far' };
+  return { text: 'D+' + (-d) + ' 지남', cls: 'dd-soon' };
+}
+function hav(a, b, c, d) {
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (c - a) * rad, dLon = (d - b) * rad;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a * rad) * Math.cos(c * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(x)));
+}
+let toastT = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+/* =========================================================
+   2. 상태
+   ========================================================= */
+/* ⭐ 자주 먹는 간식(프리셋) 기본값 — 사용자가 추가·삭제할 수 있어요 */
+function defaultPresets() {
+  return [
+    { id: 'ps1', name: '프로덴 덴탈케어본(혼합야채)', short: '프로덴 덴탈', icon: '🦷', kcal: 49, unit: '1개', rec: '권장 1/3개', updatedAt: 1 },
+    { id: 'ps2', name: '골드로니 순살스틱(소고기)', short: '골드로니 스틱', icon: '🥩', kcal: 12, unit: '1스틱', rec: '권장 1스틱', updatedAt: 1 },
+    { id: 'ps3', name: '진짜육포 한우 미니', short: '진짜육포 미니', icon: '🥓', kcal: 5, unit: '1알', rec: '권장 2~3알', updatedAt: 1 },
+    { id: 'ps4', name: 'ZEAL 쇠고기 져키', short: 'ZEAL 져키', icon: '🍖', kcal: 19, unit: '1조각', rec: '권장 1/2~1조각', updatedAt: 1 },
+    { id: 'ps5', name: 'ZEAL 송아지 갈비뼈', short: 'ZEAL 갈비뼈', icon: '🦴', kcal: 65, unit: '1대', rec: '권장 1/4대', updatedAt: 1 },
+    { id: 'ps6', name: '바야 송아지 목뼈', short: '바야 목뼈', icon: '🦴', kcal: 45, unit: '1개', rec: '권장 1/3개', updatedAt: 1 },
+    { id: 'ps7', name: '삶은 브로콜리', short: '삶은 브로콜리', icon: '🥦', kcal: 3, unit: '1~2송이', rec: '권장 3~5송이', updatedAt: 1 }
+  ];
+}
+function freshState() {
+  return {
+    version: 1,
+    walks: [],
+    care: [],
+    snacks: [],
+    /* 체중은 사용자가 직접 기록할 때만 생기게 (초기 더미값 없음) */
+    weights: [],
+    snackPresets: defaultPresets(),
+    vaccines: [
+      { id: 'v1', name: '종합백신 + 코로나장염', date: '2027-06-03', hospital: '수원 돌봄동물의료센터', updatedAt: 1 },
+      { id: 'v2', name: '신종인플루엔자 + 기관지염', date: '2027-06-17', hospital: '수원 돌봄동물의료센터', updatedAt: 1 },
+      { id: 'v3', name: '광견병', date: '2027-07-22', hospital: '수원 돌봄동물의료센터', updatedAt: 1 },
+      { id: 'v4', name: '스케일링 (치과 검진)', date: '', hospital: '', updatedAt: 1 }
+    ],
+    heartworm: { lastDate: '', cycleDays: 30, updatedAt: 0 },
+    settings: { petKg: 2.7, factor: 1.2, feedKcal: 360, targetKcal: 140, updatedAt: 0 },
+    /* 유치원 고정 루틴 — 등원 요일에 유치원 급여를 오늘 총 섭취에 자동 반영 */
+    kindergarten: {
+      enabled: true,
+      label: '유치원 급여 (아침 사료 + 진짜육포)',
+      days: [1, 2, 4, 5],
+      items: [
+        { id: 'kgfeed1', name: '아침 사료 1끼', kcal: 70, meal: 'feed1' },
+        { id: 'kgjerky', name: '진짜육포 한우 미니', kcal: 15, meal: null }
+      ],
+      updatedAt: 0
+    },
+    kindergartenOff: {},
+    deleted: {},
+    /* 종료/취소한 진행 산책 id — 다른 폰이 다시 보내와도 '산책 중'으로 되살아나지 않게 */
+    walkClosed: {},
+    activeWalk: null
+  };
+}
+
+let S = loadState();
+applyTombstones();
+function loadState() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(LS_STATE) || 'null'); } catch (e) { s = null; }
+  if (!s || typeof s !== 'object') return freshState();
+  const d = freshState();
+  Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
+  ['walks', 'care', 'snacks', 'weights', 'vaccines', 'snackPresets'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  if (!s.settings) s.settings = d.settings;
+  if (!s.heartworm) s.heartworm = d.heartworm;
+  if (!s.deleted || typeof s.deleted !== 'object' || Array.isArray(s.deleted)) s.deleted = {};
+  if (!s.walkClosed || typeof s.walkClosed !== 'object' || Array.isArray(s.walkClosed)) s.walkClosed = {};
+  s.snackPresets = s.snackPresets.filter(ps => ps && typeof ps === 'object' && ps.id && !s.deleted[ps.id]).map(ps => ({
+    id: String(ps.id),
+    name: String(ps.name || '').slice(0, 60) || '간식',
+    short: String(ps.short || ps.name || '').slice(0, 20) || '간식',
+    icon: String(ps.icon || '🍠').slice(0, 4),
+    kcal: clamp(num(ps.kcal), 0, 900),
+    unit: String(ps.unit || '').slice(0, 12),
+    rec: String(ps.rec || '').slice(0, 20),
+    updatedAt: num(ps.updatedAt)
+  }));
+  /* 예전 버전이 자동으로 넣던 샘플 체중(직접 기록이면 있는 ts가 없음)은 지우고 묘비를 남겨 다시 생기지 않게 */
+  s.weights = s.weights.filter(w => {
+    const legacySeed = w && !w.ts && w.by === '나' && Math.abs(num(w.kg) - 2.7) < 1e-9;
+    if (legacySeed) { s.deleted[w.id] = Date.now(); return false; }
+    return true;
+  });
+  pruneWalkClosed(s);
+  normalizeKindergarten(s, d);
+  return s;
+}
+
+/* =========================================================
+   지운 기록 표시(묘비) — 다른 폰이 다시 보내와도 되살아나지 않게 기억해둡니다
+   ========================================================= */
+function markDeleted(id) {
+  if (!id) return;
+  S.deleted = S.deleted || {};
+  S.deleted[id] = Date.now();
+  pruneDeleted();
+}
+function isDeleted(id) { return !!(id && S.deleted && S.deleted[id]); }
+function pruneDeleted() {
+  const ks = Object.keys(S.deleted || {});
+  if (ks.length <= 800) return;
+  ks.sort((a, b) => (S.deleted[a] || 0) - (S.deleted[b] || 0));
+  ks.slice(0, ks.length - 800).forEach(k => { delete S.deleted[k]; });
+}
+function pruneWalkClosed(s) {
+  const map = (s && s.walkClosed) || {};
+  const ks = Object.keys(map);
+  if (ks.length <= 200) return;
+  ks.sort((a, b) => (map[a] || 0) - (map[b] || 0));
+  ks.slice(0, ks.length - 200).forEach(k => { delete map[k]; });
+}
+function applyTombstones() {
+  if (!S.deleted) return S;
+  ['walks', 'care', 'snacks', 'weights', 'vaccines', 'snackPresets'].forEach(k => {
+    if (Array.isArray(S[k])) S[k] = S[k].filter(r => !(r && r.id && S.deleted[r.id]));
+  });
+  const a = S.activeWalk;
+  if (a && Array.isArray(a.poops)) a.poops = a.poops.filter(p => !(p && p.id && S.deleted[p.id]));
+  return S;
+}
+
+let saveT = null;
+function save(opts) {
+  opts = opts || {};
+  try {
+    localStorage.setItem(LS_STATE, JSON.stringify(S));
+  } catch (e) {
+    prunePhotos(true);
+    try { localStorage.setItem(LS_STATE, JSON.stringify(S)); }
+    catch (e2) { toast('저장 공간이 부족해요. 오래된 사진을 지워주세요.'); }
+  }
+  if (!opts.noPush) schedulePush();
+}
+function scheduleSave() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => save(), 1200);
+}
+
+function allPhotos() {
+  const out = [];
+  S.walks.forEach(w => (w.photos || []).forEach((p, i) => out.push({ w, i, ts: w.start })));
+  return out;
+}
+function prunePhotos(silent) {
+  let photos = allPhotos().sort((a, b) => a.ts - b.ts);
+  let removed = 0;
+  while (photos.length > 24) {
+    const p = photos.shift();
+    p.w.photos.splice(p.i, 1);
+    photos = allPhotos().sort((a, b) => a.ts - b.ts);
+    removed++;
+  }
+  if (removed && !silent) toast('사진이 많아 오래된 사진 ' + removed + '장을 정리했어요');
+}
+
+/* 병합: id 기준 합집합, 같은 id는 updatedAt이 큰 쪽 */
+function mergeStates(local, remote) {
+  const out = JSON.parse(JSON.stringify(local || {}));
+  /* 1) 지운 기록 표시를 먼저 합친다(양쪽 묘비의 합집합) */
+  const del = Object.assign({}, (out.deleted && typeof out.deleted === 'object' && !Array.isArray(out.deleted)) ? out.deleted : {});
+  const rdel = (remote && remote.deleted && typeof remote.deleted === 'object' && !Array.isArray(remote.deleted)) ? remote.deleted : {};
+  Object.keys(rdel).forEach(k => { del[k] = Math.max(del[k] || 0, Number(rdel[k]) || 0); });
+  out.deleted = del;
+  if (!remote || typeof remote !== 'object') return out;
+  ['walks', 'care', 'snacks', 'weights', 'vaccines', 'snackPresets'].forEach(k => {
+    const map = new Map();
+    (out[k] || []).forEach(r => { if (r && r.id && !del[r.id]) map.set(r.id, r); });
+    (Array.isArray(remote[k]) ? remote[k] : []).forEach(r => {
+      if (!r || !r.id || del[r.id]) return;
+      const cur = map.get(r.id);
+      if (!cur || (r.updatedAt || 0) > (cur.updatedAt || 0)) {
+        let next = r;
+        /* 사진은 동기화에 안 실리므로, 합칠 때 이미 이 폰에 있던 사진은 잃지 않게 유지 */
+        if (cur && (cur.photos || []).length && !(r.photos || []).length) next = Object.assign({}, r, { photos: cur.photos });
+        map.set(r.id, next);
+      }
+    });
+    out[k] = Array.from(map.values());
+  });
+  if (remote.settings && (remote.settings.updatedAt || 0) > ((out.settings || {}).updatedAt || 0)) out.settings = remote.settings;
+  if (remote.heartworm && (remote.heartworm.updatedAt || 0) > ((out.heartworm || {}).updatedAt || 0)) out.heartworm = remote.heartworm;
+  /* 유치원 설정은 통째로 최신 updatedAt 우선 */
+  if (remote.kindergarten && (num(remote.kindergarten.updatedAt) || 0) > (num((out.kindergarten || {}).updatedAt) || 0)) {
+    out.kindergarten = JSON.parse(JSON.stringify(remote.kindergarten));
+  }
+  /* 날짜별 휴원/특별등원 기록은 날짜별로 최신 ts 우선(묘비와 같이 합칩니다) */
+  const kgo = Object.assign({}, (out.kindergartenOff && typeof out.kindergartenOff === 'object' && !Array.isArray(out.kindergartenOff)) ? out.kindergartenOff : {});
+  const rkgo = (remote.kindergartenOff && typeof remote.kindergartenOff === 'object' && !Array.isArray(remote.kindergartenOff)) ? remote.kindergartenOff : {};
+  Object.keys(rkgo).forEach(dk => {
+    const b = kgOffRec(rkgo[dk]); if (!b) return;
+    const a = kgOffRec(kgo[dk]);
+    if (!a || (b.ts || 0) > (a.ts || 0)) kgo[dk] = { off: b.off, ts: b.ts || 0 };
+  });
+  out.kindergartenOff = kgo;
+  normalizeKindergarten(out, freshState());
+  /* 종료·취소한 진행 산책(다른 폰이 다시 보내와도 '산책 중'으로 되살리지 않게) */
+  const wc = Object.assign({}, (out.walkClosed && typeof out.walkClosed === 'object' && !Array.isArray(out.walkClosed)) ? out.walkClosed : {});
+  const rwc = (remote.walkClosed && typeof remote.walkClosed === 'object' && !Array.isArray(remote.walkClosed)) ? remote.walkClosed : {};
+  Object.keys(rwc).forEach(k => { wc[k] = Math.max(wc[k] || 0, Number(rwc[k]) || 0); });
+  out.walkClosed = wc;
+  pruneWalkClosed(out);
+  let la = out.activeWalk;
+  if (la && (del[la.id] || wc[la.id])) la = null;
+  const ra = (remote.activeWalk && !del[remote.activeWalk.id] && !wc[remote.activeWalk.id]) ? remote.activeWalk : null;
+  out.activeWalk = la;
+  if (!la) out.activeWalk = ra || null;
+  else if (ra && ra.id !== la.id) {
+    const fresh = ra.start > Date.now() - 4 * 3600e3;
+    if (fresh && ra.start > la.start) out.activeWalk = ra;
+  } else if (ra && ra.id === la.id) {
+    const pMap = new Map();
+    (la.poops || []).forEach(p => { if (p && p.id && !del[p.id]) pMap.set(p.id, p); });
+    (ra.poops || []).forEach(p => { if (p && p.id && !del[p.id] && !pMap.has(p.id)) pMap.set(p.id, p); });
+    la.poops = Array.from(pMap.values());
+    if ((ra.coords || []).length > (la.coords || []).length) { la.coords = ra.coords; la.distanceM = Math.max(la.distanceM || 0, ra.distanceM || 0); }
+    la.updatedAt = Math.max(la.updatedAt || 0, ra.updatedAt || 0);
+  }
+  return out;
+}
+
+/* =========================================================
+   3. 사용자(누가 기록 중인지) / 글씨 크기
+   ========================================================= */
+let ME = localStorage.getItem(LS_ME) || '나';
+if (!['나', '엄마', '아빠'].includes(ME)) ME = '나';
+const meLabel = () => (ME === '나' ? '나(예분)' : ME);
+
+function renderMembers() {
+  $$('#memberBar .member').forEach(b => b.classList.toggle('on', b.dataset.me === ME));
+  $('#stMe').textContent = meLabel();
+}
+function setMe(m) {
+  ME = m; localStorage.setItem(LS_ME, m);
+  renderMembers(); renderCare(); renderStatus();
+  toast('이제 ' + meLabel() + ' 기록으로 저장돼요');
+}
+
+let ZOOMS = [1, 1.12, 1.25];
+let zoom = parseFloat(localStorage.getItem(LS_ZOOM) || '1');
+if (!ZOOMS.includes(zoom)) zoom = 1;
+function applyZoom() {
+  document.documentElement.style.setProperty('--zoom', zoom);
+  $$('#zoomBtn, #zoomBtn2').forEach(b => {
+    b.textContent = b.id === 'zoomBtn' ? '가 ' + Math.round(zoom * 100) + '%' : '🔎 글씨 ' + Math.round(zoom * 100) + '%';
+  });
+  localStorage.setItem(LS_ZOOM, zoom);
+}
+function cycleZoom() {
+  zoom = ZOOMS[(ZOOMS.indexOf(zoom) + 1) % ZOOMS.length];
+  applyZoom();
+}
+
+/* =========================================================
+   4. 탭 전환
+   ========================================================= */
+let currentTab = 'walk';
+function switchTab(id) {
+  currentTab = id;
+  $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + id));
+  $$('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  window.scrollTo(0, 0);
+  if (id === 'walk') { initWalkMap(); setTimeout(() => { if (walkMap) walkMap.invalidateSize(); }, 160); }
+  if (id === 'health') setTimeout(drawWeightChart, 100);
+  if (id === 'setting') renderSettings();
+}
+
+/* =========================================================
+   5. 상태 배너
+   ========================================================= */
+function renderStatus() {
+  const b = $('#statusBanner');
+  const a = S.activeWalk;
+  if (a) {
+    const who = a.walker === '나' ? '나(예분)' : a.walker;
+    b.className = 'banner live';
+    b.innerHTML = '<i class="dot"></i>🐾 지금 ' + esc(who) + '와 산책 중! ' + fmtDur(Date.now() - a.start) + ' · ' + ((a.distanceM || 0) / 1000).toFixed(2) + 'km';
+    return;
+  }
+  b.className = 'banner';
+  const w = S.walks[0];
+  if (!w) { b.innerHTML = '🐾 오늘 산책 기록이 아직 없어요'; return; }
+  const when = sameDay(w.start, Date.now()) ? '오늘 ' + hm(w.start) : fmtDate(w.start) + ' ' + hm(w.start);
+  b.innerHTML = '🐾 마지막 산책 · ' + esc(w.walker === '나' ? '나(예분)' : w.walker) + ' · ' + when + ' · ' + ((w.distanceM || 0) / 1000).toFixed(2) + 'km';
+}
+
+/* =========================================================
+   6. 날씨 (Open-Meteo)
+   ========================================================= */
+const WMO = {
+  0: ['☀️', '맑음'], 1: ['🌤️', '대체로 맑음'], 2: ['⛅', '구름 조금'], 3: ['☁️', '흐림'],
+  45: ['🌫️', '안개'], 48: ['🌫️', '안개'], 51: ['🌦️', '약한 이슬비'], 53: ['🌦️', '이슬비'],
+  55: ['🌧️', '강한 이슬비'], 56: ['🌧️', '어는 이슬비'], 57: ['🌧️', '어는 이슬비'],
+  61: ['🌧️', '비'], 63: ['🌧️', '비'], 65: ['🌧️', '강한 비'], 66: ['🌧️', '어는 비'], 67: ['🌧️', '어는 비'],
+  71: ['🌨️', '눈'], 73: ['🌨️', '눈'], 75: ['❄️', '많은 눈'], 77: ['🌨️', '싸락눈'],
+  80: ['🌦️', '소나기'], 81: ['🌧️', '소나기'], 82: ['⛈️', '강한 소나기'], 85: ['🌨️', '소나기 눈'], 86: ['❄️', '강한 눈'],
+  95: ['⛈️', '천둥번개'], 96: ['⛈️', '천둥번개·우박'], 99: ['⛈️', '천둥번개·우박']
+};
+function walkAdvice(t, code) {
+  if (code >= 95) return ['bad', '⛈️ 천둥번개예요. 산책은 미루는 게 좋아요.'];
+  if ((code >= 71 && code <= 77) || code >= 85) return ['bad', '❄️ 눈이 와요. 짧게 다녀오고 발을 씻어주세요.'];
+  if (code >= 51) return ['bad', '🌧️ 비가 와요. 짧게 다녀오거나 미뤄주세요.'];
+  if (t >= 30) return ['bad', '🥵 30도가 넘어요. 한낮은 피하고 새벽·밤에 짧게! 발바닥 화상 주의.'];
+  if (t >= 26) return ['warn', '☀️ 조금 더워요. 10~15분 짧게, 물 챙겨주세요.'];
+  if (t <= -5) return ['bad', '🥶 영하예요. 옷 입고 아주 짧게, 발 시림 주의.'];
+  if (t <= 3) return ['warn', '🧣 쌀쌀해요. 옷 챙겨 주세요.'];
+  return ['good', '🐕 산책하기 좋은 날씨예요!'];
+}
+function geoOnce(timeout) {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('no-geo'));
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }), e => rej(e), { enableHighAccuracy: false, timeout: timeout || 8000, maximumAge: 5 * 60000 });
+  });
+}
+async function loadWeather(force) {
+  const card = $('#wxAdvice');
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem('yk_wx') || 'null'); } catch (e) { }
+  if (!force && cached && Date.now() - cached.at < 10 * 60000) { paintWeather(cached); return; }
+  let pos = null;
+  try { pos = await geoOnce(7000); } catch (e) { pos = null; }
+  if (pos) { lastPos = lastPos || pos; }
+  const lat = pos ? pos.lat : HOME.lat, lng = pos ? pos.lng : HOME.lng;
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(4) + '&longitude=' + lng.toFixed(4) +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&timezone=auto';
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const c = j.current || {};
+    const d = {
+      at: Date.now(),
+      code: c.weather_code, temp: c.temperature_2m, feels: c.apparent_temperature,
+      hum: c.relative_humidity_2m, wind: c.wind_speed_10m, rain: c.precipitation,
+      place: pos ? '현재 위치' : HOME.label + ' 기준'
+    };
+    localStorage.setItem('yk_wx', JSON.stringify(d));
+    paintWeather(d);
+  } catch (e) {
+    $('#wxEmoji').textContent = '🌥️';
+    $('#wxTemp').textContent = '–°';
+    $('#wxDesc').textContent = '날씨를 못 불러왔어요';
+    $('#wxAdvice').className = 'wx-advice wx-warn';
+    $('#wxAdvice').textContent = '인터넷이 없거나 날씨 서버가 응답하지 않아요. 산책은 그대로 기록할 수 있어요.';
+    $('#wxPlace').textContent = '📍 ' + HOME.label;
+  }
+}
+function paintWeather(d) {
+  const w = WMO[d.code] || ['🌡️', '날씨'];
+  const t = (d.temp == null) ? '–' : Math.round(d.temp);
+  $('#wxEmoji').textContent = w[0];
+  $('#wxTemp').textContent = t + '°';
+  $('#wxDesc').textContent = w[1] + (d.feels != null ? ' · 체감 ' + Math.round(d.feels) + '°' : '');
+  const [lvl, txt] = walkAdvice(d.temp == null ? 15 : d.temp, d.code == null ? 0 : d.code);
+  const adv = $('#wxAdvice');
+  adv.className = 'wx-advice wx-' + lvl;
+  adv.textContent = txt;
+  $('#wxPlace').textContent = '📍 ' + d.place + ' · ' + hm(d.at) + ' 기준';
+}
+
+/* =========================================================
+   7. 산책
+   ========================================================= */
+let walkMap = null, walkLine = null, walkMarker = null, locMarker = null;
+let lastPos = null, watchId = null, geoMsg = '', modalMapObj = null, liveSig = '';
+/* 모바일에서 산책 기록을 보려고 스크롤할 때 지도가 대신 움직이던 문제 → 기본은 잠금 */
+let mapLocked = true;
+function setMapLock(locked) {
+  mapLocked = !!locked;
+  const btn = $('#mapLockBtn');
+  if (btn) {
+    btn.textContent = mapLocked ? '🔒 지도 잠금' : '🔓 지도 움직이기';
+    btn.classList.toggle('on', !mapLocked);
+    btn.setAttribute('aria-pressed', String(!mapLocked));
+  }
+  if (!walkMap) return;
+  ['dragging', 'touchZoom', 'scrollWheelZoom', 'doubleClickZoom', 'boxZoom', 'keyboard'].forEach(k => {
+    try { if (walkMap[k]) { mapLocked ? walkMap[k].disable() : walkMap[k].enable(); } } catch (e) { }
+  });
+}
+
+function initWalkMap() {
+  if (walkMap) return;
+  const box = $('#walkMap');
+  if (typeof L === 'undefined') {
+    if (box) box.innerHTML = '<div class="map-fallback">지도를 못 불러왔어요 (인터넷 연결 확인).<br>산책 시간·거리·배변 기록은 그대로 저장돼요.</div>';
+    const lb = $('#mapLockBtn'); if (lb) lb.classList.add('hidden');
+    return;
+  }
+  const c = lastPos ? [lastPos.lat, lastPos.lng] : [HOME.lat, HOME.lng];
+  try {
+    if (box) box.innerHTML = '';
+    walkMap = L.map('walkMap', {
+      zoomControl: true, attributionControl: true,
+      dragging: false, touchZoom: false, scrollWheelZoom: false,
+      doubleClickZoom: false, boxZoom: false, keyboard: false
+    }).setView(c, 16);
+    setMapLock(mapLocked);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; OpenStreetMap'
+    }).addTo(walkMap);
+    walkLine = L.polyline([], { color: '#FF7043', weight: 6, opacity: .9, lineJoin: 'round' }).addTo(walkMap);
+    locMarker = L.circleMarker(c, { radius: 6, color: '#2F8F5B', fillColor: '#2F8F5B', fillOpacity: .9, weight: 2 }).addTo(walkMap);
+    walkMarker = L.circleMarker(c, { radius: 8, color: '#fff', fillColor: '#FF7043', fillOpacity: 1, weight: 3 }).addTo(walkMap);
+    setTimeout(() => walkMap && walkMap.invalidateSize(), 200);
+  } catch (e) {
+    if (box) box.innerHTML = '<div class="map-fallback">지도를 그리지 못했어요. 기록은 정상 저장됩니다.</div>';
+  }
+}
+
+function startGeo() {
+  if (watchId != null) return;
+  if (!navigator.geolocation) { geoMsg = '이 기기는 위치 기능을 지원하지 않아요.'; paintGeoMsg(); return; }
+  geoMsg = '위치를 찾는 중…';
+  paintGeoMsg();
+  try {
+    watchId = navigator.geolocation.watchPosition(onPos, onGeoErr, { enableHighAccuracy: true, maximumAge: 4000, timeout: 22000 });
+  } catch (e) { geoMsg = '위치를 켤 수 없어요.'; paintGeoMsg(); }
+}
+function stopGeo() {
+  if (watchId != null && navigator.geolocation) { try { navigator.geolocation.clearWatch(watchId); } catch (e) { } }
+  watchId = null;
+  geoMsg = '';
+  paintGeoMsg();
+}
+function paintGeoMsg() {
+  const h = $('#geoHint');
+  if (!h) return;
+  if (S.activeWalk) {
+    h.textContent = geoMsg || 'GPS로 산책 경로를 기록하고 있어요. 화면을 꺼도 기록은 이어지지만, 앱을 닫으면 멈춰요.';
+  } else {
+    h.textContent = '위치 권한을 허용하면 지도에 산책 경로가 그려져요. 거부해도 시간·배변 기록은 그대로 됩니다.';
+  }
+}
+function onGeoErr(e) {
+  if (!e) { geoMsg = '위치를 못 받았어요.'; paintGeoMsg(); return; }
+  if (e.code === 1) geoMsg = '위치 권한이 꺼져 있어요. 시간·배변은 정상 기록됩니다. (브라우저 설정에서 허용하면 거리도 기록돼요)';
+  else if (e.code === 2) geoMsg = '위치 신호가 약해요. 탁 트인 곳에서 잠시 기다려 주세요.';
+  else geoMsg = '위치를 받는 데 시간이 걸려요. 계속 시도 중…';
+  paintGeoMsg();
+}
+function onPos(p) {
+  const lat = p.coords.latitude, lng = p.coords.longitude, acc = p.coords.accuracy || 0;
+  lastPos = { lat, lng, acc };
+  if (locMarker && walkMap) locMarker.setLatLng([lat, lng]);
+  const a = S.activeWalk;
+  if (!a) { return; }
+  if (acc > 100) { geoMsg = 'GPS 정확도가 낮아요 (' + Math.round(acc) + 'm). 조금 기다려 주세요.'; paintGeoMsg(); return; }
+  geoMsg = 'GPS 기록 중 (정확도 ' + Math.round(acc) + 'm)';
+  paintGeoMsg();
+  const coords = a.coords || (a.coords = []);
+  const prev = coords[coords.length - 1];
+  if (prev) {
+    const d = hav(prev[0], prev[1], lat, lng);
+    if (d < 2) return;
+    if (d < 250) a.distanceM = (a.distanceM || 0) + d;
+  }
+  coords.push([lat, lng, Date.now()]);
+  a.updatedAt = Date.now();
+  updateLiveMap();
+  refreshLive();
+  scheduleSave();
+}
+function updateLiveMap() {
+  if (!walkMap || !walkLine) return;
+  const a = S.activeWalk;
+  const pts = (a && a.coords) ? a.coords.map(c => [c[0], c[1]]) : [];
+  walkLine.setLatLngs(pts);
+  const last = pts.length ? pts[pts.length - 1] : (lastPos ? [lastPos.lat, lastPos.lng] : null);
+  if (last && walkMarker) walkMarker.setLatLng(last);
+  if (a && pts.length === 1) walkMap.setView(pts[0], 17);
+}
+
+function startWalk() {
+  if (S.activeWalk) { refreshLive(); return; }
+  const w = {
+    id: uid(), deviceId: DEVICE, walker: ME, start: Date.now(), end: null,
+    coords: [], distanceM: 0, poops: [], photos: [], updatedAt: Date.now()
+  };
+  if (lastPos) w.coords.push([lastPos.lat, lastPos.lng, Date.now()]);
+  S.activeWalk = w;
+  save(); renderWalk(); renderStatus(); startGeo(); updateLiveMap(); initWalkMap();
+  try {
+    if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(l => { walkWake = l; }).catch(() => { });
+  } catch (e) { }
+  toast('산책 시작! 다녀와서 종료를 눌러주세요');
+}
+let walkWake = null;
+function releaseWake() { try { if (walkWake) { walkWake.release(); walkWake = null; } } catch (e) { } }
+
+function endWalk() {
+  const a = S.activeWalk;
+  if (!a) return;
+  const end = Date.now();
+  const dur = end - a.start;
+  if (dur < 30000) {
+    if (!confirm('30초도 안 됐어요. 그래도 기록을 저장할까요? (취소를 누르면 산책이 이어집니다)')) return;
+  }
+  const w = {
+    id: a.id, walker: a.walker, start: a.start, end: end,
+    coords: a.coords || [], distanceM: a.distanceM || 0,
+    poops: a.poops || [], photos: a.photos || [], updatedAt: end
+  };
+  S.walks.unshift(w);
+  S.walks = S.walks.slice(0, 300);
+  S.activeWalk = null;
+  /* 이 산책은 끝났으니 다른 폰이 '산책 중'으로 되살리지 못하게 표시 */
+  S.walkClosed = S.walkClosed || {};
+  S.walkClosed[w.id] = Date.now();
+  pruneWalkClosed(S);
+  /* 산책에서 기록한 소변·대변을 오늘의 케어에도 남기기 */
+  (w.poops || []).forEach(p => { linkPoopToCare(p); });
+  stopGeo(); releaseWake(); prunePhotos();
+  save(); renderWalk(); renderCare(); renderStatus(); drawWeightChart();
+  toast('산책 저장! ' + (w.distanceM / 1000).toFixed(2) + 'km · ' + fmtDurKo(dur));
+}
+
+function discardWalk() {
+  const a = S.activeWalk;
+  if (!a) return;
+  if (!confirm('진행 중인 산책을 기록 없이 지울까요?\n산책 중 기록한 배변도 오늘의 케어에서 함께 지워져요.')) return;
+  /* 산책 중 담아둔 배변·케어 기록도 같이 지움 */
+  (a.poops || []).forEach(p => {
+    if (!p) return;
+    if (p.careId) { markDeleted(p.careId); S.care = (S.care || []).filter(r => r.id !== p.careId); }
+    if (p.id) markDeleted(p.id);
+  });
+  /* 이 산책은 취소됐으니 가족 동기화로도 되살아나지 않게 표시 */
+  S.walkClosed = S.walkClosed || {};
+  S.walkClosed[a.id] = Date.now();
+  pruneWalkClosed(S);
+  S.activeWalk = null;
+  stopGeo(); releaseWake(); save(); renderWalk(); renderCare(); renderStatus();
+  toast('산책을 지웠어요');
+}
+
+function addPoop(type, stool) {
+  const a = S.activeWalk;
+  if (!a) { toast('산책 중에만 기록할 수 있어요'); return; }
+  a.poops = a.poops || [];
+  const p = { id: uid(), type: type, stool: stool || '', ts: Date.now(), by: ME };
+  a.poops.push(p);
+  a.updatedAt = Date.now();
+  const rec = linkPoopToCare(p);
+  save(); refreshLive(); if (rec) renderCare();
+  toast(type === '소변' ? '💛 소변 기록! (오늘의 케어에도 담았어요)' : '💩 대변 기록! (오늘의 케어에도 담았어요)');
+}
+
+/* 산책 중 배변 → 오늘의 케어(소변/대변)에 같은 사람·시간으로 자동 기록 (중복 방지) */
+function linkPoopToCare(p) {
+  if (!p || !p.id) return null;
+  const ts = p.ts || Date.now();
+  const type = (p.type === '소변') ? 'pee' : 'poop';
+  const by = p.by || ME;
+  const date = todayKey(new Date(ts));
+  S.care = S.care || [];
+  if (p.careId) {
+    const hit = S.care.find(r => r.id === p.careId);
+    if (hit) return hit;
+    if (isDeleted(p.careId)) return null; /* 사람이 케어 기록을 지웠으면 다시 만들지 않아요 */
+  }
+  let rec = S.care.find(r => r.id && !isDeleted(r.id) && r.type === type && r.ts === ts && r.by === by);
+  if (!rec) {
+    rec = { id: uid(), date: date, type: type, by: by, ts: ts, updatedAt: Date.now(), fromWalk: true };
+    S.care.push(rec);
+    S.care = S.care.slice(-2000);
+  }
+  p.careId = rec.id;
+  return rec;
+}
+/* 이미 저장된 산책의 배변도 오늘의 케어에 이어준다(중복은 linkPoopToCare가 거릅니다) */
+function linkSavedWalksToCare() {
+  const now = Date.now();
+  let changed = false;
+  S.walks.forEach(w => {
+    if (!w.start || now - w.start > 3 * 86400e3) return;
+    (w.poops || []).forEach(p => {
+      if (p && p.id && !isDeleted(p.id) && !p.careId) { if (linkPoopToCare(p)) changed = true; }
+    });
+  });
+  return changed;
+}
+function undoPoop() {
+  const a = S.activeWalk;
+  if (!a || !(a.poops || []).length) { toast('취소할 배변 기록이 없어요'); return; }
+  const p = a.poops.pop();
+  if (p && p.careId) { markDeleted(p.careId); S.care = (S.care || []).filter(r => r.id !== p.careId); }
+  if (p && p.id) markDeleted(p.id);
+  a.updatedAt = Date.now();
+  save(); refreshLive(); renderCare();
+  toast('마지막 ' + p.type + ' 기록을 취소했어요');
+}
+
+function refreshLive() {
+  const a = S.activeWalk;
+  const live = $('#walkActive'), st = $('#walkStart');
+  if (!a) {
+    live.classList.add('hidden'); st.classList.remove('hidden');
+    if (!watchId) paintGeoMsg();
+    return;
+  }
+  live.classList.remove('hidden'); st.classList.add('hidden');
+  const who = a.walker === '나' ? '나(예분)' : a.walker;
+  $('#liveWho').textContent = who + ' 산책 중' + (a.deviceId && a.deviceId !== DEVICE ? ' (다른 폰)' : '');
+  $('#liveTimer').textContent = fmtDur(Date.now() - a.start);
+  const km = (a.distanceM || 0) / 1000;
+  $('#liveDist').textContent = km.toFixed(2);
+  const mins = (Date.now() - a.start) / 60000;
+  $('#livePace').textContent = km > 0.02 ? (mins / km).toFixed(1) : '–';
+  $('#livePoop').textContent = (a.poops || []).length;
+  const sig = (a.poops || []).map(p => p.id + p.type + p.stool).join(',') + '|' + (a.photos || []).join('').length + '|' + (a.photos || []).length;
+  if (liveSig !== sig) {
+    liveSig = sig;
+    $('#livePoopList').innerHTML = (a.poops || []).map(p =>
+      '<button class="poop-chip" data-act="undo-poop-id" data-id="' + p.id + '">' + (p.type === '소변' ? '💛' : '💩') + ' ' + p.type + (p.stool ? '·' + p.stool : '') + ' ✕</button>'
+    ).join('');
+    $('#livePhotos').innerHTML = (a.photos || []).map((src, i) =>
+      '<img src="' + src + '" data-act="view-photo" data-i="' + i + '" alt="산책 사진">'
+    ).join('');
+  }
+  if (a.deviceId === DEVICE && watchId == null) startGeo();
+  updateLiveMap();
+}
+
+function renderWalk() {
+  refreshLive();
+  const n = S.walks.length;
+  $('#walkCount').textContent = n ? n + '회' : '';
+  const box = $('#walkList');
+  if (!n) {
+    box.innerHTML = '<p class="empty">아직 산책 기록이 없어요. 위의 <b>산책 시작</b> 버튼을 눌러보세요!</p>';
+    return;
+  }
+  box.innerHTML = S.walks.slice(0, 30).map(w => {
+    const poopS = (w.poops || []).filter(p => p.type === '소변').length;
+    const poopB = (w.poops || []).filter(p => p.type === '대변');
+    const stoolTxt = poopB.map(p => p.stool).filter(Boolean);
+    const when = sameDay(w.start, Date.now()) ? '오늘 ' + hm(w.start) : fmtDate(w.start) + ' ' + hm(w.start);
+    return '<div class="walk-card">' +
+      '<div class="walk-head"><div class="walk-date">' + when + '</div>' +
+      '<div>' + whoTag(w.walker) + '</div></div>' +
+      '<div class="walk-nums">' +
+      '<span><b>' + ((w.distanceM || 0) / 1000).toFixed(2) + '</b> km</span>' +
+      '<span><b>' + fmtDurKo((w.end || w.start) - w.start) + '</b></span>' +
+      '<span>' + (poopS ? '💛 ' + poopS + ' ' : '') + (poopB.length ? '💩 ' + poopB.length + (stoolTxt.length ? '(' + esc(stoolTxt.join('/')) + ')' : '') : '') + '</span>' +
+      '</div>' +
+      ((w.photos || []).length ? '<div class="thumbs">' + w.photos.map((src, i) => '<img src="' + src + '" data-act="view-wphoto" data-id="' + w.id + '" data-i="' + i + '" alt="산책 사진">').join('') + '</div>' : '') +
+      '<div class="walk-acts">' +
+      '<button class="btn" data-act="map-walk" data-id="' + w.id + '">🗺️ 경로</button>' +
+      '<button class="btn" data-act="gpx" data-id="' + w.id + '">⬇️ GPX</button>' +
+      '<button class="btn btn-ghost" data-act="del-walk" data-id="' + w.id + '">🗑</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+/* 사진 */
+function shrinkImage(file, maxSide, quality) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let w = img.naturalWidth, h = img.naturalHeight;
+        const s = Math.min(1, maxSide / Math.max(w, h));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * s));
+        c.height = Math.max(1, Math.round(h * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL('image/jpeg', quality));
+      } catch (e) { URL.revokeObjectURL(url); rej(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+    img.src = url;
+  });
+}
+async function handlePhoto(file) {
+  if (!file) return;
+  const a = S.activeWalk;
+  if (!a) { toast('산책 중에만 사진을 추가할 수 있어요'); return; }
+  toast('사진 준비 중…');
+  try {
+    const src = await shrinkImage(file, 900, 0.72);
+    a.photos = a.photos || [];
+    a.photos.push(src);
+    a.updatedAt = Date.now();
+    prunePhotos();
+    save(); refreshLive();
+    toast('📷 사진 추가!');
+  } catch (e) { toast('사진을 읽지 못했어요'); }
+}
+
+/* GPX */
+function gpxFor(w) {
+  const pts = (w.coords || []).map(c => '<trkpt lat="' + c[0] + '" lon="' + c[1] + '"><time>' + new Date(c[2] || w.start).toISOString() + '</time></trkpt>').join('');
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<gpx version="1.1" creator="Yekong Walk" xmlns="http://www.topografix.com/GPX/1/1">' +
+    '<metadata><name>예콩이 산책 ' + fmtDate(w.start) + ' ' + hm(w.start) + '</name></metadata>' +
+    '<trk><name>예콩이 산책</name><trkseg>' + pts + '</trkseg></trk></gpx>';
+}
+function downloadGpx(id) {
+  const w = S.walks.find(x => x.id === id);
+  if (!w) return;
+  if (!(w.coords || []).length) { toast('이 산책은 경로가 기록되지 않았어요'); return; }
+  const blob = new Blob([gpxFor(w)], { type: 'application/gpx+xml' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'yekong-walk-' + todayKey(w.start) + '-' + hm(w.start).replace(':', '') + '.gpx';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('GPX 파일을 내려받았어요');
+}
+
+/* 지도 모달 */
+function openModal(html) {
+  $('#modalBody').innerHTML = html;
+  $('#modal').classList.remove('hidden');
+}
+function closeModal() {
+  $('#modal').classList.add('hidden');
+  if (modalMapObj) { try { modalMapObj.remove(); } catch (e) { } modalMapObj = null; }
+}
+function openWalkMap(id) {
+  const w = S.walks.find(x => x.id === id);
+  if (!w) return;
+  openModal('<div class="modal-title">' + fmtDate(w.start) + ' ' + hm(w.start) + ' · ' + esc(w.walker === '나' ? '나(예분)' : w.walker) + '</div>' +
+    '<div id="modalMap" class="modal-map"></div>' +
+    '<div class="walk-nums"><span><b>' + ((w.distanceM || 0) / 1000).toFixed(2) + '</b> km</span><span><b>' + fmtDurKo((w.end || w.start) - w.start) + '</b></span></div>');
+  setTimeout(() => {
+    const box = $('#modalMap');
+    if (!box) return;
+    if (typeof L === 'undefined' || !(w.coords || []).length) {
+      box.innerHTML = '<div class="map-fallback">' + (typeof L === 'undefined' ? '지도를 못 불러왔어요' : '이 산책은 경로가 기록되지 않았어요') + '</div>';
+      return;
+    }
+    try {
+      modalMapObj = L.map('modalMap');
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(modalMapObj);
+      const latlngs = w.coords.map(c => [c[0], c[1]]);
+      const line = L.polyline(latlngs, { color: '#FF7043', weight: 5 }).addTo(modalMapObj);
+      L.circleMarker(latlngs[0], { radius: 8, color: '#fff', weight: 3, fillColor: '#2F8F5B', fillOpacity: 1 }).addTo(modalMapObj).bindTooltip('출발');
+      L.circleMarker(latlngs[latlngs.length - 1], { radius: 8, color: '#fff', weight: 3, fillColor: '#D33B3B', fillOpacity: 1 }).addTo(modalMapObj).bindTooltip('도착');
+      modalMapObj.fitBounds(line.getBounds().pad(0.2));
+      setTimeout(() => modalMapObj && modalMapObj.invalidateSize(), 160);
+    } catch (e) { box.innerHTML = '<div class="map-fallback">지도를 그리지 못했어요</div>'; }
+  }, 120);
+}
+
+/* =========================================================
+   8. 케어 (사료량 · 체크 · 간식)
+   ========================================================= */
+const CARE_TYPES = [
+  { id: 'feed1', icon: '🌅', label: '아침 사료', sub: '벳큐어 17g' },
+  { id: 'feed2', icon: '🌆', label: '저녁 사료', sub: '벳큐어 17g' },
+  { id: 'pee', icon: '💛', label: '소변', sub: '' },
+  { id: 'poop', icon: '💩', label: '대변', sub: '' },
+  { id: 'med', icon: '💊', label: '영양제·약', sub: '' }
+];
+function derived() {
+  const s = S.settings || {};
+  const kg = num(s.petKg) || 2.7, f = num(s.factor) || 1.2, kcal = num(s.feedKcal) || 360;
+  const rer = 70 * Math.pow(kg, 0.75);
+  const der = rer * f;
+  const daily = (num(s.targetKcal) > 0) ? num(s.targetKcal) : der;
+  const gram = kcal > 0 ? daily / kcal * 100 : 0;
+  return { kg: kg, factor: f, feedKcal: kcal, rer: rer, der: der, daily: daily, gram: gram, meal: gram / 2, allow: daily * 0.1 };
+}
+
+/* =========================================================
+   강아지 안전 간식·재료 칼로리 사전 (1개·1조각 기준 대략값)
+   예콩이 알러지(오리·돼지·닭·칠면조·양) 재료는 목록에서 뺐어요
+   ========================================================= */
+const SNACK_DB = [
+  /* ⭐ 예콩이 고정 간식 7종 — 맨 앞에 나오게 */
+  { n: '프로덴 덴탈케어본(혼합야채)', u: '1개', k: 49, c: '고정 간식', i: '🦷', r: '권장 1/3개' },
+  { n: '골드로니 순살스틱(소고기)', u: '1스틱', k: 12, c: '고정 간식', i: '🥩', r: '권장 1스틱' },
+  { n: '진짜육포 한우 미니', u: '1알', k: 5, c: '고정 간식', i: '🥓', r: '권장 2~3알' },
+  { n: 'ZEAL 쇠고기 져키', u: '1조각', k: 19, c: '고정 간식', i: '🍖', r: '권장 1/2~1조각' },
+  { n: 'ZEAL 송아지 갈비뼈', u: '1대', k: 65, c: '고정 간식', i: '🦴', r: '권장 1/4대' },
+  { n: '바야 송아지 목뼈', u: '1개', k: 45, c: '고정 간식', i: '🦴', r: '권장 1/3개' },
+  { n: '삶은 브로콜리', u: '1~2송이', k: 3, c: '고정 간식', i: '🥦', r: '권장 3~5송이' },
+  { n: '사과', u: '1조각', k: 12, c: '과일', i: '🍎' },
+  { n: '배', u: '1조각', k: 15, c: '과일', i: '🍐' },
+  { n: '바나나', u: '1조각', k: 10, c: '과일', i: '🍌' },
+  { n: '블루베리', u: '3알', k: 3, c: '과일', i: '🫐' },
+  { n: '딸기', u: '1개', k: 4, c: '과일', i: '🍓' },
+  { n: '수박', u: '1조각', k: 10, c: '과일', i: '🍉' },
+  { n: '참외', u: '1조각', k: 8, c: '과일', i: '🍈' },
+  { n: '키위', u: '1조각', k: 6, c: '과일', i: '🥝' },
+  { n: '당근', u: '1조각', k: 4, c: '채소', i: '🥕' },
+  { n: '오이', u: '2조각', k: 3, c: '채소', i: '🥒' },
+  { n: '브로콜리', u: '1조각', k: 3, c: '채소', i: '🥦' },
+  { n: '단호박', u: '1조각', k: 8, c: '채소', i: '🎃' },
+  { n: '고구마', u: '1조각', k: 10, c: '채소', i: '🍠' },
+  { n: '삶은 감자', u: '1조각', k: 10, c: '채소', i: '🥔' },
+  { n: '파프리카', u: '1조각', k: 3, c: '채소', i: '🫑' },
+  { n: '삶은 계란 노른자', u: '1개', k: 25, c: '단백질', i: '🥚' },
+  { n: '삶은 계란 흰자', u: '1개', k: 15, c: '단백질', i: '🥚' },
+  { n: '두부', u: '1조각', k: 15, c: '단백질', i: '🟨' },
+  { n: '플레인 요거트', u: '1스푼', k: 10, c: '단백질', i: '🥛' },
+  { n: '무염 치즈', u: '1조각', k: 15, c: '단백질', i: '🧀' },
+  { n: '연어트릿', u: '1개', k: 10, c: '단백질', i: '🐟' },
+  { n: '북어트릿', u: '1개', k: 5, c: '트릿', i: '🐟' },
+  { n: '덴탈껌', u: '1개', k: 25, c: '트릿', i: '🦷' },
+  { n: '소고기육포', u: '1조각', k: 12, c: '트릿', i: '🥩' },
+  { n: '동결건조 트릿', u: '1개', k: 8, c: '트릿', i: '🍖' },
+  { n: '물개펠릿', u: '1개', k: 8, c: '트릿', i: '🐾' },
+  { n: '귀리', u: '1스푼', k: 10, c: '트릿', i: '🌾' },
+  { n: '무설탕 오트밀 쿠키', u: '1개', k: 20, c: '트릿', i: '🍪' }
+];
+let snackPortion = 0.5;
+function renderSnackDb(q) {
+  const box = $('#snackDbList');
+  if (!box) return;
+  const key = String(q || '').trim();
+  const hint = $('#snackDbHint');
+  if (!key) { box.innerHTML = ''; if (hint) hint.style.display = ''; return; }
+  if (hint) hint.style.display = 'none';
+  const items = SNACK_DB.filter(x => x.n.indexOf(key) >= 0 || x.c.indexOf(key) >= 0);
+  box.innerHTML = items.length ? items.map(x => {
+    const kcal = Math.round(x.k * snackPortion * 10) / 10;
+    return '<div class="db-row">' +
+      '<span class="db-n">' + x.i + ' ' + esc(x.n) +
+      '<small>' + esc(x.u) + ' · ~' + kcal + 'kcal' + (x.r ? ' · ' + esc(x.r) : '') + '</small></span>' +
+      '<button class="db-add" data-act="db-add" data-db="' + esc(x.n) + '">＋ 오늘</button>' +
+      '<button class="db-star" data-act="db-star" data-db="' + esc(x.n) + '" aria-label="자주 먹는 간식에 추가">⭐</button>' +
+      '</div>';
+  }).join('') : '<p class="db-empty">‘' + esc(key) + '’에 맞는 간식을 못 찾았어요. 위 <b>직접 입력</b>에 이름과 kcal을 넣어 주세요.</p>';
+}
+function addSnackFromDb(n) {
+  const item = SNACK_DB.find(x => x.n === n);
+  if (!item) return;
+  addSnack(item.n, Math.round(item.k * snackPortion * 10) / 10);
+}
+function addPresetFromDb(n) {
+  const item = SNACK_DB.find(x => x.n === n);
+  if (!item) return;
+  S.snackPresets = S.snackPresets || [];
+  if (S.snackPresets.some(ps => ps.name === item.n)) { toast('이미 자주 먹는 간식에 있어요'); return; }
+  if (S.snackPresets.length >= 30) { toast('자주 먹는 간식은 30개까지 담을 수 있어요'); return; }
+  const short = item.n.length > 9 ? item.n.slice(0, 9) + '…' : item.n;
+  S.snackPresets.push({ id: 'ps' + uid(), name: item.n, short: short, icon: item.i, kcal: item.k, unit: item.u, rec: item.r || '', updatedAt: Date.now() });
+  save(); renderSnack();
+  toast('⭐ 자주 먹는 간식에 추가했어요');
+}
+
+/* 오늘 하루 섭취(사료 + 간식 + 유치원) 계산 */
+function todayIntake() {
+  const d = derived();
+  const today = todayKey();
+  const perMeal = d.meal * d.feedKcal / 100;
+  const meals = S.care.filter(r => r.date === today && (r.type === 'feed1' || r.type === 'feed2')).length;
+  const foodKcal = perMeal * Math.min(2, meals);
+  const snackKcal = S.snacks.filter(s => s.date === today).reduce((a, s) => a + (num(s.kcal) || 0), 0);
+  const kg = kgBreakdown();
+  const kgKcal = kg.applied ? kg.appliedKcal : 0;
+  return { target: d.daily, perMeal: perMeal, meals: meals, foodKcal: foodKcal, snackKcal: snackKcal, kgKcal: kgKcal, total: foodKcal + snackKcal + kgKcal };
+}
+function renderDailyIntake() {
+  const box = $('#dailyTotal');
+  if (!box) return;
+  const t = todayIntake();
+  const target = t.target || 0;
+  const foodW = target > 0 ? Math.min(100, t.foodKcal / target * 100) : 0;
+  const snackW = target > 0 ? Math.min(100 - foodW, t.snackKcal / target * 100) : 0;
+  const kgW = target > 0 ? Math.max(0, Math.min(100 - foodW - snackW, t.kgKcal / target * 100)) : 0;
+  box.textContent = Math.round(t.total) + ' / ' + Math.round(target) + ' kcal';
+  $('#dailySub').textContent = '권장 ' + Math.round(target) + ' kcal 기준';
+  $('#dailyFood').textContent = Math.round(t.foodKcal);
+  $('#dailySnack').textContent = Math.round(t.snackKcal);
+  $('#dailyMeals').textContent = '(' + t.meals + '끼 기록)';
+  if ($('#dailyKg')) $('#dailyKg').textContent = Math.round(t.kgKcal);
+  if ($('#dailyKgLegend')) $('#dailyKgLegend').classList.toggle('hidden', !(t.kgKcal > 0));
+  $('#dailyFoodBar').style.width = foodW.toFixed(1) + '%';
+  $('#dailySnackBar').style.width = snackW.toFixed(1) + '%';
+  if ($('#dailyKgBar')) $('#dailyKgBar').style.width = kgW.toFixed(1) + '%';
+  const diff = Math.round(t.total - target);
+  let msg;
+  if (!t.meals && !t.snackKcal) msg = '아침·저녁 사료를 체크하면 사료 kcal도 함께 계산돼요.';
+  else if (!t.meals) msg = '사료(아침·저녁)를 체크하면 하루 총 섭취가 정확해져요.';
+  else if (diff > target * 0.05) msg = '⚠️ 권장보다 ' + diff + ' kcal 더 먹었어요. 오늘 간식은 쉬어가는 게 좋아요.';
+  else if (diff < -target * 0.15) msg = '권장까지 ' + (-diff) + ' kcal 남았어요.';
+  else msg = '권장 칼로리 안에서 잘 먹고 있어요.';
+  $('#dailyHint').textContent = msg;
+}
+function refreshCalc() {
+  const d = derived();
+  $('#outRer').textContent = Math.round(d.rer) + ' kcal';
+  $('#outDer').textContent = Math.round(d.der) + ' kcal';
+  $('#outGram').textContent = d.gram.toFixed(0) + ' g';
+  $('#outMeal').textContent = d.meal.toFixed(0) + ' g';
+  $('#outSnack').textContent = Math.round(d.allow) + ' kcal';
+  renderDailyIntake();
+}
+function readCalcInputs() {
+  S.settings = S.settings || {};
+  S.settings.petKg = clamp(num($('#petKg').value) || 2.7, 0.5, 20);
+  S.settings.factor = num($('#factorSel').value) || 1.2;
+  S.settings.feedKcal = clamp(num($('#feedKcal').value) || 360, 50, 600);
+  const t = num($('#targetKcal').value);
+  S.settings.targetKcal = t > 0 ? t : null;
+  S.settings.updatedAt = Date.now();
+  refreshCalc(); renderSnack();
+  scheduleSave();
+}
+function paintCalcInputs() {
+  const s = S.settings || {};
+  $('#petKg').value = s.petKg != null ? s.petKg : 2.7;
+  $('#factorSel').value = String(s.factor || 1.2);
+  $('#feedKcal').value = s.feedKcal != null ? s.feedKcal : 360;
+  $('#targetKcal').value = s.targetKcal ? s.targetKcal : '';
+  refreshCalc();
+}
+
+function renderCare() {
+  const today = todayKey();
+  $('#careDate').textContent = fmtDate(Date.now());
+  const box = $('#careList');
+  box.innerHTML = CARE_TYPES.map(t => {
+    const recs = S.care.filter(r => r.date === today && r.type === t.id).sort((a, b) => a.ts - b.ts);
+    return '<div class="care-row"><div class="care-main">' +
+      '<div class="care-label">' + t.icon + ' ' + t.label + (t.sub ? ' <span class="sub">' + t.sub + '</span>' : '') + '</div>' +
+      '<div class="care-recs">' + (recs.length
+        ? recs.map(r => '<button class="rec-chip" data-act="del-care" data-id="' + r.id + '">' + whoTag(r.by) + ' ' + hm(r.ts) + ' ✕</button>').join('')
+        : '<span class="empty">아직 없음</span>') + '</div></div>' +
+      '<button class="add-btn" data-act="add-care" data-type="' + t.id + '">기록</button></div>';
+  }).join('');
+  renderSnack();
+  renderKindergarten();
+}
+function addCare(type) {
+  S.care.push({ id: uid(), date: todayKey(), type: type, by: ME, ts: Date.now(), updatedAt: Date.now() });
+  S.care = S.care.slice(-2000);
+  save(); renderCare();
+  const t = CARE_TYPES.find(x => x.id === type);
+  toast((t ? t.label : '기록') + ' · ' + meLabel() + ' ' + hm(Date.now()));
+}
+function delCare(id) {
+  markDeleted(id);
+  S.care = S.care.filter(r => r.id !== id);
+  save(); renderCare();
+}
+
+let snackPresetEdit = false;
+function renderSnackPresets() {
+  const box = $('#snackPresets');
+  if (!box) return;
+  const list = S.snackPresets || [];
+  box.innerHTML = list.length ? list.map(ps =>
+    '<button class="preset-chip' + (snackPresetEdit ? ' edit' : '') + '" data-snack="' + esc(ps.name) + '" data-kcal="' + num(ps.kcal) + '" title="' + esc(ps.name + (ps.unit ? ' · ' + ps.unit : '') + ' ~' + num(ps.kcal) + 'kcal' + (ps.rec ? ' · ' + ps.rec : '')) + '">' +
+      '<span>' + esc(ps.icon || '🍠') + '</span><span>' + esc(ps.short || ps.name) + '</span><span class="pk">' + num(ps.kcal) + '</span>' +
+      (snackPresetEdit ? '<span class="pdel" data-act="del-preset" data-id="' + esc(ps.id) + '" role="button" aria-label="자주 먹는 간식에서 빼기">✕</span>' : '') +
+    '</button>'
+  ).join('') : '<p class="empty">자주 먹는 간식이 없어요. 아래 칼로리 찾기에서 ⭐를 눌러 추가해 보세요.</p>';
+  const btn = $('#presetEditBtn');
+  if (btn) btn.textContent = snackPresetEdit ? '완료' : '편집';
+}
+function delPreset(id) {
+  const ps = (S.snackPresets || []).find(x => x.id === id);
+  if (!ps) return;
+  if (!confirm('‘' + ps.name + '’을(를) 자주 먹는 간식에서 뺄까요? 오늘 기록은 그대로 남아요.')) return;
+  markDeleted(id);
+  S.snackPresets = S.snackPresets.filter(x => x.id !== id);
+  save(); renderSnack();
+  toast('자주 먹는 간식에서 뺐어요');
+}
+function renderSnack() {
+  const today = todayKey();
+  const list = S.snacks.filter(s => s.date === today).sort((a, b) => a.ts - b.ts);
+  const total = list.reduce((sum, s) => sum + (num(s.kcal) || 0), 0);
+  const noKcal = list.filter(s => !(num(s.kcal) > 0)).length;
+  const d = derived();
+  const totEl = $('#snackTotal');
+  if (totEl) totEl.textContent = total + ' kcal' + (noKcal ? ' (+미입력 ' + noKcal + ')' : '');
+  const pct = d.allow > 0 ? Math.min(100, total / d.allow * 100) : 0;
+  const bar = $('#snackBar');
+  if (bar) { bar.querySelector('i').style.width = pct + '%'; bar.classList.toggle('over', total > d.allow); }
+  const allowEl = $('#snackAllow');
+  if (allowEl) allowEl.textContent = '하루 허용 ' + Math.round(d.allow) + ' kcal (하루 ' + Math.round(d.daily) + ' kcal의 10%) · ' +
+    (total > d.allow ? '⚠️ 허용량을 넘었어요!' : '남은 양 ' + Math.max(0, Math.round(d.allow - total)) + ' kcal');
+  const box = $('#snackList');
+  if (box) box.innerHTML = list.length ? list.map(s =>
+    '<div class="snack-row">' +
+      '<div class="snack-l">' + whoTag(s.by) +
+        '<b class="snack-nm">' + (s.name ? esc(s.name) : '간식') + '</b>' +
+        '<span class="snack-tm">' + hm(s.ts) + '</span></div>' +
+      '<div class="snack-r">' +
+        '<input class="snack-kcal-in" data-act="snack-kcal" data-id="' + s.id + '" type="number" inputmode="numeric" value="' + (num(s.kcal) > 0 ? num(s.kcal) : '') + '" placeholder="kcal" aria-label="' + esc((s.name || '간식') + ' kcal') + '">' +
+        '<span class="u">kcal</span>' +
+        '<button class="snack-x" data-act="del-snack" data-id="' + s.id + '" aria-label="삭제">✕</button>' +
+      '</div>' +
+    '</div>'
+  ).join('') : '<p class="empty" style="margin-top:.5rem">오늘 먹은 간식이 없어요. 아래 <b>＋ 간식 기록하기</b>를 눌러 주세요.</p>';
+  renderSnackPresets();
+  renderDailyIntake();
+}
+function addSnack(name, kcal) {
+  const n = (name || '').trim();
+  if (!n) { toast('간식 이름을 넣어주세요'); return; }
+  S.snacks.push({ id: uid(), date: todayKey(), name: n, kcal: (num(kcal) > 0 ? num(kcal) : null), by: ME, ts: Date.now(), updatedAt: Date.now() });
+  S.snacks = S.snacks.slice(-2000);
+  save(); renderSnack();
+  toast('🍠 ' + n + ' 기록 · ' + meLabel());
+}
+
+/* =========================================================
+   유치원 고정 루틴 — 등원 요일 자동 반영 + 날짜별 휴원/특별등원
+   ========================================================= */
+const KG_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const KG_DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
+/* 저장 모양: kindergartenOff['YYYY-MM-DD'] = { off: true|false, ts }  (날짜별 최신 ts 우선으로 합침) */
+function kgOffRec(v) {
+  if (!v) return null;
+  if (v === true) return { off: true, ts: 0 };
+  if (typeof v === 'object') return { off: !!v.off, ts: num(v.ts) };
+  return null;
+}
+function normalizeKindergarten(s, d) {
+  if (!s || typeof s !== 'object') return;
+  const kg = s.kindergarten;
+  if (!kg || typeof kg !== 'object' || Array.isArray(kg)) s.kindergarten = d.kindergarten;
+  else {
+    kg.enabled = kg.enabled === undefined ? true : !!kg.enabled;
+    kg.days = Array.isArray(kg.days)
+      ? Array.from(new Set(kg.days.map(Number).filter(n => n >= 0 && n <= 6))).sort((a, b) => a - b)
+      : d.kindergarten.days.slice();
+    if (typeof kg.label !== 'string' || !kg.label.trim()) kg.label = d.kindergarten.label;
+    kg.items = Array.isArray(kg.items) ? kg.items.filter(it => it && typeof it === 'object').map(it => ({
+      id: it.id || 'kg' + uid(),
+      name: String(it.name == null ? '' : it.name).slice(0, 60),
+      kcal: clamp(num(it.kcal), 0, 900),
+      meal: (it.meal === 'feed1' || it.meal === 'feed2') ? it.meal : null
+    })) : d.kindergarten.items.map(x => Object.assign({}, x));
+    kg.updatedAt = num(kg.updatedAt);
+  }
+  if (!s.kindergartenOff || typeof s.kindergartenOff !== 'object' || Array.isArray(s.kindergartenOff)) s.kindergartenOff = {};
+  pruneKgOff(s);
+}
+function pruneKgOff(s) {
+  const map = (s && s.kindergartenOff) || {};
+  const lim = Date.now() - 120 * 86400000;
+  Object.keys(map).forEach(k => {
+    const rec = kgOffRec(map[k]);
+    if (!rec || (rec.ts && rec.ts < lim)) delete map[k];
+  });
+}
+function kgDaysLabel(kg) {
+  const days = (kg && kg.days) || [];
+  return KG_DOW_ORDER.filter(d => days.indexOf(d) >= 0).map(d => KG_DOW[d]).join('·') || '없음';
+}
+function kgTotalKcal(kg) { return ((kg && kg.items) || []).reduce((a, it) => a + (num(it.kcal) || 0), 0); }
+function kgBreakdown() {
+  const kg = S.kindergarten || {};
+  const today = todayKey();
+  const dow = new Date().getDay();
+  const scheduled = ((kg.days) || []).indexOf(dow) >= 0;
+  const rec = kgOffRec((S.kindergartenOff || {})[today]);
+  /* 오늘 기록이 있으면 그게 우선, 없으면 등원 요일대로 */
+  const attending = rec ? !rec.off : scheduled;
+  const enabled = kg.enabled !== false;
+  const items = ((kg.items) || []).map(it => ({
+    name: it.name || '유치원 급여',
+    kcal: num(it.kcal),
+    meal: it.meal || null,
+    skipped: !!(it.meal && S.care.some(r => r.date === today && r.type === it.meal))
+  }));
+  const total = items.reduce((a, it) => a + it.kcal, 0);
+  const appliedKcal = items.reduce((a, it) => a + (it.skipped ? 0 : it.kcal), 0);
+  return { enabled: enabled, scheduled: scheduled, attending: attending, dow: dow, items: items, total: total, appliedKcal: appliedKcal, applied: enabled && attending };
+}
+function setKgAttend(attend) {
+  const today = todayKey();
+  S.kindergartenOff = S.kindergartenOff || {};
+  S.kindergartenOff[today] = { off: !attend, ts: Date.now() };
+  pruneKgOff(S);
+  save();
+  renderKindergarten(); renderSnack(); renderSettings();
+  toast(attend ? '🎒 오늘 유치원 가는 날로 바꿨어요' : '🎒 오늘 휴원 — 유치원 급여를 뺐어요');
+}
+function renderKgBanner() {
+  const box = $('#kgBanner');
+  if (!box) return;
+  const kg = S.kindergarten || {};
+  const t = kgBreakdown();
+  if (!t.enabled) {
+    box.innerHTML = '<div class="kg-head">🎒 유치원 루틴 <span class="kg-badge">꺼짐</span></div>' +
+      '<div class="kg-sum">아래 설정에서 켜면 등원 요일에 유치원 급여가 자동으로 더해져요.</div>';
+    return;
+  }
+  if (!t.attending) {
+    box.innerHTML = '<div class="kg-head">' + (t.scheduled ? '🎒 유치원 안 감' : '🎒 오늘은 유치원 안 가는 날') +
+      ' <span class="kg-badge">' + KG_DOW[t.dow] + '요일</span></div>' +
+      '<div class="kg-sum">' + (t.scheduled ? '오늘은 유치원 급여를 빼고 계산해요.' : '등원 요일: ' + kgDaysLabel(kg)) + '</div>' +
+      '<div class="kg-toggle"><span class="t">오늘 유치원 <b style="color:#A99A8E">안 감</b></span><button data-act="kg-on">' + (t.scheduled ? '다시 켜기' : '오늘 등원') + '</button></div>';
+    return;
+  }
+  const parts = t.items.map(it => esc(it.name) + ' ' + Math.round(it.kcal) + 'kcal' + (it.skipped ? ' (케어에 체크됨·중복 없음)' : '')).join(' + ');
+  const note = t.items.some(it => it.skipped) ? ' · 아침 사료는 케어 체크와 겹치지 않게 뺐어요' : '';
+  box.innerHTML = '<div class="kg-head">🎒 오늘 유치원 가는 날 <span class="kg-badge">자동 반영 +' + Math.round(t.appliedKcal) + ' kcal</span></div>' +
+    '<div class="kg-items">' + (parts || '메뉴 없음') + '</div>' +
+    '<div class="kg-sum">' + esc(kg.label || '') + note + '</div>' +
+    '<div class="kg-toggle"><span class="t">오늘 유치원 <b style="color:#2F8F5B">가는 날</b></span><button data-act="kg-off">오늘 휴원 / 안 감</button></div>';
+}
+function paintKgSummary() {
+  const kg = S.kindergarten || {};
+  const tot = $('#kgTotal'); if (tot) tot.textContent = Math.round(kgTotalKcal(kg)) + ' kcal';
+  const sum = $('#kgSummary'); if (sum) sum.textContent = kgDaysLabel(kg) + ' · ' + Math.round(kgTotalKcal(kg)) + ' kcal';
+}
+function renderKgSettings() {
+  const kg = S.kindergarten || {};
+  const en = $('#kgEnabled');
+  if (en) en.checked = kg.enabled !== false;
+  const daysBox = $('#kgDays');
+  if (daysBox) daysBox.innerHTML = KG_DOW_ORDER.map(d =>
+    '<button data-kgday="' + d + '"' + (((kg.days) || []).indexOf(d) >= 0 ? ' class="on"' : '') + '>' + KG_DOW[d] + '</button>'
+  ).join('');
+  const box = $('#kgItems');
+  if (box) box.innerHTML = ((kg.items) || []).length ? kg.items.map(it =>
+    '<div class="kg-item">' +
+    '<input class="kg-name" data-kgitem="' + esc(it.id) + '" value="' + esc(it.name) + '" placeholder="메뉴 이름 (예: 아침 사료 1끼)" aria-label="유치원 메뉴 이름">' +
+    '<input class="kg-kcal" data-kgitem="' + esc(it.id) + '" type="number" inputmode="numeric" min="0" max="900" value="' + (num(it.kcal) > 0 ? num(it.kcal) : '') + '" placeholder="kcal" aria-label="유치원 메뉴 kcal">' +
+    '<button class="rec-chip" data-act="kg-del-item" data-id="' + esc(it.id) + '" aria-label="메뉴 빼기">✕</button>' +
+    '</div>'
+  ).join('') : '<p class="empty">메뉴가 없어요. [+ 메뉴 추가]로 넣어 주세요.</p>';
+  paintKgSummary();
+}
+function renderKindergarten() { renderKgBanner(); renderKgSettings(); }
+function kgDelItem(id) {
+  const kg = S.kindergarten;
+  if (!kg) return;
+  if (!confirm('이 유치원 메뉴를 뺄까요?')) return;
+  kg.items = (kg.items || []).filter(it => it.id !== id);
+  kg.updatedAt = Date.now();
+  save(); renderKindergarten(); renderSnack();
+  toast('유치원 메뉴를 뺐어요');
+}
+
+/* =========================================================
+   9. 건강
+   ========================================================= */
+function renderHeartworm() {
+  const h = S.heartworm || {};
+  const badge = $('#hwBadge');
+  $('#hwLast').value = normDate(h.lastDate || '');
+  $('#hwCycle').value = h.cycleDays || 30;
+  if (!h.lastDate) {
+    badge.innerHTML = '최근 접종일을 넣어주세요<small>넣으면 다음 예정일과 D-day가 계산돼요</small>';
+    return;
+  }
+  const last = new Date(h.lastDate + 'T00:00:00');
+  const next = new Date(last.getTime() + (h.cycleDays || 30) * 86400000);
+  const nextStr = todayKey(next);
+  const dd = ddayLabel(nextStr);
+  const ago = Math.round((Date.now() - last.getTime()) / 86400000);
+  badge.innerHTML = '다음 접종 ' + fmtDate(next) +
+    '<small>' + dd.text + ' · 지난 접종 ' + h.lastDate + (ago >= 0 ? ' (' + ago + '일 전)' : '') + '</small>';
+}
+function renderVaccines() {
+  const box = $('#vaccineList');
+  if (!S.vaccines.length) { box.innerHTML = '<p class="empty">등록된 항목이 없어요.</p>'; return; }
+  const sorted = S.vaccines.slice().sort((a, b) => {
+    const da = a.date ? daysUntil(a.date) : 99999, db = b.date ? daysUntil(b.date) : 99999;
+    return da - db;
+  });
+  box.innerHTML = sorted.map(v => {
+    const dd = ddayLabel(v.date);
+    return '<div class="vax"><div class="vax-top"><b>' + esc(v.name) + '</b><span class="dday ' + dd.cls + '">' + dd.text + '</span></div>' +
+      '<div class="vax-row"><input type="date" value="' + (v.date || '') + '" data-act="vax-date" data-id="' + v.id + '">' +
+      '<button class="icon-btn" data-act="del-vax" data-id="' + v.id + '" aria-label="삭제">🗑</button></div>' +
+      (v.hospital ? '<div class="hint" style="margin-top:.3rem">📍 ' + esc(v.hospital) + '</div>' : '') + '</div>';
+  }).join('');
+}
+function renderWeights() {
+  const rows = S.weights.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+  $('#weightList').innerHTML = rows.length ? rows.map(w =>
+    '<div class="wrow"><span>' + (w.date || '') + (w.by ? ' · ' + esc(w.by) : '') + '</span>' +
+    '<span><b>' + Number(w.kg).toFixed(2) + ' kg</b> <button class="rec-chip" data-act="del-weight" data-id="' + w.id + '">✕</button></span></div>'
+  ).join('') : '<p class="empty">체중 기록이 없어요.</p>';
+}
+let wChart = null;
+function drawWeightChart() {
+  const cv = $('#weightChart');
+  if (!cv) return;
+  if (typeof Chart === 'undefined') { cv.parentNode.innerHTML = '<div class="map-fallback">그래프를 못 불러왔어요 (인터넷 연결 확인). 아래 기록은 그대로예요.</div>'; return; }
+  const rows = S.weights.slice().filter(w => w.date && num(w.kg) > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (wChart) { try { wChart.destroy(); } catch (e) { } wChart = null; }
+  const emptyEl = $('#weightEmpty');
+  if (!rows.length) { if (emptyEl) emptyEl.style.display = ''; return; }
+  if (emptyEl) emptyEl.style.display = 'none';
+  try {
+    wChart = new Chart(cv.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: rows.map(r => r.date.slice(5).replace('-', '/')),
+        datasets: [{
+          data: rows.map(r => Number(r.kg)),
+          borderColor: '#FF7A45', backgroundColor: 'rgba(255,122,69,.14)',
+          borderWidth: 3, fill: true, tension: 0.35,
+          pointRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: '#FF7A45', pointBorderWidth: 3
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.parsed.y + ' kg' } } },
+        scales: {
+          y: { suggestedMin: 2.2, suggestedMax: 3.0, ticks: { font: { size: 13 } }, grid: { color: '#F5EBE2' } },
+          x: { ticks: { font: { size: 12 }, maxRotation: 0, autoSkip: true }, grid: { display: false } }
+        }
+      }
+    });
+  } catch (e) { }
+}
+function renderHealth() {
+  renderHeartworm();
+  renderVaccines();
+  renderWeights();
+  drawWeightChart();
+}
+
+/* =========================================================
+   10. 설정 · 동기화
+   ========================================================= */
+const SYNC_OFF = 'off';
+let webhook = (() => {
+  const v = localStorage.getItem(LS_WEBHOOK);
+  if (v === null) { try { localStorage.setItem(LS_WEBHOOK, DEFAULT_SYNC_URL); } catch (e) { } return DEFAULT_SYNC_URL; }
+  if (v === SYNC_OFF) return '';
+  return v.trim() || DEFAULT_SYNC_URL;
+})();
+let syncing = false, pushT = null, lastSync = 0, lastSyncErr = '', lastTry = 0, pendingSync = false;
+const SYNC_MIN_GAP = 8000;
+const usingDefaultSync = () => !!webhook && webhook === DEFAULT_SYNC_URL;
+
+function setSyncStatus(msg, cls) {
+  const el = $('#syncStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'sync-state' + (cls ? ' ' + cls : '');
+}
+function renderSettings() {
+  $('#webhookUrl').value = webhook;
+  $('#stMe').textContent = meLabel();
+  $('#stWalks').textContent = S.walks.length + '회';
+  $('#stSnacks').textContent = S.snacks.length + '건';
+  $('#stWeights').textContent = S.weights.length + '건';
+  $('#stPhotos').textContent = allPhotos().length + '장';
+  $('#stSync').textContent = lastSync ? hm(lastSync) : '–';
+  if (!webhook) setSyncStatus('동기화를 껐어요. 기록은 이 폰에만 저장돼요.');
+  else if (lastSyncErr) setSyncStatus(lastSyncErr, 'err');
+  else if (lastSync) setSyncStatus('마지막 동기화 ' + hm(lastSync) + (usingDefaultSync() ? ' · 가족 자동 연결 중' : ''), 'ok');
+  else if (usingDefaultSync()) setSyncStatus('가족 동기화가 기본으로 켜져 있어요. 주소를 넣지 않아도 엄마·아빠 폰과 자동으로 맞춰져요.', 'ok');
+  else setSyncStatus('주소가 저장됐어요. [연결 테스트]를 눌러 확인해 보세요.');
+}
+
+function syncUrl(base) {
+  if (!base) return '';
+  const sep = base.indexOf('?') >= 0 ? '&' : '?';
+  return base + sep + 't=' + Date.now();
+}
+async function syncNow(manual) {
+  webhook = (($('#webhookUrl') || {}).value || webhook || '').trim();
+  if (!webhook) {
+    if (manual) { setSyncStatus('동기화 주소를 먼저 넣어주세요. 없어도 이 폰에는 저장돼요.', 'err'); toast('동기화 주소가 없어요'); }
+    return false;
+  }
+  localStorage.setItem(LS_WEBHOOK, webhook);
+  if (syncing) { pendingSync = true; return false; }
+  syncing = true;
+  lastTry = Date.now();
+  if (manual) setSyncStatus('동기화 중…');
+  try {
+    const r = await fetch(syncUrl(webhook), { method: 'GET', cache: 'no-store', redirect: 'follow' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (j && j.ok === false) throw new Error(j.error || '서버 오류');
+    const remote = j && j.state ? j.state : null;
+    if (remote) {
+      const before = S.walks.length + S.care.length + S.snacks.length;
+      S = mergeStates(S, remote);
+      const after = S.walks.length + S.care.length + S.snacks.length;
+      if (after !== before) toast('가족 기록 ' + (after - before) + '건을 받았어요');
+    }
+    const post = await fetch(webhook, {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ state: syncPayload(S) })
+    });
+    if (!post.ok) throw new Error('저장 HTTP ' + post.status);
+    const pj = await post.json().catch(() => null);
+    if (pj && pj.ok === false) throw new Error(pj.error || '저장 실패');
+    lastSync = Date.now(); lastSyncErr = '';
+    save({ noPush: true });
+    renderAll();
+    setSyncStatus('동기화 완료 · ' + hm(lastSync) + (pj && pj.bytes ? ' (' + Math.round(pj.bytes / 1024) + 'KB)' : ''), 'ok');
+    if (manual) toast('동기화 완료!');
+    return true;
+  } catch (e) {
+    lastSyncErr = '동기화 실패: ' + (e && e.message ? e.message : '알 수 없는 오류') +
+      ' — 주소가 …/exec 인지, 배포 액세스가 "모든 사용자"인지 확인해 주세요.';
+    setSyncStatus(lastSyncErr, 'err');
+    if (manual) toast('동기화 실패 — 설정 안내를 확인해 주세요');
+    return false;
+  } finally {
+    syncing = false;
+    if (pendingSync) {
+      pendingSync = false;
+      clearTimeout(pushT);
+      pushT = setTimeout(() => requestSync(false), 1500);
+    }
+  }
+}
+/* 사진은 용량이 커서 가족 동기화에서 빼고 찍은 폰에만 남겨요(산책 기록·케어·간식·백신·체중만 주고받음) */
+function syncPayload(state) {
+  const out = JSON.parse(JSON.stringify(state || {}));
+  (out.walks || []).forEach(w => { delete w.photos; });
+  if (out.activeWalk) delete out.activeWalk.photos;
+  return out;
+}
+function schedulePush() {
+  if (!webhook) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => { requestSync(false); }, 2000);
+}
+/* 자동 동기화는 너무 자주 돌지 않도록 최소 간격을 둡니다(구글 서버 호출 한도 보호). 버튼을 누른 수동 동기화는 바로 실행 */
+function requestSync(manual) {
+  if (manual) return syncNow(true);
+  if (!webhook) return false;
+  const wait = SYNC_MIN_GAP - (Date.now() - lastTry);
+  if (wait > 0) {
+    clearTimeout(pushT);
+    pushT = setTimeout(() => requestSync(false), wait + 50);
+    return false;
+  }
+  return syncNow(false);
+}
+
+const APPS_SCRIPT = [
+  '/** 예콩이 산책일지 - 가족 동기화 서버 (Google Apps Script) */',
+  "var CHUNK = 40000;",
+  '',
+  'function getSS_() {',
+  '  var p = PropertiesService.getScriptProperties();',
+  "  var id = p.getProperty('SHEET_ID');",
+  '  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }',
+  '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+  "  if (!ss) ss = SpreadsheetApp.create('예콩이 산책일지 데이터');",
+  "  p.setProperty('SHEET_ID', ss.getId());",
+  '  return ss;',
+  '}',
+  '',
+  'function getSheet_(ss) {',
+  "  return ss.getSheetByName('state') || ss.insertSheet('state');",
+  '}',
+  '',
+  'function doGet(e) {',
+  '  var out = { ok: true, updated: null, state: null };',
+  '  try {',
+  '    var ss = getSS_(), sh = getSheet_(ss);',
+  '    var last = sh.getLastColumn();',
+  '    if (last > 0) {',
+  '      var json = sh.getRange(1, 1, 1, last).getValues()[0].join("");',
+  '      if (json) out.state = JSON.parse(json);',
+  '      out.updated = sh.getRange(2, 1).getValue() || null;',
+  '    }',
+  '  } catch (err) { out.ok = false; out.error = String(err); }',
+  '  return ContentService.createTextOutput(JSON.stringify(out))',
+  '    .setMimeType(ContentService.MimeType.JSON);',
+  '}',
+  '',
+  'function doPost(e) {',
+  '  var out;',
+  '  try {',
+  "    var body = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';",
+  '    var data = JSON.parse(body);',
+  '    var state = data.state || data;',
+  '    var json = JSON.stringify(state);',
+  '    var chunks = json.match(/[\\s\\S]{1,40000}/g) || [""];',
+  '    var ss = getSS_(), sh = getSheet_(ss);',
+  '    sh.clear();',
+  "    sh.getRange(1, 1, 1, chunks.length).setNumberFormat('@').setValues([chunks]);",
+  '    var now = new Date().toISOString();',
+  '    sh.getRange(2, 1).setValue(now);',
+  '    out = { ok: true, chunks: chunks.length, bytes: json.length, updated: now, state: state };',
+  '  } catch (err) { out = { ok: false, error: String(err) }; }',
+  '  return ContentService.createTextOutput(JSON.stringify(out))',
+  '    .setMimeType(ContentService.MimeType.JSON);',
+  '}'
+].join('\n');
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) { }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+
+function kakaoText() {
+  const now = Date.now(), today = todayKey();
+  const ws = S.walks.filter(w => sameDay(w.start, now));
+  const lines = [];
+  lines.push('🐾 예콩이 오늘 현황 ' + fmtDate(now));
+  const a = S.activeWalk;
+  if (a) lines.push('지금 ' + (a.walker === '나' ? '나(예분)' : a.walker) + '와 산책 중!');
+  if (ws.length) {
+    const dist = ws.reduce((s, w) => s + (w.distanceM || 0), 0) / 1000;
+    const dur = ws.reduce((s, w) => s + ((w.end || w.start) - w.start), 0);
+    const who = Array.from(new Set(ws.map(w => (w.walker === '나' ? '나(예분)' : w.walker)))).join(', ');
+    lines.push('산책 ' + ws.length + '회 ' + dist.toFixed(1) + 'km ' + fmtDurKo(dur) + ' (' + who + ')');
+    const pee = ws.reduce((s, w) => s + (w.poops || []).filter(p => p.type === '소변').length, 0);
+    const poo = ws.reduce((s, w) => s + (w.poops || []).filter(p => p.type === '대변').length, 0);
+    const pp = [];
+    if (pee) pp.push('소변 ' + pee + '회');
+    if (poo) pp.push('대변 ' + poo + '회');
+    if (pp.length) lines.push('산책 중 배변 ' + pp.join(' '));
+  } else lines.push('산책 기록 없음');
+  const recs = S.care.filter(r => r.date === today);
+  const feedTxt = ['feed1', 'feed2'].map(id => {
+    const r = recs.filter(x => x.type === id).sort((x, y) => x.ts - y.ts)[0];
+    return (id === 'feed1' ? '아침' : '저녁') + (r ? ' ✅ ' + (r.by === '나' ? '나' : r.by) + ' ' + hm(r.ts) : ' ⬜');
+  }).join(' · ');
+  lines.push('사료 ' + feedTxt);
+  const cpee = recs.filter(r => r.type === 'pee').length, cpoo = recs.filter(r => r.type === 'poop').length;
+  if (cpee || cpoo) lines.push('케어 기록 소변 ' + cpee + '회 대변 ' + cpoo + '회');
+  const sn = S.snacks.filter(s => s.date === today);
+  if (sn.length) {
+    const kcal = sn.reduce((s, x) => s + (num(x.kcal) || 0), 0);
+    const who = Array.from(new Set(sn.map(s => (s.by === '나' ? '나' : s.by)))).join(', ');
+    lines.push('간식 ' + sn.length + '건' + (kcal ? ' ' + kcal + 'kcal' : '') + ' (' + who + ')');
+  }
+  const kgb = kgBreakdown();
+  if (kgb.enabled && kgb.attending && kgb.appliedKcal > 0) {
+    const kgParts = kgb.items.filter(it => !it.skipped && it.kcal > 0).map(it => it.name + ' ' + Math.round(it.kcal) + 'kcal').join(' + ');
+    lines.push('🎒 유치원 급여 ' + Math.round(kgb.appliedKcal) + 'kcal' + (kgParts ? ' (' + kgParts + ')' : ''));
+  }
+  const wt = S.weights.slice().filter(w => normDate(w.date) && num(w.kg) > 0).sort((x, y) => (x.date < y.date ? 1 : -1))[0];
+  if (wt) lines.push('체중 ' + Number(wt.kg).toFixed(2) + 'kg (' + wt.date + ')');
+  const h = S.heartworm || {};
+  if (h.lastDate) {
+    const next = new Date(new Date(h.lastDate + 'T00:00:00').getTime() + (h.cycleDays || 30) * 86400000);
+    lines.push('심장사상충 다음 ' + todayKey(next) + ' (' + ddayLabel(todayKey(next)).text + ')');
+  }
+  return lines.join('\n');
+}
+
+function exportJson() {
+  const data = JSON.stringify({ app: 'yekong-walk', exportedAt: new Date().toISOString(), state: S }, null, 1);
+  const blob = new Blob([data], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '예콩이-산책일지-' + todayKey() + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('JSON 파일로 내보냈어요');
+}
+function importJsonFile(file) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const j = JSON.parse(fr.result);
+      const incoming = j.state || j;
+      if (!incoming || typeof incoming !== 'object') throw new Error('bad');
+      S = mergeStates(S, incoming);
+      save(); renderAll();
+      toast('가져오기 완료! 기록을 합쳤어요');
+    } catch (e) { toast('파일을 읽지 못했어요 (JSON 형식 확인)'); }
+  };
+  fr.readAsText(file);
+}
+
+/* =========================================================
+   11. 전체 렌더 / 이벤트 / 시작
+   ========================================================= */
+/* 동네 탭 — 오늘 운영 여부 (공식 운영시간 기준) */
+function paintPlaceStatus() {
+  const now = new Date();
+  const dow = now.getDay();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const month = now.getMonth() + 1;
+  const winter = (month === 12 || month <= 3);
+  const toMin = t => { const a = String(t || '').split(':'); return (num(a[0]) || 0) * 60 + (num(a[1]) || 0); };
+  $$('#tab-place .place').forEach(pl => {
+    const el = pl.querySelector('.place-status');
+    if (!el) return;
+    if (!pl.dataset.open) return;
+    const closedDays = String(pl.dataset.closed || '').split(',').map(s => s.trim()).filter(s => s !== '').map(Number);
+    if (pl.dataset.winter === 'closed' && winter) {
+      el.className = 'place-status winter';
+      el.textContent = '❄️ 동절기 휴장 중 (12~3월)';
+      return;
+    }
+    if (closedDays.indexOf(dow) >= 0) {
+      el.className = 'place-status closed';
+      el.textContent = '오늘 휴무 (' + WD[dow] + '요일)';
+      return;
+    }
+    let o = pl.dataset.open, c = pl.dataset.close;
+    if (pl.dataset.winter === 'hours' && winter) { o = pl.dataset.openW || o; c = pl.dataset.closeW || c; }
+    if (mins < toMin(o)) { el.className = 'place-status'; el.textContent = '오늘 ' + o + '부터 운영'; return; }
+    if (mins >= toMin(c)) { el.className = 'place-status closed'; el.textContent = '오늘 운영 종료 (' + o + '~' + c + ')'; return; }
+    el.className = 'place-status open';
+    el.textContent = '지금 운영 중 · ' + o + '~' + c;
+  });
+}
+
+/* 오늘 테스트 기록 비우기 (B) */
+function resetTestData() {
+  const today = todayKey();
+  const isTodayWalk = w => !!(w && w.start && sameDay(w.start, Date.now()));
+  S.walks.slice().forEach(w => {
+    if (!isTodayWalk(w)) return;
+    (w.poops || []).forEach(p => {
+      if (!p) return;
+      let cid = p.careId;
+      if (!cid) {
+        const type = (p.type === '소변') ? 'pee' : 'poop';
+        const hit = (S.care || []).find(r => r && r.fromWalk && r.ts === p.ts && r.type === type && r.by === (p.by || w.walker));
+        if (hit) cid = hit.id;
+      }
+      if (cid) markDeleted(cid);
+      if (p.id) markDeleted(p.id);
+    });
+    markDeleted(w.id);
+  });
+  S.walks = S.walks.filter(w => !isTodayWalk(w));
+  S.care.slice().forEach(r => { if (r && r.date === today) { markDeleted(r.id); } });
+  S.care = S.care.filter(r => r && r.date !== today);
+  S.snacks.slice().forEach(s => { if (s && s.date === today) { markDeleted(s.id); } });
+  S.snacks = S.snacks.filter(s => s && s.date !== today);
+  S.weights.slice().forEach(w => { if (w && w.date === today) { markDeleted(w.id); } });
+  S.weights = S.weights.filter(w => w && w.date !== today);
+  if (S.activeWalk) {
+    S.walkClosed = S.walkClosed || {};
+    S.walkClosed[S.activeWalk.id] = Date.now();
+    S.activeWalk = null;
+    stopGeo(); releaseWake();
+  }
+  if (S.kindergartenOff && S.kindergartenOff[today]) delete S.kindergartenOff[today];
+  pruneWalkClosed(S);
+  save(); renderAll();
+  toast('오늘 기록을 깨끗하게 지웠어요');
+}
+
+function renderAll() {
+  renderMembers();
+  renderStatus();
+  renderWalk();
+  paintCalcInputs();
+  renderCare();
+  renderHealth();
+  renderSettings();
+  paintPlaceStatus();
+}
+
+/* --- 정적 요소 이벤트 --- */
+$('#zoomBtn').addEventListener('click', cycleZoom);
+$('#zoomBtn2').addEventListener('click', cycleZoom);
+$$('#memberBar .member').forEach(b => b.addEventListener('click', () => setMe(b.dataset.me)));
+$('#tabbar').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]');
+  if (b) switchTab(b.dataset.tab);
+});
+$('#wxRefresh').addEventListener('click', () => { toast('날씨 새로고침'); loadWeather(true); });
+$('#startWalk').addEventListener('click', startWalk);
+if ($('#mapLockBtn')) $('#mapLockBtn').addEventListener('click', () => setMapLock(!mapLocked));
+$('#endWalk').addEventListener('click', endWalk);
+$('#undoPoop').addEventListener('click', undoPoop);
+$('#discardWalk').addEventListener('click', discardWalk);
+$('#addPhoto').addEventListener('click', () => $('#photoInput').click());
+$('#photoInput').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; handlePhoto(f); });
+$$('[data-poop]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.poop === '대변') { $('#stoolChooser').classList.toggle('hidden'); return; }
+  addPoop('소변', '');
+}));
+$('#stoolChooser').addEventListener('click', e => {
+  const b = e.target.closest('button[data-stool]');
+  if (!b) return;
+  const v = b.dataset.stool;
+  $('#stoolChooser').classList.add('hidden');
+  if (v === '__cancel') return;
+  addPoop('대변', v);
+});
+['petKg', 'factorSel', 'feedKcal', 'targetKcal'].forEach(id => {
+  $('#' + id).addEventListener('input', readCalcInputs);
+  $('#' + id).addEventListener('change', readCalcInputs);
+});
+$('#addSnack').addEventListener('click', () => {
+  addSnack($('#snackName').value, $('#snackKcal').value);
+  $('#snackName').value = ''; $('#snackKcal').value = '';
+});
+$('#snackName').addEventListener('keydown', e => { if (e.key === 'Enter') { $('#addSnack').click(); } });
+$('#snackPresets').addEventListener('click', e => {
+  const del = e.target.closest('[data-act="del-preset"]');
+  if (del) { e.stopPropagation(); delPreset(del.dataset.id); return; }
+  const b = e.target.closest('button[data-snack]');
+  if (!b) return;
+  const typed = num($('#snackKcal').value);
+  const ref = num(b.dataset.kcal);
+  addSnack(b.dataset.snack, typed > 0 ? typed : ref);
+  $('#snackKcal').value = '';
+});
+$('#presetEditBtn').addEventListener('click', () => { snackPresetEdit = !snackPresetEdit; renderSnackPresets(); });
+$('#snackAddToggle').addEventListener('click', () => {
+  const panel = $('#snackAddPanel');
+  if (!panel) return;
+  const wasOpen = !panel.classList.contains('hidden');
+  panel.classList.toggle('hidden', wasOpen);
+  $('#snackAddToggle').setAttribute('aria-expanded', String(!wasOpen));
+  if (!wasOpen) renderSnackPresets();
+});
+$('#snackSearch').addEventListener('input', e => renderSnackDb(e.target.value));
+$('#portionChips').addEventListener('click', e => {
+  const b = e.target.closest('button[data-portion]');
+  if (!b) return;
+  snackPortion = num(b.dataset.portion) || 1;
+  $$('#portionChips button').forEach(x => x.classList.toggle('on', x === b));
+  renderSnackDb($('#snackSearch').value);
+});
+$('#snackDbList').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  if (b.dataset.act === 'db-add') addSnackFromDb(b.dataset.db);
+  else if (b.dataset.act === 'db-star') addPresetFromDb(b.dataset.db);
+});
+/* --- 유치원 고정 루틴 --- */
+$('#kgEnabled').addEventListener('change', () => {
+  S.kindergarten = S.kindergarten || {};
+  S.kindergarten.enabled = $('#kgEnabled').checked;
+  S.kindergarten.updatedAt = Date.now();
+  save(); renderKindergarten(); renderSnack();
+  toast(S.kindergarten.enabled ? '🎒 유치원 루틴을 켰어요' : '🎒 유치원 루틴을 껐어요');
+});
+$('#kgDays').addEventListener('click', e => {
+  const b = e.target.closest('button[data-kgday]');
+  if (!b) return;
+  const d = Number(b.dataset.kgday);
+  const kg = S.kindergarten = S.kindergarten || {};
+  kg.days = kg.days || [];
+  const i = kg.days.indexOf(d);
+  if (i >= 0) kg.days.splice(i, 1); else kg.days.push(d);
+  kg.days.sort((a, b2) => a - b2);
+  kg.updatedAt = Date.now();
+  save(); renderKindergarten(); renderSnack();
+});
+$('#kgAddItem').addEventListener('click', () => {
+  const kg = S.kindergarten = S.kindergarten || {};
+  kg.items = kg.items || [];
+  if (kg.items.length >= 6) { toast('메뉴는 6개까지 넣을 수 있어요'); return; }
+  kg.items.push({ id: 'kg' + uid(), name: '', kcal: 0, meal: null });
+  kg.updatedAt = Date.now();
+  save(); renderKindergarten(); renderSnack();
+  const inputs = $$('#kgItems .kg-name');
+  if (inputs.length) inputs[inputs.length - 1].focus();
+});
+$('#hwLast').addEventListener('change', () => {
+  S.heartworm = S.heartworm || {};
+  S.heartworm.lastDate = normDate($('#hwLast').value); S.heartworm.updatedAt = Date.now();
+  save(); renderHeartworm(); toast('심장사상충 접종일 저장');
+});
+$('#hwCycle').addEventListener('change', () => {
+  S.heartworm = S.heartworm || {};
+  S.heartworm.cycleDays = clamp(num($('#hwCycle').value) || 30, 20, 90); S.heartworm.updatedAt = Date.now();
+  save(); renderHeartworm();
+});
+$('#hwToday').addEventListener('click', () => {
+  S.heartworm = S.heartworm || { cycleDays: 30 };
+  S.heartworm.lastDate = todayKey(); S.heartworm.cycleDays = clamp(num($('#hwCycle').value) || 30, 20, 90);
+  S.heartworm.updatedAt = Date.now();
+  save(); renderHeartworm(); toast('오늘 접종으로 기록했어요');
+});
+$('#addVax').addEventListener('click', () => {
+  const name = ($('#vaxName').value || '').trim();
+  if (!name) { toast('항목 이름을 넣어주세요'); return; }
+  S.vaccines.push({ id: uid(), name: name, date: normDate($('#vaxDate').value), hospital: '', updatedAt: Date.now() });
+  $('#vaxName').value = ''; $('#vaxDate').value = '';
+  save(); renderVaccines(); toast('백신 항목 추가');
+});
+$('#wDate').value = todayKey();
+$('#addWeight').addEventListener('click', () => {
+  const kg = num($('#wKg').value);
+  if (!(kg > 0.5 && kg < 20)) { toast('체중을 kg로 넣어주세요 (예: 2.65)'); return; }
+  const date = normDate($('#wDate').value) || todayKey();
+  if (date !== ($('#wDate').value || '')) $('#wDate').value = date;
+  const ex = S.weights.find(w => w.date === date);
+  if (ex) { ex.kg = kg; ex.by = ME; ex.ts = Date.now(); ex.updatedAt = Date.now(); }
+  else S.weights.push({ id: uid(), date: date, kg: kg, by: ME, ts: Date.now(), updatedAt: Date.now() });
+  $('#wKg').value = '';
+  save(); renderWeights(); drawWeightChart(); toast('체중 ' + kg.toFixed(2) + 'kg 기록');
+});
+$('#testSync').addEventListener('click', () => syncNow(true));
+$('#syncNow').addEventListener('click', () => syncNow(true));
+$('#webhookUrl').addEventListener('change', () => {
+  const v = ($('#webhookUrl').value || '').trim();
+  webhook = v;
+  localStorage.setItem(LS_WEBHOOK, v || SYNC_OFF);
+  renderSettings();
+  if (v) schedulePush();
+});
+$('#copyScript').addEventListener('click', async () => {
+  const ok = await copyText(APPS_SCRIPT);
+  toast(ok ? '코드를 복사했어요. Apps Script에 붙여넣으세요' : '복사 실패 — 길게 눌러 복사해 주세요');
+});
+$('#copyKakao').addEventListener('click', async () => {
+  const ok = await copyText(kakaoText());
+  toast(ok ? '오늘 현황을 복사했어요. 카톡방에 붙여넣기!' : '복사 실패 — 다시 시도해 주세요');
+});
+$('#exportJson').addEventListener('click', exportJson);
+$('#importJson').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (f) importJsonFile(f);
+});
+$('#resetTest').addEventListener('click', () => {
+  const today = todayKey();
+  const nW = S.walks.filter(w => w.start && sameDay(w.start, Date.now())).length;
+  const nC = S.care.filter(r => r.date === today).length;
+  const nS = S.snacks.filter(s => s.date === today).length;
+  const nG = S.weights.filter(w => w.date === today).length;
+  if (!nW && !nC && !nS && !nG && !S.activeWalk) { toast('지울 오늘 기록이 없어요'); return; }
+  const msg = '오늘 기록을 지울까요?\n\n산책 ' + nW + '건' + (S.activeWalk ? ' + 진행 중 산책 1건' : '') +
+    ' · 케어 ' + nC + '건 · 간식 ' + nS + '건 · 체중 ' + nG + '건\n\n' +
+    '가족 폰에서도 같이 지워지고, 설정·백신·심장사상충은 그대로 남아요.';
+  if (!confirm(msg)) return;
+  resetTestData();
+});
+$('#howTo').addEventListener('click', () => {
+  const t = $('#howToText');
+  t.style.display = t.style.display === 'none' ? 'block' : 'none';
+});
+$('#modalClose').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+/* --- 동적 리스트(위임) --- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  if (act === 'add-care') addCare(el.dataset.type);
+  else if (act === 'del-care') delCare(id);
+  else if (act === 'del-snack') { markDeleted(id); S.snacks = S.snacks.filter(s => s.id !== id); save(); renderSnack(); }
+  else if (act === 'undo-poop-id') {
+    const a = S.activeWalk;
+    if (a && a.poops) {
+      const p = a.poops.find(x => x.id === id);
+      if (p && p.careId) { markDeleted(p.careId); S.care = (S.care || []).filter(r => r.id !== p.careId); }
+      markDeleted(id);
+      a.poops = a.poops.filter(p2 => p2.id !== id);
+      a.updatedAt = Date.now(); save(); refreshLive(); renderCare();
+    }
+  }
+  else if (act === 'map-walk') openWalkMap(id);
+  else if (act === 'gpx') downloadGpx(id);
+  else if (act === 'del-walk') {
+    const w = S.walks.find(x => x.id === id);
+    const nP = w ? (w.poops || []).length : 0;
+    if (!confirm('이 산책 기록을 지울까요?' + (nP ? '\n산책 중 기록한 배변 ' + nP + '건도 오늘의 케어에서 함께 지워져요.' : '') + '\n지운 기록은 가족 폰에서도 같이 지워져요.')) return;
+    let nCare = 0;
+    if (w) {
+      (w.poops || []).forEach(p => {
+        if (!p) return;
+        let cid = p.careId;
+        if (!cid) {
+          const type = (p.type === '소변') ? 'pee' : 'poop';
+          const hit = (S.care || []).find(r => r && r.fromWalk && r.ts === p.ts && r.type === type && r.by === (p.by || w.walker));
+          if (hit) cid = hit.id;
+        }
+        if (cid) { markDeleted(cid); S.care = (S.care || []).filter(r => r.id !== cid); nCare++; }
+        if (p.id) markDeleted(p.id);
+      });
+    }
+    markDeleted(id);
+    S.walks = S.walks.filter(x => x.id !== id);
+    save(); renderWalk(); renderCare(); renderSnack();
+    toast(nCare ? '산책 + 연결된 배변 ' + nCare + '건을 함께 지웠어요' : '삭제했어요');
+  }
+  else if (act === 'view-photo') {
+    const a = S.activeWalk; if (!a) return;
+    openModal('<div class="modal-title">산책 사진</div><img class="modal-photo" src="' + a.photos[Number(el.dataset.i)] + '" alt="산책 사진">');
+  }
+  else if (act === 'view-wphoto') {
+    const w = S.walks.find(x => x.id === id); if (!w) return;
+    openModal('<div class="modal-title">' + fmtDate(w.start) + ' 산책 사진</div><img class="modal-photo" src="' + w.photos[Number(el.dataset.i)] + '" alt="산책 사진">');
+  }
+  else if (act === 'del-vax') { markDeleted(id); S.vaccines = S.vaccines.filter(v => v.id !== id); save(); renderVaccines(); }
+  else if (act === 'del-weight') { markDeleted(id); S.weights = S.weights.filter(w => w.id !== id); save(); renderWeights(); drawWeightChart(); }
+  else if (act === 'kg-off') setKgAttend(false);
+  else if (act === 'kg-on') setKgAttend(true);
+  else if (act === 'kg-del-item') kgDelItem(id);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.act === 'snack-kcal') {
+    const s = S.snacks.find(x => x.id === el.dataset.id);
+    if (s) {
+      const k = num(el.value);
+      s.kcal = k > 0 ? k : null;
+      s.updatedAt = Date.now();
+      save(); renderSnack();
+      toast(k > 0 ? '간식 kcal을 ' + k + 'kcal로 저장했어요' : 'kcal을 비웠어요');
+    }
+  }
+  if (el.dataset && el.dataset.act === 'vax-date') {
+    const v = S.vaccines.find(x => x.id === el.dataset.id);
+    if (v) { v.date = normDate(el.value); if (!v.date) el.value = ''; v.updatedAt = Date.now(); save(); renderVaccines(); }
+  }
+  if (el.classList && (el.classList.contains('kg-name') || el.classList.contains('kg-kcal'))) {
+    const kg = S.kindergarten = S.kindergarten || {};
+    const it = (kg.items || []).find(x => x.id === el.dataset.kgitem);
+    if (it) {
+      if (el.classList.contains('kg-name')) it.name = String(el.value || '').slice(0, 60);
+      else { it.kcal = clamp(num(el.value), 0, 900); el.value = it.kcal > 0 ? it.kcal : ''; }
+      kg.updatedAt = Date.now();
+      save();
+      paintKgSummary(); renderKgBanner(); renderSnack();
+    }
+  }
+});
+
+/* --- 1초 틱: 타이머 · 배너 --- */
+setInterval(() => {
+  if (S.activeWalk) {
+    if (currentTab === 'walk') refreshLive();
+    renderStatus();
+  }
+}, 1000);
+
+/* --- 자동 동기화 --- */
+setInterval(() => {
+  if (webhook && document.visibilityState === 'visible' && Date.now() - lastSync > 60000) requestSync(false);
+}, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && webhook && Date.now() - lastSync > 20000) requestSync(false);
+});
+
+/* --- 시작 --- */
+function openMemberPicker() {
+  openModal('<div class="modal-title">누구세요? 🐾</div>' +
+    '<p class="hint" style="margin-bottom:.8rem">기록에 이 이름이 남아요. 나중에 위쪽에서 바꿀 수 있어요.</p>' +
+    '<div style="display:grid;gap:.55rem">' +
+    '<button class="btn btn-accent btn-big" data-pick-me="나">👩 나(예분)</button>' +
+    '<button class="btn btn-big" data-pick-me="엄마">👩‍🦱 엄마</button>' +
+    '<button class="btn btn-big" data-pick-me="아빠">👨 아빠</button></div>');
+}
+$('#modalBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick-me]');
+  if (!b) return;
+  setMe(b.dataset.pickMe);
+  closeModal();
+});
+
+(function init() {
+  applyZoom();
+  if (linkSavedWalksToCare()) save({ noPush: false });
+  renderAll();
+  renderSnackDb('');
+  if (!localStorage.getItem(LS_ME)) setTimeout(openMemberPicker, 400);
+  loadWeather(false);
+  initWalkMap();
+  geoOnce(6000).then(p => {
+    lastPos = lastPos || p;
+    if (walkMap) { locMarker.setLatLng([p.lat, p.lng]); }
+  }).catch(() => { });
+  if (S.activeWalk) { startGeo(); updateLiveMap(); }
+  if (webhook) setTimeout(() => requestSync(false), 800);
+})();
+
+window.addEventListener('beforeunload', () => { if (S.activeWalk) save({ noPush: true }); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') save({ noPush: !webhook });
+});
+/*APPJS-END*/
+</script>
+</body>
+</html>
