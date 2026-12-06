@@ -21,9 +21,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- 홈 화면 앱(PWA): manifest + 아이콘 + 캐시 없는 최소 서비스워커(sw.js) — 삼성 인터넷 독립 앱 설치 요건 -->
 <link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=2">
+<!-- 첫 화면 커버(스플래시) 사진은 늦게 뜨지 않게 미리 받아 둡니다 -->
+<link rel="preload" as="image" href="./cover-yekong.jpg" fetchpriority="high">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all';if(window.YK_mapCssReady)window.YK_mapCssReady()">
 <style>
 /* ===== 기본 ===== */
@@ -58,8 +61,9 @@ header{
   padding:calc(.5rem + env(safe-area-inset-top)) .85rem .6rem;
 }
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
-.brand{font-size:1.22rem;font-weight:900;letter-spacing:-.02em}
+.brand{font-size:1.22rem;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:.4rem}
 .brand span{font-size:1.15rem}
+.brand-pic{width:1.72rem;height:1.72rem;border-radius:50%;object-fit:cover;flex:none;display:block;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.14)}
 .mini{
   border:1px solid var(--line);background:#fff;border-radius:999px;
   padding:.42rem .8rem;font-size:.92rem;font-weight:800;color:var(--muted);
@@ -495,9 +499,80 @@ code.small{font-size:.82rem;word-break:break-all}
   .tabbar{max-width:760px;margin:0 auto;border-radius:1.2rem 1.2rem 0 0}
 }
 header > *{max-width:760px;margin-left:auto;margin-right:auto}
+
+/* ===== 커버(스플래시) 화면 =====
+   앱을 열면 예콩이 스튜디오 사진이 잠깐 꽉 차고(약 1.1초) 부드럽게 사라집니다.
+   사라지면 DOM에서 통째로 제거되어 클릭을 전혀 막지 않아요.
+   배경색은 사진 속 하늘색과 같은 계열로 맞춰 뜨는 순간에도 이질감이 없어요. */
+#ykSplash{
+  position:fixed;inset:0;z-index:99998;background:#14A9C9;overflow:hidden;
+  opacity:1;transition:opacity .35s ease;will-change:opacity;
+  -webkit-user-select:none;user-select:none;
+}
+#ykSplash img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%;
+  display:block;pointer-events:none;
+}
+#ykSplash .yk-shade{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,120,152,.16) 0%,rgba(6,120,152,0) 30%,rgba(4,78,102,0) 62%,rgba(3,58,78,.62) 100%);
+}
+#ykSplash .yk-cover-title{
+  position:absolute;left:0;right:0;bottom:calc(2.7rem + env(safe-area-inset-bottom));
+  text-align:center;color:#fff;font-weight:900;font-size:1.42rem;letter-spacing:-.01em;
+  text-shadow:0 2px 16px rgba(0,50,70,.55),0 1px 3px rgba(0,50,70,.4);
+}
+#ykSplash .yk-cover-title b{font-size:1.42rem;font-weight:900}
+#ykSplash .yk-cover-sub{
+  display:block;margin-top:.42rem;font-size:.86rem;font-weight:700;letter-spacing:.01em;
+  color:rgba(255,255,255,.92);text-shadow:0 1px 10px rgba(0,50,70,.5);
+}
+#ykSplash.out{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
+
+<!-- 커버(스플래시) — 약 1.1초 뒤 자동으로 사라지고, 화면을 탭하면 즉시 닫혀요. 사라지면 DOM에서 제거됩니다. -->
+<div id="ykSplash" role="presentation" aria-hidden="true">
+  <img src="./cover-yekong.jpg" alt="예콩이" fetchpriority="high" decoding="async">
+  <div class="yk-shade"></div>
+  <div class="yk-cover-title">🐾 <b>예콩이 산책일지</b><span class="yk-cover-sub">오늘도 예콩이와 한 걸음</span></div>
+</div>
+<script>
+/* 커버(스플래시) 제어 — 앱 본체 스크립트와 분리해 가장 먼저 실행됩니다. */
+(function () {
+  var sp = document.getElementById('ykSplash');
+  if (!sp) return;
+  var t0 = Date.now(), done = false;
+  function hide(fast) {
+    if (done) return; done = true;
+    window.YK_SPLASH_DONE = true;
+    try { sp.classList.add('out'); sp.style.pointerEvents = 'none'; } catch (e) { }
+    setTimeout(function () { try { if (sp.parentNode) sp.parentNode.removeChild(sp); } catch (e) { } }, fast ? 200 : 400);
+  }
+  window.YK_hideSplash = hide;
+  sp.addEventListener('pointerdown', function () { hide(true); }, { passive: true });
+  sp.addEventListener('click', function () { hide(true); });
+  sp.addEventListener('touchstart', function () { hide(true); }, { passive: true });
+  /* 테스트 쿼리(?run=1)나 이미 산책 중이면 방해하지 않게 바로 통과 */
+  if (/[?&]run=1(&|$)/.test(location.search || '')) { hide(true); return; }
+  try {
+    var raw = window.localStorage ? window.localStorage.getItem('yk_state_v1') : '';
+    var st = raw ? JSON.parse(raw) : null;
+    if (st && st.activeWalk) { hide(true); return; }
+  } catch (e) { }
+  /* 최소 1.1초는 보여 주고, 앱이 아직 준비 중이면 준비될 때까지(최대 3.6초) 기다렸다가 사라짐 */
+  var MIN = 1100;
+  function tick() {
+    if (done) return;
+    var el = Date.now() - t0, left = MIN - el;
+    if (left > 0) { setTimeout(tick, left); return; }
+    if (!window.YK_BOOTED && document.readyState !== 'complete' && el < 3600) { setTimeout(tick, 150); return; }
+    hide(false);
+  }
+  setTimeout(tick, MIN);
+})();
+</script>
 
 <noscript>
   <div style="margin:12px;padding:14px 16px;border-radius:14px;background:#FFF1E8;border:1px solid #FFD2BC;color:#5a4032;font-size:14px;line-height:1.6;font-family:-apple-system,system-ui,'Malgun Gothic',sans-serif">
@@ -510,7 +585,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
 
 <header>
   <div class="hrow">
-    <div class="brand">🐾 <span>예콩이 산책일지</span></div>
+    <div class="brand"><img class="brand-pic" src="./icons/icon-192.png?v=2" alt="" width="28" height="28"> <span>예콩이 산책일지</span></div>
     <div class="hact">
       <button class="mini" id="zoomBtn" aria-label="글씨 크기">가 100%</button>
       <button class="mini icon" id="openSettings" type="button" aria-label="설정 열기" title="설정">⚙️</button>
