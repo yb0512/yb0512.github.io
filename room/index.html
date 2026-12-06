@@ -1511,6 +1511,10 @@
     for (var i = 0; i < btns.length; i++) {
       btns[i].className = btns[i].getAttribute("data-mobile") === tab ? "on" : "";
     }
+    if (tab === "guide" && !state.guideOpen) {
+      state.guideOpen = true;
+      renderGuide();
+    }
   }
 
   function setFilter(f) {
