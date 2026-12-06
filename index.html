@@ -2461,38 +2461,94 @@ function kstMdWd(ts) {
 }
 function weekRangeText(start) { return kstMdWd(start) + ' ~ ' + kstMdWd(start + 6 * 86400e3); }
 function whoName(n) { return (!n || n === '나') ? '나(예분)' : String(n); }
-function blankPerson(n) { return { name: n, km: 0, count: 0, last: 0, pee: 0, poop: 0 }; }
+function blankPerson(n) { return { name: n, meters: 0, km: 0, count: 0, last: 0, pee: 0, poop: 0 }; }
+function careTs(r) {
+  const t = Number(r && r.ts);
+  if (isFinite(t) && t > 0) return t;
+  const d = r && r.date;   /* 옛 기록: 날짜만 있으면 그날 정오(KST)로 본다 */
+  return (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) ? Date.parse(d + 'T12:00:00+09:00') : 0;
+}
+/* 항목별 순위(동점이면 같은 등수) — 거리는 '미터 원값'으로 비교 */
+function rankItems(list, same) {
+  const out = [];
+  let rank = 0;
+  list.forEach((p, i) => {
+    if (i === 0) rank = 1;
+    else if (!same(list[i - 1], p)) rank = i + 1;
+    out.push({ p: p, rank: rank });
+  });
+  return out;
+}
+function jointNames(sorted, same) {
+  if (!sorted.length) return '';
+  return sorted.filter(p => same(p, sorted[0])).map(p => whoName(p.name)).join(' · ');
+}
 function aggWeek(start) {
   const end = start + WEEK_MS;
-  const rows = [];
+  const rows = [], seenW = new Set();
   (S.walks || []).forEach(w => {
-    if (w && isFinite(w.start) && w.start >= start && w.start < end) rows.push({ w: w, end: Number(w.end) || Number(w.start) });
+    if (!w || !w.id || seenW.has(w.id)) return;      /* 병합된 목록에 같은 id가 겹쳐도 1건만 */
+    seenW.add(w.id);
+    /* 자정을 넘긴 산책도 '시작 시각'이 속한 주에 귀속 */
+    if (isFinite(w.start) && w.start >= start && w.start < end) rows.push({ w: w, end: Number(w.end) || Number(w.start) });
   });
   let liveN = 0;
   const act = S.activeWalk;
-  if (act && isFinite(act.start) && act.start >= start && act.start < end) { rows.push({ w: act, end: Date.now(), live: true }); liveN = 1; }
+  if (act && act.id && !seenW.has(act.id) && isFinite(act.start) && act.start >= start && act.start < end) {
+    rows.push({ w: act, end: Date.now(), live: true }); liveN = 1;
+  }
   const people = {};
   FAMILY.forEach(n => { people[n] = blankPerson(n); });
   const touch = n => (people[n] = people[n] || blankPerson(n));
-  let km = 0, mins = 0;
+  let meters = 0, mins = 0;
   rows.forEach(r => {
     const w = r.w, who = w.walker || '나';
-    const k = Math.max(0, Number(w.distanceM) || 0) / 1000;
-    km += k;
+    const m = Math.max(0, Number(w.distanceM) || 0);
+    meters += m;
     mins += Math.max(0, (Number(r.end) || 0) - (Number(w.start) || 0)) / 60000;
     const p = touch(who);
-    p.km += k; p.count += 1; p.last = Math.max(p.last, Number(w.start) || 0);
+    p.meters += m; p.count += 1; p.last = Math.max(p.last, Number(w.start) || 0);
+  });
+  /* 배변: 산책 중 기록은 그 산책 담당자(walker), 산책 밖(집)에서 누른 케어 기록은
+     누른 사람(by)으로 집계. 같은 사건(시각·사람·종류)은 1회로만 세고,
+     누가 기록했는지(by) 없는 옛 기록만 순위 후보에서 빼고 총계에 넣는다. */
+  const seenP = new Set();
+  let unknownPoops = 0;
+  const addPoopEvent = (by, type, ts) => {
+    const t = Number(ts) || 0;
+    const kind = (type === 'pee' || type === '소변') ? 'pee' : 'poop';
+    const who = (by === '나' || by === '엄마' || by === '아빠') ? by : '';
+    if (!who) { unknownPoops++; return; }
+    const key = t + '|' + who + '|' + kind;
+    if (seenP.has(key)) return;
+    seenP.add(key);
+    const p = touch(who);
+    if (kind === 'pee') p.pee++; else p.poop++;
+  };
+  (S.care || []).forEach(r => {
+    if (!r || !r.id || isDeleted(r.id)) return;
+    if (r.type !== 'pee' && r.type !== 'poop') return;
+    const t = careTs(r);
+    if (!t || t < start || t >= end) return;
+    addPoopEvent(r.by, r.type, t);
+  });
+  rows.forEach(r => {
+    const w = r.w, who = w.walker || '나';
     (w.poops || []).forEach(pp => {
-      if (!pp || !pp.id || isDeleted(pp.id)) return;   /* 묘비(지운 기록)는 세지 않음 */
-      const q = touch(pp.by || who);
-      if (pp.type === '소변') q.pee++; else q.poop++;
+      if (!pp || !pp.id || isDeleted(pp.id)) return;   /* 지운 기록(묘비)은 세지 않음 */
+      addPoopEvent(pp.by || who, pp.type, pp.ts || w.start);
     });
   });
   const all = FAMILY.map(n => people[n] || blankPerson(n));
-  /* 동점이면 산책 횟수 → 최근 산책 순 */
-  const byKm = all.slice().sort((a, b) => (b.km - a.km) || (b.count - a.count) || (b.last - a.last));
-  const byPoop = all.slice().sort((a, b) => ((b.pee + b.poop) - (a.pee + a.poop)) || (b.km - a.km) || (b.last - a.last));
-  return { start: start, km: km, count: rows.length, mins: Math.round(mins), liveN: liveN, byKm: byKm, byPoop: byPoop };
+  /* 완전히 같으면 공동 1등 — 산책은 거리(m)·횟수, 배변은 합계로 같은지 판단 */
+  const sameKm = (a, b) => a.meters === b.meters && a.count === b.count;
+  const samePoop = (a, b) => (a.pee + a.poop) === (b.pee + b.poop);
+  const byKm = all.slice().sort((a, b) => (b.meters - a.meters) || (b.count - a.count) || (b.last - a.last));
+  const byPoop = all.slice().sort((a, b) => ((b.pee + b.poop) - (a.pee + a.poop)) || (b.meters - a.meters) || (b.last - a.last));
+  return {
+    start: start, meters: meters, km: meters / 1000, count: rows.length, mins: Math.round(mins), liveN: liveN,
+    byKm: byKm, byPoop: byPoop, unknownPoops: unknownPoops, sameKm: sameKm, samePoop: samePoop
+  };
 }
 function renderRank() {
   const box = $('#rankBody');
@@ -2500,33 +2556,38 @@ function renderRank() {
   const now = Date.now();
   const w1 = kstWeekStart(now), w0 = w1 - WEEK_MS;
   const cur = aggWeek(w1), prev = aggWeek(w0);
-  const medals = ['🥇', '🥈', '🥉'];
-  const topKm = Math.max(0, cur.byKm[0] ? cur.byKm[0].km : 0);
-  const rows = cur.byKm.map((p, i) => {
-    const wpc = topKm > 0 ? Math.max(4, Math.round(p.km / topKm * 100)) : 0;
-    const top = i === 0 && p.km > 0;
+  const medals = ['', '🥇', '🥈', '🥉'];
+  const topM = Math.max(0, cur.byKm[0] ? cur.byKm[0].meters : 0);
+  const kmRanked = rankItems(cur.byKm, cur.sameKm);
+  const jointKm = topM > 0 && jointNames(cur.byKm, cur.sameKm).indexOf(' · ') > 0;
+  const rows = kmRanked.map(it => {
+    const p = it.p;
+    const wpc = topM > 0 ? Math.max(4, Math.round(p.meters / topM * 100)) : 0;
+    const top = it.rank === 1 && p.meters > 0;
     return '<div class="rank-row' + (top ? ' top' : '') + '">' +
-      '<div class="rank-medal">' + medals[i] + '</div>' +
+      '<div class="rank-medal">' + (medals[it.rank] || '') + '</div>' +
       '<div><div class="rank-line"><span class="rank-name">' + esc(whoName(p.name)) + '</span>' +
-      '<span class="rank-num"><b>' + p.km.toFixed(2) + '</b> km · ' + p.count + '회' + (top ? ' · 산책왕' : '') + '</span></div>' +
+      '<span class="rank-num"><b>' + (p.meters / 1000).toFixed(2) + '</b> km · ' + p.count + '회' + (top ? (jointKm ? ' · 공동 산책왕' : ' · 산책왕') : '') + '</span></div>' +
       '<div class="rank-bar"><i style="width:' + wpc + '%"></i></div></div></div>';
   }).join('');
-  const poopTop = cur.byPoop[0] ? (cur.byPoop[0].pee + cur.byPoop[0].poop) : 0;
-  const poopRows = (poopTop > 0) ? cur.byPoop.map((p, i) => {
-    const tot = p.pee + p.poop;
-    const top = i === 0;
+  const poopTot = p => p.pee + p.poop;
+  const poopTop = cur.byPoop[0] ? poopTot(cur.byPoop[0]) : 0;
+  const poopRanked = rankItems(cur.byPoop, cur.samePoop);
+  const jointPoop = poopTop > 0 && jointNames(cur.byPoop, cur.samePoop).indexOf(' · ') > 0;
+  const poopRows = (poopTop > 0) ? poopRanked.map(it => {
+    const p = it.p, tot = poopTot(p);
+    const top = it.rank === 1;
     return '<div class="rank-row rank-poops' + (top ? ' top' : '') + '">' +
-      '<div class="rank-medal">' + medals[i] + '</div>' +
-      '<div class="rank-line"><span class="rank-name">' + esc(whoName(p.name)) + (top ? ' · 배변왕' : '') + '</span>' +
+      '<div class="rank-medal">' + (medals[it.rank] || '') + '</div>' +
+      '<div class="rank-line"><span class="rank-name">' + esc(whoName(p.name)) + (top ? (jointPoop ? ' · 공동 배변왕' : ' · 배변왕') : '') + '</span>' +
       '<span class="rank-num"><b>' + tot + '</b>회 · 💧' + p.pee + ' · 💩' + p.poop + '</span></div></div>';
   }).join('') : '<p class="empty" style="margin-top:.55rem">이번 주 배변 기록이 아직 없어요.</p>';
-  const prevKm = prev.byKm[0], prevPoop = prev.byPoop[0];
-  const prevPoopN = prevPoop ? (prevPoop.pee + prevPoop.poop) : 0;
+  const prevPoopN = prev.byPoop[0] ? poopTot(prev.byPoop[0]) : 0;
   let hall = '';
   if (prev.count > 0) {
-    hall += '<div class="rank-hall-line"><span>🥇 산책왕</span><span><b>' + esc(whoName(prevKm.name)) + '</b> · ' + prevKm.km.toFixed(2) + 'km · ' + prevKm.count + '회</span></div>';
+    hall += '<div class="rank-hall-line"><span>🥇 산책왕</span><span><b>' + esc(jointNames(prev.byKm, prev.sameKm)) + '</b> · ' + (prev.byKm[0].meters / 1000).toFixed(2) + 'km · ' + prev.byKm[0].count + '회</span></div>';
     hall += prevPoopN > 0
-      ? '<div class="rank-hall-line"><span>💧💩 배변왕</span><span><b>' + esc(whoName(prevPoop.name)) + '</b> · ' + prevPoopN + '회 (💧' + prevPoop.pee + ' · 💩' + prevPoop.poop + ')</span></div>'
+      ? '<div class="rank-hall-line"><span>💧💩 배변왕</span><span><b>' + esc(jointNames(prev.byPoop, prev.samePoop)) + '</b> · ' + prevPoopN + '회 (💧' + prev.byPoop[0].pee + ' · 💩' + prev.byPoop[0].poop + ')</span></div>'
       : '<div class="rank-hall-line"><span>💧💩 배변왕</span><span>지난주 배변 기록은 없어요</span></div>';
   }
   box.innerHTML =
@@ -2535,11 +2596,12 @@ function renderRank() {
       '<div class="rank-total">🐾 이번 주 예콩이 총 산책 <b>' + cur.km.toFixed(2) + '</b> km · <b>' + cur.count + '</b>회 · <b>' + cur.mins + '</b>분' +
         (cur.liveN ? ' <span class="sub">(산책 중 ' + cur.liveN + '건 포함)</span>' : '') + '</div>' +
       (cur.count ? rows : '<p class="empty" style="margin-top:.7rem">이번 주 산책을 아직 기록하지 않았어요. 산책을 시작하면 여기에 바로 쌓여요.</p>') +
-      '<p class="rank-hint">한국 시간 월요일 00:00에 새 주차로 자동 리셋돼요 · 동점이면 산책 횟수 → 최근 산책 순</p>' +
+      '<p class="rank-hint">한국 시간 월요일 00:00에 새 주차로 자동 리셋돼요 · 거리(m)가 같으면 산책 횟수 → 최근 산책 순, 완전히 같으면 공동 1등</p>' +
     '</div>' +
     '<div class="card">' +
       '<div class="card-title">💧💩 이번 주 배변왕 <span class="sub">소변 + 대변</span></div>' +
       poopRows +
+      (cur.unknownPoops ? '<p class="rank-hint">누가 기록했는지 없는 옛 기록 ' + cur.unknownPoops + '건은 순위에서 빼고 총계에만 넣었어요.</p>' : '') +
     '</div>' +
     '<div class="card">' +
       '<div class="card-title">🏅 지난주 명예의 전당 <span class="sub">' + weekRangeText(w0) + '</span></div>' +
