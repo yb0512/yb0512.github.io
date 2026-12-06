@@ -1204,13 +1204,15 @@ function freshState() {
   };
 }
 
-/* ── 산책 30분 자동 종료 기준 ────────────────────────────────────
-   30분 넘게 '움직임'이 없으면 마지막으로 움직인 시각으로 자동 종료해요(예분님 요청 2026-12-06).
-   예전 '시작 후 6시간' 규칙은 이 30분 규칙이 대신합니다(6시간 vs 30분 충돌 방지).
+/* ── 산책 자동 종료 기준 ──────────────────────────────────────
+   ㆍ30분 넘게 '움직임'이 없으면 마지막으로 움직인 시각으로 자동 종료(예분님 요청 2026-12-06).
+   ㆍ단, 유효한 위치를 한 번도 못 받은 산책(GPS 거부·수신 불가)은 위치로 판단할 수 없어
+     30분 규칙을 적용하지 않고 6시간 상한만 적용해요(데이터 손실 방지 · 협업방 b안).
    ⚠️ 이 값들은 loadState() 안에서도 쓰이므로 반드시 여기(호출 전)에서 선언해야 합니다.
    예전에는 아래쪽에 있어서 'Cannot access WALK_MAX_MS before initialization' 으로
    스크립트 전체가 죽었어요 — 같은 실수를 되풀이하지 않도록 주의! */
 const WALK_IDLE_MS = 30 * 60e3;
+const WALK_MAX_MS = 6 * 3600e3;
 /* 기준점(anchor) 대비 이만큼(50m) 이상 움직여야 '움직였다'로 봐요 — 제자리 GPS 흔들림 무시 */
 const WALK_MOVE_M = 50;
 /* 자동 종료 배너를 이 기기에서 이미 보여준 산책 id — 동기화·재실행 때 같은 배너가 반복되지 않게 */
@@ -1766,14 +1768,16 @@ function paintGeoMsg() {
   const h = $('#geoHint');
   if (!h) return;
   if (S.activeWalk) {
-    h.textContent = geoMsg || 'GPS로 산책 경로를 기록하고 있어요. 화면을 꺼도 기록은 이어지지만, 앱을 닫으면 멈춰요.';
+    h.textContent = geoMsg || (walkHasGps(S.activeWalk)
+      ? 'GPS로 산책 경로를 기록하고 있어요. 화면을 꺼도 기록은 이어지지만, 앱을 닫으면 멈춰요.'
+      : '위치를 아직 한 번도 못 받았어요. GPS가 없어도 시간·배변은 기록되고, 위치가 안 잡힐 때는 30분 자동 종료가 적용되지 않아요.');
   } else {
     h.textContent = '위치 권한을 허용하면 지도에 산책 경로가 그려져요. 거부해도 시간·배변 기록은 그대로 됩니다.';
   }
 }
 function onGeoErr(e) {
   if (!e) { geoMsg = '위치를 못 받았어요.'; paintGeoMsg(); return; }
-  if (e.code === 1) geoMsg = '위치 권한이 꺼져 있어요. 시간·배변은 정상 기록됩니다. (브라우저 설정에서 허용하면 거리도 기록돼요)';
+  if (e.code === 1) geoMsg = '위치 권한이 꺼져 있어요. 시간·배변은 정상 기록됩니다. (위치가 한 번도 안 잡히면 30분 자동 종료는 적용되지 않아요)';
   else if (e.code === 2) geoMsg = '위치 신호가 약해요. 탁 트인 곳에서 잠시 기다려 주세요.';
   else geoMsg = '위치를 받는 데 시간이 걸려요. 계속 시도 중…';
   paintGeoMsg();
@@ -1877,8 +1881,12 @@ function finishWalkAt(a, endAt, auto) {
     save(); renderWalk(); renderStatus();
     return null;
   }
-  /* 시작만 하고 방치한 산책(경로 0개 + 1분 미만)은 0분 기록을 남기지 않고 취소 처리 (Vooy ⑤) */
-  if (auto && !coords.length && (end - start) < 60e3) {
+  /* 시작만 하고 방치한 산책(실제 이동·기록이 없고 1분 미만)은 0분 기록을 남기지 않고 취소 처리 (Vooy ⑤)
+     ※ startWalk()가 시작 위치를 coords에 1점 넣기 때문에 '경로점 0개'로는 판단할 수 없어요 —
+       실제 이동량(distanceM)·배변·사진이 모두 비었는지로 봅니다. */
+  const dist = Number(a.distanceM) || 0;
+  const noRecords = !(a.poops || []).length && !(a.photos || []).length;
+  if (auto && (end - start) < 60e3 && dist < WALK_MOVE_M && noRecords) {
     S.walkClosed[a.id] = Date.now();
     pruneWalkClosed(S);
     S.activeWalk = null;
@@ -1922,8 +1930,20 @@ function walkIdleElapsed(a, now) {
   if (!base) return 0;
   return Math.max(0, (now || Date.now()) - base);   /* 시계가 거꾸로 가도 음수로 보지 않아요 */
 }
+/* 유효한 위치를 한 번이라도 받았는지 — 못 받았으면 '이동했는지'를 판단할 수 없어요 */
+function walkHasGps(a) {
+  const p = a && a.lastMovePoint;
+  if (p && isFinite(Number(p.lat)) && isFinite(Number(p.lng))) return true;
+  return (((a && a.coords) || []).length > 1);   /* 구버전 기록: 좌표가 여러 점이면 GPS가 잡힌 것으로 봄 */
+}
 function isIdleWalk(a, now) {
-  return !!(a && a.id && !a.end && walkIdleBaseAt(a) && walkIdleElapsed(a, now) >= WALK_IDLE_MS);
+  if (!(a && a.id && !a.end && walkIdleBaseAt(a))) return false;
+  if (!walkHasGps(a)) return false;   /* ① GPS 미수신: 위치 추적이 없으면 30분 규칙 면제(6시간 상한만) */
+  return walkIdleElapsed(a, now) >= WALK_IDLE_MS;
+}
+/* 6시간 상한: GPS가 없어도 방치된 산책은 이때 닫아요(예외 방어) */
+function isStaleWalk(a, now) {
+  return !!(a && a.id && !a.end && walkIdleBaseAt(a) && walkIdleElapsed(a, now) >= WALK_MAX_MS);
 }
 function showWalkIdleNotice(msg) {
   walkIdleNotice = msg;
@@ -1942,16 +1962,19 @@ function autoEndIdleWalk(from) {
     save(); renderWalk(); renderStatus();
     return false;
   }
-  if (!isIdleWalk(a)) return false;
+  const idle = isIdleWalk(a);
+  const stale = !idle && isStaleWalk(a);
+  if (!idle && !stale) return false;
   const endAt = walkIdleBaseAt(a);
   /* 같은 산책의 배너를 이 기기에서 이미 보여줬으면 다시 띄우지 않아요(localStorage 1회성 플래그) */
   const shown = LSget(LS_WALK_NOTICE) === String(a.id);
   const w = finishWalkAt(a, endAt, true);
   if (!shown) {
     LSset(LS_WALK_NOTICE, String(a.id));
+    const why = idle ? '30분 이상 이동이 없어' : '6시간 넘게 그대로 있어';
     showWalkIdleNotice(w
-      ? '30분 이상 이동이 없어 마지막 움직인 시각으로 자동 종료했어요'
-      : '30분 이상 이동이 없어 자동 종료했어요 · 경로가 없어 0분 기록은 남기지 않았어요');
+      ? why + ' 마지막 움직인 시각으로 자동 종료했어요'
+      : why + ' 자동 종료했어요 · 움직인 기록이 없어 0분 기록은 남기지 않았어요');
   }
   return true;
 }
