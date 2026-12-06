@@ -2550,6 +2550,7 @@ function aggWeek(start) {
   (S.care || []).forEach(r => {
     if (!r || !r.id || isDeleted(r.id)) return;
     if (r.type !== 'pee' && r.type !== 'poop') return;
+    if (r.fromWalk) return;   /* 산책 배변의 케어 사본 — 산책 쪽에서 1회만 센다(자정 넘긴 산책 중복 방지) */
     const t = careTs(r);
     if (!t || t < start || t >= end) return;
     addPoopEvent(r.by, r.type, t);
