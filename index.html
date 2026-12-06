@@ -1797,6 +1797,7 @@ function initWalkMap() {
     }
     box.innerHTML = '<div class="map-fallback">지도를 못 불러왔어요 (인터넷 연결 확인).<br>산책 시간·거리·배변 기록은 그대로 저장돼요.</div>';
     const lb = $('#mapLockBtn'); if (lb) lb.classList.add('hidden');
+    const lc = $('#mapLocateBtn'); if (lc) lc.classList.add('hidden');
     return;
   }
   const c = lastPos ? [lastPos.lat, lastPos.lng] : [HOME.lat, HOME.lng];
