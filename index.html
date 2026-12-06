@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="예콩이 산책일지">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all';if(window.YK_mapCssReady)window.YK_mapCssReady()">
 <style>
 /* ===== 기본 ===== */
 :root{
@@ -1672,6 +1672,8 @@ function rescalePoopMarkers(map, store) {
 }
 
 let mapTries = 0;
+/* 지도 CSS(비동기 로드)가 늦게 도착하면 지도 크기를 다시 계산해요 */
+window.YK_mapCssReady = function () { if (walkMap) { try { walkMap.invalidateSize(); } catch (e) { } } };
 function initWalkMap() {
   if (walkMap) return;
   const box = $('#walkMap');
