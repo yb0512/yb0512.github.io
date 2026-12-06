@@ -1744,7 +1744,7 @@ function setMapLock(locked) {
 const POOP_GLYPH = 17;   /* 이모지 글자 크기(줌과 무관하게 고정) */
 const POOP_BOX = 28;     /* 투명 터치 영역 */
 const POOP_FAN_R = 10;   /* 같은 좌표 겹침 방지 반경(px, 8~10 권장) */
-let livePoopMk = new Map(), modalPoopMk = new Map(), poopSig = '', poopGeoBusy = false;
+let livePoopMk = new Map(), modalPoopMk = new Map(), poopSig = null, poopGeoBusy = false;
 function poopSize() { return POOP_GLYPH; }
 function poopDivIcon(type) {
   return L.divIcon({
@@ -1817,10 +1817,11 @@ function rescalePoopMarkers(map, store) {
 /* 산책 종료(수동/자동/취소/초기화) 시 메인 지도의 배변 마커·경로선을 즉시 비움.
    S.walks 기록과 과거 산책 🗺️ 경로 모달(modalPoopMk)은 건드리지 않습니다. */
 function clearLiveWalkMap() {
-  poopSig = '';
-  try {
-    livePoopMk.forEach(m => { try { if (walkMap) walkMap.removeLayer(m); } catch (e) { } });
-  } catch (e) { }
+  /* poopSig 는 ''가 아니라 '미설정(null)' 센티널로 둡니다.
+     ''로 두면 updateLiveMap 의 `sig !== poopSig` 가 거짓이 되어 sync 를 건너뛰고
+     마커가 남는 원인이 됩니다(키링 실코드 검증). */
+  poopSig = null;
+  if (walkMap) syncPoopMarkers(walkMap, livePoopMk, []);   /* 스토어에 남은 마커를 지도에서 직접 제거 */
   livePoopMk.clear();
   if (walkLine) { try { walkLine.setLatLngs([]); } catch (e) { } }
   if (walkMarker && lastPos) { try { walkMarker.setLatLng([lastPos.lat, lastPos.lng]); } catch (e) { } }
@@ -2460,6 +2461,27 @@ function kstMdWd(ts) {
   return (d.getUTCMonth() + 1) + '/' + p2(d.getUTCDate()) + '(' + WD[d.getUTCDay()] + ')';
 }
 function weekRangeText(start) { return kstMdWd(start) + ' ~ ' + kstMdWd(start + 6 * 86400e3); }
+/* 지난주 1등 요약은 S.walks(.slice(0,300) 상한)가 정리돼도 남도록 이 기기에 스냅샷으로 보관 */
+const LS_HALL = 'yk_hall_weeks';
+function hallKey(start) { return String(Math.round(start / 1000)); }
+function loadHalls() {
+  try {
+    const o = JSON.parse(LSget(LS_HALL) || '{}');
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  } catch (e) { return {}; }
+}
+function saveHall(snap) {
+  if (!snap || !snap.start) return;
+  try {
+    const all = loadHalls(), k = hallKey(snap.start), old = all[k];
+    if (old && old.meters === snap.meters && old.walks === snap.walks && old.kmName === snap.kmName &&
+      JSON.stringify(old.poop) === JSON.stringify(snap.poop)) return;   /* 바뀐 때만 저장 */
+    all[k] = snap;
+    const keys = Object.keys(all).sort((a, b) => Number(a) - Number(b));
+    while (keys.length > 6) { delete all[keys.shift()]; }
+    LSset(LS_HALL, JSON.stringify(all));
+  } catch (e) { }
+}
 function whoName(n) { return (!n || n === '나') ? '나(예분)' : String(n); }
 function blankPerson(n) { return { name: n, meters: 0, km: 0, count: 0, last: 0, pee: 0, poop: 0 }; }
 function careTs(r) {
@@ -2583,13 +2605,28 @@ function renderRank() {
       '<span class="rank-num"><b>' + tot + '</b>회 · 💧' + p.pee + ' · 💩' + p.poop + '</span></div></div>';
   }).join('') : '<p class="empty" style="margin-top:.55rem">이번 주 배변 기록이 아직 없어요.</p>';
   const prevPoopN = prev.byPoop[0] ? poopTot(prev.byPoop[0]) : 0;
-  const prevPoopWinners = prev.byPoop.filter(p => prev.samePoop(p, prev.byPoop[0]));
-  let hall = '';
+  /* 지난주 요약: 기록이 남아 있으면 그 값으로 계산하며 스냅샷을 갱신하고,
+     S.walks 상한(300건)으로 지워졌으면 이 기기에 보관된 스냅샷을 보여줍니다. */
+  let hallSnap = null, hallFromSnap = false;
   if (prev.count > 0) {
-    hall += '<div class="rank-hall-line"><span>🥇 산책왕</span><span><b>' + esc(jointNames(prev.byKm, prev.sameKm)) + '</b> · ' + (prev.byKm[0].meters / 1000).toFixed(2) + 'km · ' + prev.byKm[0].count + '회</span></div>';
-    hall += prevPoopN > 0
-      ? '<div class="rank-hall-line"><span>💧💩 배변왕</span><span>' + prevPoopWinners.map(p => '<b>' + esc(whoName(p.name)) + '</b> ' + poopTot(p) + '회(💧' + p.pee + ' · 💩' + p.poop + ')').join(' · ') + '</span></div>'
+    hallSnap = {
+      start: prev.start, count: prev.count,
+      kmName: jointNames(prev.byKm, prev.sameKm), meters: prev.byKm[0].meters, walks: prev.byKm[0].count,
+      poop: prev.byPoop.filter(p => poopTot(p) > 0 && prev.samePoop(p, prev.byPoop[0]))
+        .map(p => ({ name: whoName(p.name), total: poopTot(p), pee: p.pee, poop: p.poop }))
+    };
+    saveHall(hallSnap);
+  } else {
+    hallSnap = loadHalls()[hallKey(w0)] || null;
+    hallFromSnap = !!hallSnap;
+  }
+  let hall = '';
+  if (hallSnap && hallSnap.count > 0) {
+    hall += '<div class="rank-hall-line"><span>🥇 산책왕</span><span><b>' + esc(hallSnap.kmName) + '</b> · ' + (hallSnap.meters / 1000).toFixed(2) + 'km · ' + hallSnap.walks + '회</span></div>';
+    hall += hallSnap.poop.length
+      ? '<div class="rank-hall-line"><span>💧💩 배변왕</span><span>' + hallSnap.poop.map(p => '<b>' + esc(p.name) + '</b> ' + p.total + '회(💧' + p.pee + ' · 💩' + p.poop + ')').join(' · ') + '</span></div>'
       : '<div class="rank-hall-line"><span>💧💩 배변왕</span><span>지난주 배변 기록은 없어요</span></div>';
+    if (hallFromSnap) hall += '<p class="rank-hint">지난주 기록은 이 폰에 보관된 요약이에요.</p>';
   }
   box.innerHTML =
     '<div class="card">' +
