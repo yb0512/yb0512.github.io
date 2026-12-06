@@ -1097,6 +1097,8 @@ function loadState() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(LS_STATE) || 'null'); } catch (e) { s = null; }
   if (!s || typeof s !== 'object') return freshState();
+  /* 기본값을 채우기 전에 원래 버전을 기억해야 개편 마이그레이션이 빠지지 않아요 */
+  const hadPresetV = num(s.presetV);
   const d = freshState();
   Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
   ['walks', 'care', 'snacks', 'weights', 'vaccines', 'snackPresets', 'allergyCustom'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
@@ -1116,7 +1118,7 @@ function loadState() {
     updatedAt: num(ps.updatedAt)
   }));
   /* 고정 간식 6종으로 한 번 개편(브로콜리 빼고 Vooy 검수 kcal·추천량 적용) */
-  if (num(s.presetV) !== PRESET_V) {
+  if (hadPresetV !== PRESET_V || s.snackPresets.some(ps => ps.id === 'ps7' || /브로콜리/.test(ps.name))) {
     const fixed = fixedSnackPresets(), fixedIds = fixed.map(f => f.id), stamp = Date.now();
     s.snackPresets.forEach(ps => { if (/브로콜리/.test(ps.name)) s.deleted[ps.id] = stamp; });
     s.snackPresets = s.snackPresets.filter(ps => !s.deleted[ps.id]);
@@ -1321,7 +1323,7 @@ function renderMembers() {
     btn.classList.add('hidden');
   } else {
     pin.classList.remove('saved');
-    txt.textContent = (meFromQuery ? '🔗 공유 링크에서 ' : '📌 이 기기 기본은 ' + (saved ? (saved === '나' ? '나(예분)' : saved) : '설정 전') + ' · 지금 ') + meLabel() + ' 기록 중';
+    txt.textContent = (meFromQuery ? '🔗 공유 링크로 연 ‘' + meLabel() + '’ 기록 중' : '📌 지금 ‘' + meLabel() + '’ 기록 중') + ' · 이 기기 기본은 ' + (saved ? (saved === '나' ? '나(예분)' : saved) : '설정 전');
     btn.textContent = '이 기기 기본으로 저장';
     btn.classList.remove('hidden');
   }
