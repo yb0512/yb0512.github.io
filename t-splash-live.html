@@ -556,11 +556,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
   sp.addEventListener('touchstart', function () { hide(true); }, { passive: true });
   /* 테스트 쿼리(?run=1)나 이미 산책 중이면 방해하지 않게 바로 통과 */
   if (/[?&]run=1(&|$)/.test(location.search || '')) { hide(true); return; }
-  try {
-    var raw = window.localStorage ? window.localStorage.getItem('yk_state_v1') : '';
-    var st = raw ? JSON.parse(raw) : null;
-    if (st && st.activeWalk) { hide(true); return; }
-  } catch (e) { }
+  /* TEMP 검증: 남아 있는 테스트 산책 상태와 무관하게 커버를 보여 줌 */
   /* 최소 1.1초는 보여 주고, 앱이 아직 준비 중이면 준비될 때까지(최대 3.6초) 기다렸다가 사라짐 */
   var MIN = 9000; /* TEMP: 검증용 */
   function tick() {
