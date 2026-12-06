@@ -592,8 +592,9 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
     </div>
 
     <div class="card allergy">
-      <div class="t">🚫 예콩이 알러지</div>
-      <div class="d">오리 · 돼지 · 닭 · 칠면조 · 양 — 이 재료가 든 간식은 주지 마세요. (소고기·북어·고구마는 괜찮아요)</div>
+      <div class="t">🚫 예콩이 알러지 (검사지 등급)</div>
+      <div class="d">🔴 절대금지: 돼지고기 · 감귤류 · 캥거루 · 악어 / 🟠 위험: 오리 · 닭 · 계란노른자 · 브로콜리 · 버섯 / 🟡 주의: 소고기 · 사과 · 바나나 — 재료가 헷갈리면 검색해 보세요.</div>
+      <button class="btn btn-ghost" data-act="go-food" style="margin-top:.6rem;min-height:2.9rem;font-size:.95rem">🩺 먹어도? 탭에서 재료 검색</button>
     </div>
 
     <div class="card">
@@ -1770,6 +1771,9 @@ function refreshLive() {
   if (!a) {
     live.classList.add('hidden'); st.classList.remove('hidden');
     if (!watchId) paintGeoMsg();
+    /* 산책이 끝나거나 취소되면 지도 위 배변 마커·경로도 지워요 */
+    poopSig = '';
+    updateLiveMap();
     return;
   }
   live.classList.remove('hidden'); st.classList.add('hidden');
@@ -2128,7 +2132,7 @@ function delCare(id) {
 
 /* ===== 고정 간식: 기본 추천량 1탭 + 분수 버튼(¼ ⅓ ½ 1 2) ===== */
 const FRACS = [{ v: 0.25, l: '¼' }, { v: 1 / 3, l: '⅓' }, { v: 0.5, l: '½' }, { v: 1, l: '1' }, { v: 2, l: '2' }];
-let peFracPick = null;
+let peFracPick = null, peWord = '개';
 function nearFrac(v) {
   const n = num(v) || 1;
   return FRACS.reduce((b, f) => (Math.abs(f.v - n) < Math.abs(b.v - n) ? f : b), FRACS[0]);
@@ -2166,7 +2170,7 @@ function openPresetEdit(id) {
   const ps = (S.snackPresets || []).find(x => x.id === id);
   if (!ps) return;
   const word = unitWord(ps), def = nearFrac(ps.frac), base = num(ps.kcal) || 0;
-  peFracPick = def.v;
+  peFracPick = def.v; peWord = word;
   openModal('<div class="modal-title">✏️ ' + esc(ps.short || ps.name) + ' 기본값 편집</div>' +
     '<label class="field">표시 이름<input id="peShort" maxlength="20" value="' + esc(ps.short || ps.name) + '"></label>' +
     '<label class="field" style="margin-top:.55rem">1' + word + ' 기준 kcal<input id="peKcal" type="number" step="0.1" min="0" max="900" inputmode="decimal" value="' + kcalFmt(base) + '"></label>' +
@@ -2415,7 +2419,7 @@ const FOODS = [
   { n: '감귤류', g: 'red', s: 20.04, a: ['귤', '밀감', '오렌지', '한라봉', '천혜향', '레드향', '자몽', '유자', '라임', 'citrus', 'orange'], note: '레몬은 별도 항목(🟡)이지만 같은 계열이라 보수적으로 피하기' },
   { n: '악어', g: 'red', s: null, kind: 'rule', a: ['악어고기', 'crocodile', 'alligator'], note: '방장님 지정 절대금지 (검사지 수치 아님)' },
   /* 🔴 강아지 공통 독성 (검사지와 무관) */
-  { n: '포도', g: 'red', s: null, kind: 'toxic', a: ['건포도', '레이즌', '샤인머스캣', '청포도', '거봉', '머루', 'grape', 'raisin'], note: '건포도·레이즌 포함. 급여량과 무관하게 신장 손상 위험' },
+  { n: '포도', g: 'red', s: null, kind: 'toxic', a: ['건포도', '레이즌', '샤인머스캣', '청포도', '거봉', '머루', '그레이프', 'grape', 'raisin'], note: '건포도·레이즌 포함. 급여량과 무관하게 신장 손상 위험' },
   { n: '양파', g: 'red', s: null, kind: 'toxic', a: ['onion', '양파즙', '양파링', '양파가루'], note: '익혀도 독성 성분이 남아요. 국물·양념도 주의' },
   { n: '파', g: 'red', s: null, kind: 'toxic', a: ['대파', '쪽파', '실파', '부추', 'leek', '파채', '파가루'], note: '대파·쪽파·부추 모두 같은 계열' },
   { n: '마늘', g: 'red', s: null, kind: 'toxic', a: ['garlic', '마늘즙', '다진마늘', '마늘가루'] },
@@ -2575,7 +2579,7 @@ function renderFood() {
   const cnt = $('#foodCount');
   if (cnt) cnt.textContent = q ? res.length + '개 결과' : allFoods().length + '종';
   const sy = $('#foodSync');
-  if (sy) sy.textContent = lastSyncErr ? '⚠️ 가족 동기화 실패 — 이 폰에는 저장됐어요. 설정에서 [지금 동기화]를 눌러 주세요.' : (lastSync ? '가족 동기화 ' + hm(lastSync) + ' 완료' : '가족 동기화 대기 중');
+  if (sy) sy.textContent = !webhook ? '이 폰에만 저장 중 (가족 동기화 꺼짐)' : lastSyncErr ? '⚠️ 가족 동기화 실패 — 이 폰에는 저장됐어요. 설정에서 [지금 동기화]를 눌러 주세요.' : (lastSync ? '가족 동기화 ' + hm(lastSync) + ' 완료' : '가족 동기화 대기 중');
   if (!res.length) {
     box.innerHTML = '<div class="food-empty"><b>' + (q ? '‘' + esc(q) + '’는 확인 불가 (검사지에 없는 식품)' : '검색 결과가 없어요') + '</b>' +
       '<p>검사지에 없는 음식은 급여 전에 수의사에게 확인해 주세요. 직접 등급을 정해 추가하면 엄마·아빠 폰에도 같이 보여요.</p>' +
@@ -3288,6 +3292,7 @@ document.addEventListener('click', e => {
   else if (act === 'kg-off') setKgAttend(false);
   else if (act === 'kg-on') setKgAttend(true);
   else if (act === 'kg-del-item') kgDelItem(id);
+  else if (act === 'go-food') switchTab('food');
   else if (act === 'preset-add') addSnackPreset(id, el.dataset.frac);
   else if (act === 'preset-edit') openPresetEdit(id);
   else if (act === 'preset-save') savePreset(id);
@@ -3362,6 +3367,14 @@ function openMemberPicker() {
     '<button class="btn btn-big" data-pick-me="엄마">👩‍🦱 엄마</button>' +
     '<button class="btn btn-big" data-pick-me="아빠">👨 아빠</button></div>');
 }
+$('#modalBody').addEventListener('input', e => {
+  if (!e.target || e.target.id !== 'peKcal') return;
+  const base = clamp(num(e.target.value), 0, 900);
+  $$('#peFrac button').forEach((b, i) => {
+    const f = FRACS[i];
+    if (f) b.textContent = f.l + peWord + ' · ' + kcalFmt(base * f.v) + 'kcal';
+  });
+});
 $('#modalBody').addEventListener('click', e => {
   const pf = e.target.closest('[data-pefrac]');
   if (pf) {
