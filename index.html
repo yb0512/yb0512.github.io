@@ -19,7 +19,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="예콩이 산책일지">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<!-- 홈 화면 앱(PWA): 서비스워커 없이 manifest + 아이콘만 (캐시 지연·동기화 가로채기 원천 방지) -->
+<!-- 홈 화면 앱(PWA): manifest + 아이콘 + 캐시 없는 최소 서비스워커(sw.js) — 삼성 인터넷 독립 앱 설치 요건 -->
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -3759,6 +3759,17 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') save({ noPush: !webhook });
 });
 /*APPJS-END*/
+</script>
+<script>
+/* 홈 화면 앱(PWA): 캐시 없는 최소 서비스워커 등록.
+   삼성 인터넷은 유효한 서비스워커가 있어야 '홈 화면에 추가'를 독립 앱(standalone)으로 연다.
+   sw.js는 아무것도 캐시하지 않으므로 업데이트·동기화가 밀리지 않는다. 실패해도 앱 동작은 그대로. */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  function reg() { navigator.serviceWorker.register('./sw.js').catch(function () { }); }
+  if (document.readyState === 'complete') reg();
+  else window.addEventListener('load', reg);
+})();
 </script>
 </body>
 </html>
