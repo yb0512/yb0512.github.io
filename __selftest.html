@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산책일지 자가진단 (임시)</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;margin:0;padding:12px;background:#111;color:#eee}
+h1{font-size:16px;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:11px}
+th,td{border:1px solid #444;padding:3px 4px;vertical-align:top;text-align:left}
+.ok{color:#6f6}.bad{color:#f66;font-weight:700}
+pre{white-space:pre-wrap;margin:0;font-size:10px}
+iframe{width:1px;height:1px;opacity:.01;position:fixed;left:-9999px}
+</style>
+</head>
+<body>
+<h1>산책일지 자가진단 — 실행 중…</h1>
+<div id="out">준비 중…</div>
+<script>
+/* 각 케이스: {name, store:{localStorage 키:값}, throwGet:false} */
+var CASES = [
+  { name: '1_빈_저장소', store: {} },
+  { name: '2_예전_테스트기록', store: {
+      yk_state_v1: JSON.stringify({
+        version: 1,
+        walks: [{ id: 'wT1', walker: '엄마', start: 1764850000000, end: 1764851800000, distanceM: 1200,
+                  poops: [{ id: 'pT1', type: '소변', lat: 37.26, lng: 127.05 }], coords: [[37.26, 127.05]], photos: [] }],
+        care: [{ id: 'cT1', type: 'feed1', date: '2026-12-04', kcal: 70 }],
+        snacks: [{ id: 'sT1', name: '져키', kcal: 6, ts: 1764850000000, by: '엄마' }],
+        presets: [{ id: 'ps1', name: '브로콜리', kcal: 12 }, { id: 'ps7', name: '옛 간식', kcal: 5 }],
+        weights: [{ id: 'weT1', kg: 2.7, by: '나' }],
+        settings: { petKg: 2.7, factor: 1.2, feedKcal: 360, targetKcal: 140 }
+      }),
+      yk_me: '엄마' } },
+  { name: '3_타입_깨짐', store: {
+      yk_state_v1: JSON.stringify({ walks: null, care: 'x', snacks: {}, snackPresets: null,
+        settings: null, kindergartenOff: [], deleted: [], walkClosed: 5, activeWalk: 'oops' }) } },
+  { name: '4_null_원소', store: {
+      yk_state_v1: JSON.stringify({ walks: [null], care: [null], snacks: [null], snackPresets: [null],
+        weights: [null], vaccines: [null], allergyCustom: [null] }) } },
+  { name: '5_진행산책_깨짐', store: {
+      yk_state_v1: JSON.stringify({ activeWalk: { id: 'aX', start: 'abc', poops: null, coords: null, walker: null } }) } },
+  { name: '6_저장소_차단', throwGet: true, store: {} },
+  { name: '7_기타키_깨짐', store: {
+      yk_state_v1: JSON.stringify({ walks: [] }),
+      yk_me: '{}', yk_zoom: 'NaN', yk_wx: '{bad json', yk_device: '', yk_webhook: '' } },
+  { name: '8_이중인코딩', store: {
+      yk_state_v1: JSON.stringify(JSON.stringify({ walks: [{ id: 'wD', walker: '나', start: 1764850000000 }] })) } },
+  { name: '9_walks_객체맵', store: {
+      yk_state_v1: JSON.stringify({ walks: { a: { id: 'a' } }, care: {}, snacks: 5 }) } },
+  { name: '10_옛날_다량', store: (function () {
+      var ws = [];
+      for (var i = 0; i < 40; i++) ws.push({ id: 'w' + i, walker: ['나', '엄마', '아빠'][i % 3], start: 1764000000000 + i * 3600000, end: 1764001800000 + i * 3600000, distanceM: 800 + i, poops: [{ id: 'p' + i, type: i % 2 ? '소변' : '대변', stool: '보통' }] });
+      return { yk_state_v1: JSON.stringify({ walks: ws, care: [], snacks: [], weights: [{ id: 'x1', kg: 2.7, by: '나' }], presetV: 1 }) };
+    })() }
+];
+
+var WX_CACHE = { at: Date.now(), code: 3, temp: 12, feels: 9, hum: 40, wind: 2, rain: 0, place: '테스트' };
+
+function stubCode(c) {
+  var store = {};
+  for (var k in c.store) store[k] = c.store[k];
+  if (!('yk_webhook' in store)) store.yk_webhook = 'off';
+  if (!('yk_wx' in store)) store.yk_wx = JSON.stringify(WX_CACHE);
+  var src = '(function(){' +
+    'var STORE=' + JSON.stringify(store) + ';' +
+    'var BLOCK=' + (c.throwGet ? 'true' : 'false') + ';' +
+    'var mem=Object.assign({},STORE);' +
+    'function sec(){var e=new Error("SecurityError: The operation is insecure.");e.name="SecurityError";return e;}' +
+    'var fake={getItem:function(k){if(BLOCK)throw sec();return Object.prototype.hasOwnProperty.call(mem,k)?String(mem[k]):null;},' +
+    'setItem:function(k,v){if(BLOCK)throw sec();mem[k]=String(v);},' +
+    'removeItem:function(k){if(BLOCK)throw sec();delete mem[k];},' +
+    'clear:function(){mem={};},key:function(i){return Object.keys(mem)[i]||null;}};' +
+    'try{Object.defineProperty(fake,"length",{get:function(){return Object.keys(mem).length;}});}catch(e){}' +
+    'try{Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return fake;}});}catch(e){window.__LSOVR="fail:"+e;} ' +
+    'window.__BOOT=[];' +
+    'window.addEventListener("error",function(e){window.__BOOT.push(String((e&&e.message)||e));});' +
+    'window.addEventListener("unhandledrejection",function(e){window.__BOOT.push("rejection: "+String(e&&e.reason));});' +
+    '})();';
+  return '<scr' + 'ipt>' + src + '</scr' + 'ipt>';
+}
+
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+async function run() {
+  var html;
+  try {
+    var r = await fetch('/index.html?ts=' + Date.now(), { cache: 'no-store' });
+    html = await r.text();
+  } catch (e) {
+    document.body.innerHTML = '<pre class="bad">index.html 가져오기 실패: ' + e + '</pre>';
+    return;
+  }
+  var results = [];
+  window.__RESULTS = results;
+
+  for (var i = 0; i < CASES.length; i++) {
+    var c = CASES[i];
+    var doc = html.indexOf('<head>') >= 0
+      ? html.replace('<head>', '<head>' + stubCode(c))
+      : stubCode(c) + html;
+    var fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(fr);
+    var loaded = new Promise(function (res) { fr.onload = res; });
+    fr.srcdoc = doc;
+    await Promise.race([loaded, sleep(8000)]);
+    await sleep(1300);
+
+    var w = fr.contentWindow, d = null;
+    try { d = w.document; } catch (e) { }
+    var row = { name: c.name, errs: [], banner: '', wx: '', me: '', zoom: '', bannerStatic: false, tabOk: null, meClickOk: null, lsOvr: '' };
+    try {
+      row.errs = (w.YK_ERRS || w.__BOOT || []).slice(0, 6);
+      row.lsOvr = w.__LSOVR || '';
+      var b = d.querySelector('#statusBanner');
+      row.banner = b ? b.textContent.trim().slice(0, 60) : '(없음)';
+      row.bannerStatic = !!b && /불러오는 중/.test(b.textContent);
+      var wx = d.querySelector('#wxTemp'); row.wx = wx ? wx.textContent.trim() : '(없음)';
+      var me = d.querySelector('#stMe'); row.me = me ? me.textContent.trim() : '(없음)';
+      var zb = d.querySelector('#zoomBtn'); row.zoom = zb ? zb.textContent.trim() : '(없음)';
+      /* 탭 클릭 동작 확인 */
+      var tabBtn = d.querySelector('#tabbar button[data-tab="care"]');
+      if (tabBtn) { tabBtn.click(); await sleep(400); var tp = d.querySelector('#tab-care'); row.tabOk = !!(tp && tp.classList.contains('active')); }
+      /* 엄마 버튼 클릭 동작 확인 */
+      var mom = d.querySelector('#memberBar .member[data-me="엄마"]');
+      if (mom) { mom.click(); await sleep(300); var st = d.querySelector('#stMe'); row.meClickOk = !!st && st.textContent.indexOf('엄마') >= 0; }
+    } catch (e) {
+      row.errs = row.errs.concat(['inspect: ' + e]);
+    }
+    results.push(row);
+    fr.remove();
+    paint(results, CASES.length);
+    window.__DONE = results.length;
+  }
+  window.__FINISHED = true;
+  paint(results, CASES.length);
+}
+
+function paint(rows, total) {
+  var h = '<table><tr><th>케이스</th><th>배너</th><th>날씨</th><th>담당자</th><th>탭</th><th>엄마</th><th>오류</th></tr>';
+  rows.forEach(function (r) {
+    var fail = r.bannerStatic || r.tabOk === false || r.meClickOk === false || r.errs.length;
+    h += '<tr><td class="' + (fail ? 'bad' : 'ok') + '">' + r.name + '</td><td><pre>' + r.banner + '</pre></td><td>' + r.wx +
+      '</td><td>' + r.me + '</td><td>' + (r.tabOk === null ? '-' : (r.tabOk ? 'O' : 'X')) +
+      '</td><td>' + (r.meClickOk === null ? '-' : (r.meClickOk ? 'O' : 'X')) +
+      '</td><td><pre>' + (r.errs.length ? r.errs.join('\n') : '없음') + (r.lsOvr ? '\n' + r.lsOvr : '') + '</pre></td></tr>';
+  });
+  h += '</table><p>' + rows.length + ' / ' + total + ' 완료</p>';
+  document.getElementById('out').innerHTML = h;
+  document.querySelector('h1').textContent = '산책일지 자가진단 — ' + rows.length + '/' + total;
+}
+
+run();
+</script>
+</body>
+</html>
