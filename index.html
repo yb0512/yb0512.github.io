@@ -16,7 +16,13 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="예콩이 산책일지">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- 홈 화면 앱(PWA): 서비스워커 없이 manifest + 아이콘만 (캐시 지연·동기화 가로채기 원천 방지) -->
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all';if(window.YK_mapCssReady)window.YK_mapCssReady()">
 <style>
@@ -1198,11 +1204,23 @@ function freshState() {
   };
 }
 
-/* 6시간을 넘긴 '진행 중' 산책은 앱을 닫아 끊긴 기록으로 보고 자동으로 닫아요.
-   ⚠️ 이 값은 loadState() 안에서 쓰이므로 반드시 여기(호출 전)에서 선언해야 합니다.
-   예전에는 아래쪽에 있어서, 진행 중 산책이 저장돼 있으면
-   'Cannot access WALK_MAX_MS before initialization' 으로 스크립트 전체가 죽었어요. */
-const WALK_MAX_MS = 6 * 3600e3;
+/* ── 산책 30분 자동 종료 기준 ────────────────────────────────────
+   30분 넘게 '움직임'이 없으면 마지막으로 움직인 시각으로 자동 종료해요(예분님 요청 2026-12-06).
+   예전 '시작 후 6시간' 규칙은 이 30분 규칙이 대신합니다(6시간 vs 30분 충돌 방지).
+   ⚠️ 이 값들은 loadState() 안에서도 쓰이므로 반드시 여기(호출 전)에서 선언해야 합니다.
+   예전에는 아래쪽에 있어서 'Cannot access WALK_MAX_MS before initialization' 으로
+   스크립트 전체가 죽었어요 — 같은 실수를 되풀이하지 않도록 주의! */
+const WALK_IDLE_MS = 30 * 60e3;
+/* 기준점(anchor) 대비 이만큼(50m) 이상 움직여야 '움직였다'로 봐요 — 제자리 GPS 흔들림 무시 */
+const WALK_MOVE_M = 50;
+/* 자동 종료 배너를 이 기기에서 이미 보여준 산책 id — 동기화·재실행 때 같은 배너가 반복되지 않게 */
+const LS_WALK_NOTICE = 'yk_walk_idle_notice';
+let walkIdleNotice = '', walkIdleNoticeT = null;
+/* 진행 중 산책의 시작 시각이 정상인지 (숫자·양수·미래로 크게 어긋나지 않음) */
+function walkStartOk(a) {
+  const st = Number(a && a.start);
+  return !!(a && a.id && isFinite(st) && st > 0 && st <= Date.now() + 5 * 60e3);
+}
 let S = loadState();
 applyTombstones();
 function loadState() {
@@ -1234,9 +1252,14 @@ function loadStateCore() {
   if (s.activeWalk && (typeof s.activeWalk !== 'object' || Array.isArray(s.activeWalk) || !s.activeWalk.id)) s.activeWalk = null;
   if (s.activeWalk) {
     normWalkObj(s.activeWalk);
-    /* 시작 시각이 숫자가 아니면 진행 중 산책으로 볼 수 없어요(예전 'NaN:NaN' 표시 방지) */
-    if (!isFinite(Number(s.activeWalk.start)) || Number(s.activeWalk.start) <= 0) s.activeWalk = null;
-    else if (!s.activeWalk.walker) s.activeWalk.walker = '나';
+    /* 시작 시각이 숫자가 아니거나 시계가 어긋나 미래로 찍힌 산책은 진행 중으로 볼 수 없어요
+       (예전 'NaN:NaN' 표시·기기 시계 역행 방지). 정상 산책은 아래 autoEndIdleWalk()가 판단해요. */
+    if (!walkStartOk(s.activeWalk)) s.activeWalk = null;
+    else {
+      if (!s.activeWalk.walker) s.activeWalk.walker = '나';
+      /* 구버전 기록 호환: 마지막 움직인 시각이 없으면 시작 시각을 기준으로 씀 */
+      if (!(Number(s.activeWalk.lastMoveAt) > 0)) s.activeWalk.lastMoveAt = Number(s.activeWalk.start);
+    }
   }
   if (!s.settings) s.settings = d.settings;
   if (!s.heartworm) s.heartworm = d.heartworm;
@@ -1285,10 +1308,8 @@ function loadStateCore() {
     return true;
   });
   pruneWalkClosed(s);
-  if (isStaleWalk(s.activeWalk)) {
-    s.walkClosed[s.activeWalk.id] = Date.now();
-    s.activeWalk = null;
-  }
+  /* 6시간 넘은 진행 산책도 여기서 버리지 않아요 — 앱 시작 직후 autoEndIdleWalk()가
+     '마지막 움직인 시각'으로 완료 기록을 남깁니다(기록 손실 방지). */
   normalizeKindergarten(s, d);
   return s;
 }
@@ -1309,8 +1330,6 @@ function pruneDeleted() {
   ks.sort((a, b) => (S.deleted[a] || 0) - (S.deleted[b] || 0));
   ks.slice(0, ks.length - 800).forEach(k => { delete S.deleted[k]; });
 }
-/* WALK_MAX_MS 는 상태 로드 전(위쪽)에서 이미 선언했어요 — 중복 선언 금지 */
-function isStaleWalk(a) { return !!(a && a.start && !a.end && (Date.now() - a.start > WALK_MAX_MS)); }
 function pruneWalkClosed(s) {
   const map = (s && s.walkClosed) || {};
   const ks = Object.keys(map);
@@ -1407,11 +1426,11 @@ function mergeStates(local, remote) {
   out.walkClosed = wc;
   pruneWalkClosed(out);
   let la = out.activeWalk;
-  if (la && isStaleWalk(la)) { wc[la.id] = Date.now(); la = null; }
+  if (la && la.id && !walkStartOk(la)) { wc[la.id] = Date.now(); la = null; }
   if (la && (del[la.id] || wc[la.id])) la = null;
   const ra0 = remote.activeWalk;
-  if (ra0 && isStaleWalk(ra0)) wc[ra0.id] = Date.now();
-  const ra = (ra0 && !del[ra0.id] && !wc[ra0.id]) ? ra0 : null;
+  if (ra0 && ra0.id && !walkStartOk(ra0)) wc[ra0.id] = Date.now();
+  const ra = (ra0 && walkStartOk(ra0) && !del[ra0.id] && !wc[ra0.id]) ? ra0 : null;
   out.activeWalk = la;
   if (!la) out.activeWalk = ra || null;
   else if (ra && ra.id !== la.id) {
@@ -1423,6 +1442,15 @@ function mergeStates(local, remote) {
     (ra.poops || []).forEach(p => { if (p && p.id && !del[p.id] && !pMap.has(p.id)) pMap.set(p.id, p); });
     la.poops = Array.from(pMap.values());
     if ((ra.coords || []).length > (la.coords || []).length) { la.coords = ra.coords; la.distanceM = Math.max(la.distanceM || 0, ra.distanceM || 0); }
+    /* 최근 이동 시각·기준점(anchor)은 더 최근 것을, 그 시각에 대응하는 좌표와 함께 보존
+       (한쪽 자동 종료·서로 다른 GPS 수신에서도 정체 판정이 엉키지 않게) */
+    const lat0 = Number(la.lastMoveAt) || 0, rat = Number(ra.lastMoveAt) || 0;
+    if (rat > lat0) {
+      la.lastMoveAt = rat;
+      if (ra.lastMovePoint && isFinite(ra.lastMovePoint.lat) && isFinite(ra.lastMovePoint.lng)) la.lastMovePoint = ra.lastMovePoint;
+    } else if (lat0 && (!la.lastMovePoint || !isFinite(la.lastMovePoint.lat)) && ra.lastMovePoint) {
+      la.lastMovePoint = ra.lastMovePoint;
+    }
     la.updatedAt = Math.max(la.updatedAt || 0, ra.updatedAt || 0);
   }
   return out;
@@ -1522,11 +1550,18 @@ function switchTab(id) {
    ========================================================= */
 function renderStatus() {
   const b = $('#statusBanner');
+  if (!b) return;
   const a = S.activeWalk;
   if (a) {
     const who = a.walker === '나' ? '나(예분)' : a.walker;
     b.className = 'banner live';
     b.innerHTML = '<i class="dot"></i>🐾 지금 ' + esc(who) + '와 산책 중! ' + fmtDur(Date.now() - a.start) + ' · ' + ((a.distanceM || 0) / 1000).toFixed(2) + 'km';
+    return;
+  }
+  /* 30분 자동 종료 안내 — 아래 일반 문구로 바로 덮이지 않게 잠시 우선 표시 */
+  if (walkIdleNotice) {
+    b.className = 'banner live';
+    b.innerHTML = '⏰ ' + esc(walkIdleNotice);
     return;
   }
   b.className = 'banner';
@@ -1752,11 +1787,32 @@ function onPos(p) {
   if (acc > 100) { geoMsg = 'GPS 정확도가 낮아요 (' + Math.round(acc) + 'm). 조금 기다려 주세요.'; paintGeoMsg(); return; }
   geoMsg = 'GPS 기록 중 (정확도 ' + Math.round(acc) + 'm)';
   paintGeoMsg();
+  /* ① 기준점(anchor) 대비 50m 이상 움직였을 때만 '마지막 움직인 시각'을 갱신해요.
+     제자리에서 GPS 오차가 20~40m씩 흔들리는 것은 움직임으로 보지 않아요(Vooy 검수 ②).
+     첫 유효 좌표는 기준점만 잡고 시작 시각 기준은 그대로 둡니다(GPS 첫 수신을 움직임으로 오인 방지). */
+  let moved = false;
+  if (!a.lastMovePoint || !isFinite(a.lastMovePoint.lat) || !isFinite(a.lastMovePoint.lng)) {
+    a.lastMovePoint = { lat: lat, lng: lng, acc: acc };
+  } else {
+    const ap = a.lastMovePoint;
+    const jump = hav(ap.lat, ap.lng, lat, lng);
+    /* 오차가 큰 날은 (현재 오차 + 기준점 오차) 이상 움직여야 인정 — 오차가 누적돼 '걸었다'로 보이는 것 방지 */
+    const need = Math.max(WALK_MOVE_M, acc + (Number(ap.acc) || 0));
+    if (jump >= need) {
+      a.lastMovePoint = { lat: lat, lng: lng, acc: acc };
+      a.lastMoveAt = Date.now();
+      moved = true;
+    }
+  }
   const coords = a.coords || (a.coords = []);
   const prev = coords[coords.length - 1];
   if (prev) {
     const d = hav(prev[0], prev[1], lat, lng);
-    if (d < 2) return;
+    if (d < 2) {
+      /* 경로점은 안 늘어도, 기준점이 갱신됐다면 새 기준을 저장해야 해요 */
+      if (moved) { a.updatedAt = Date.now(); scheduleSave(); }
+      return;
+    }
     if (d < 250) a.distanceM = (a.distanceM || 0) + d;
   }
   coords.push([lat, lng, Date.now()]);
@@ -1783,46 +1839,132 @@ function updateLiveMap() {
 
 function startWalk() {
   if (S.activeWalk) { refreshLive(); return; }
+  const now = Date.now();
   const w = {
-    id: uid(), deviceId: DEVICE, walker: ME, start: Date.now(), end: null,
-    coords: [], distanceM: 0, poops: [], photos: [], updatedAt: Date.now()
+    id: uid(), deviceId: DEVICE, walker: ME, start: now, end: null,
+    lastMoveAt: now,          /* 30분 자동 종료의 기준 시각 */
+    coords: [], distanceM: 0, poops: [], photos: [], updatedAt: now
   };
-  if (lastPos) w.coords.push([lastPos.lat, lastPos.lng, Date.now()]);
+  if (lastPos && isFinite(lastPos.lat) && isFinite(lastPos.lng)) {
+    w.coords.push([lastPos.lat, lastPos.lng, now]);
+    /* 시작할 때의 위치는 '기준점'으로만 저장 — 이 좌표 하나로 움직임 시계를 리셋하지 않아요 */
+    if (!(lastPos.acc > 100)) w.lastMovePoint = { lat: lastPos.lat, lng: lastPos.lng, acc: lastPos.acc || 0 };
+  }
   S.activeWalk = w;
   save(); renderWalk(); renderStatus(); startGeo(); updateLiveMap(); initWalkMap();
   try {
     if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(l => { walkWake = l; }).catch(() => { });
   } catch (e) { }
-  toast('산책 시작! 다녀와서 종료를 눌러주세요');
+  toast('산책 시작! 다녀와서 종료를 눌러주세요 · 30분 움직임이 없으면 자동 종료돼요');
 }
 let walkWake = null;
 function releaseWake() { try { if (walkWake) { walkWake.release(); walkWake = null; } } catch (e) { } }
 
-function endWalk() {
-  const a = S.activeWalk;
-  if (!a) return;
-  const end = Date.now();
-  const dur = end - a.start;
-  if (dur < 30000) {
-    if (!confirm('30초도 안 됐어요. 그래도 기록을 저장할까요? (취소를 누르면 산책이 이어집니다)')) return;
+/* ── 종료 공통 루틴 (수동 🏁 / 30분 자동 공용) ─────────────────
+   endAt 시각으로 완료 기록을 만들고, 배변→케어 연결·GPS/화면잠금 정리·저장·화면 갱신을 한 번에 합니다.
+   자동은 confirm 없이 '마지막 움직인 시각'으로 끝내서 지금까지 길이를 늘리지 않아요. */
+function finishWalkAt(a, endAt, auto) {
+  if (!a || !a.id) return null;
+  const start = Number(a.start) || 0;
+  let end = Number(endAt);
+  if (!isFinite(end) || end < start) end = start;   /* 기기 시계 역행·타임존 변경은 0으로 보정 (Vooy ⑥) */
+  const coords = Array.isArray(a.coords) ? a.coords : [];
+  S.walkClosed = S.walkClosed || {};
+  /* 다른 폰에서 이미 끝난 산책이면 기록을 또 만들지 않고 내려놓기만 해요 (Vooy ④) */
+  if (S.walkClosed[a.id]) {
+    if (S.activeWalk && S.activeWalk.id === a.id) S.activeWalk = null;
+    stopGeo(); releaseWake();
+    save(); renderWalk(); renderStatus();
+    return null;
+  }
+  /* 시작만 하고 방치한 산책(경로 0개 + 1분 미만)은 0분 기록을 남기지 않고 취소 처리 (Vooy ⑤) */
+  if (auto && !coords.length && (end - start) < 60e3) {
+    S.walkClosed[a.id] = Date.now();
+    pruneWalkClosed(S);
+    S.activeWalk = null;
+    stopGeo(); releaseWake();
+    save(); renderWalk(); renderCare(); renderStatus();
+    return null;
   }
   const w = {
-    id: a.id, walker: a.walker, start: a.start, end: end,
-    coords: a.coords || [], distanceM: a.distanceM || 0,
+    id: a.id, walker: a.walker, start: start, end: end,
+    coords: coords, distanceM: a.distanceM || 0,
     poops: a.poops || [], photos: a.photos || [], updatedAt: end
   };
-  S.walks.unshift(w);
-  S.walks = S.walks.slice(0, 300);
+  /* 같은 id가 이미 있으면(다른 폰·중복 호출) 기록은 한 건만 */
+  S.walks = [w].concat((S.walks || []).filter(x => x && x.id !== w.id)).slice(0, 300);
   S.activeWalk = null;
   /* 이 산책은 끝났으니 다른 폰이 '산책 중'으로 되살리지 못하게 표시 */
-  S.walkClosed = S.walkClosed || {};
   S.walkClosed[w.id] = Date.now();
   pruneWalkClosed(S);
   /* 산책에서 기록한 소변·대변을 오늘의 케어에도 남기기 */
   (w.poops || []).forEach(p => { linkPoopToCare(p); });
   stopGeo(); releaseWake(); prunePhotos();
-  save(); renderWalk(); renderCare(); renderStatus(); drawWeightChart();
-  toast('산책 저장! ' + (w.distanceM / 1000).toFixed(2) + 'km · ' + fmtDurKo(dur));
+  save(); renderWalk(); renderCare(); renderStatus();
+  /* 앱 부팅 직후(Chart 미로드)에는 그래프 영역을 건드리지 않게 */
+  if (typeof Chart !== 'undefined') { try { drawWeightChart(); } catch (e) { } }
+  return w;
+}
+
+/* ── 30분 정체(미이동) 자동 종료 ────────────────────────────────
+   '마지막 움직인 시각(lastMoveAt)' 또는 구버전 start 기준으로 30분 이상이면
+   마지막 움직인 시각으로 종료 기록을 남깁니다.
+   ※ 시작 직후 GPS가 한 번도 안 잡혀도(권한 거부·실내) 이 규칙은 그대로 적용되고,
+     그 경우 경로가 0개면 위 ⑤ 규칙으로 기록 없이 취소 처리돼요. */
+function walkIdleBaseAt(a) {
+  const t = Number(a && a.lastMoveAt);
+  if (isFinite(t) && t > 0) return t;
+  const s = Number(a && a.start);
+  return isFinite(s) && s > 0 ? s : 0;
+}
+function walkIdleElapsed(a, now) {
+  const base = walkIdleBaseAt(a);
+  if (!base) return 0;
+  return Math.max(0, (now || Date.now()) - base);   /* 시계가 거꾸로 가도 음수로 보지 않아요 */
+}
+function isIdleWalk(a, now) {
+  return !!(a && a.id && !a.end && walkIdleBaseAt(a) && walkIdleElapsed(a, now) >= WALK_IDLE_MS);
+}
+function showWalkIdleNotice(msg) {
+  walkIdleNotice = msg;
+  clearTimeout(walkIdleNoticeT);
+  walkIdleNoticeT = setTimeout(() => { walkIdleNotice = ''; renderStatus(); }, 15000);
+  renderStatus();
+}
+/* 화면 켜짐(1초 틱)·다시 열기(visibilitychange/pageshow)·재로드(init)·가족 동기화 뒤 모두 호출 */
+function autoEndIdleWalk(from) {
+  const a = S.activeWalk;
+  if (!a || !a.id) return false;
+  /* 다른 폰이 이미 닫은 산책이면 기록 없이 정리만 */
+  if (S.walkClosed && S.walkClosed[a.id]) {
+    S.activeWalk = null;
+    stopGeo(); releaseWake();
+    save(); renderWalk(); renderStatus();
+    return false;
+  }
+  if (!isIdleWalk(a)) return false;
+  const endAt = walkIdleBaseAt(a);
+  /* 같은 산책의 배너를 이 기기에서 이미 보여줬으면 다시 띄우지 않아요(localStorage 1회성 플래그) */
+  const shown = LSget(LS_WALK_NOTICE) === String(a.id);
+  const w = finishWalkAt(a, endAt, true);
+  if (!shown) {
+    LSset(LS_WALK_NOTICE, String(a.id));
+    showWalkIdleNotice(w
+      ? '30분 이상 이동이 없어 마지막 움직인 시각으로 자동 종료했어요'
+      : '30분 이상 이동이 없어 자동 종료했어요 · 경로가 없어 0분 기록은 남기지 않았어요');
+  }
+  return true;
+}
+
+function endWalk() {
+  const a = S.activeWalk;
+  if (!a) return;
+  if (Date.now() - a.start < 30000) {
+    if (!confirm('30초도 안 됐어요. 그래도 기록을 저장할까요? (취소를 누르면 산책이 이어집니다)')) return;
+  }
+  const w = finishWalkAt(a, Date.now(), false);
+  if (!w) { toast('이미 종료된 산책이에요'); return; }
+  toast('산책 저장! ' + ((w.distanceM || 0) / 1000).toFixed(2) + 'km · ' + fmtDurKo(w.end - w.start));
 }
 
 function discardWalk() {
@@ -1844,6 +1986,14 @@ function discardWalk() {
   toast('산책을 지웠어요');
 }
 
+/* 산책 중 버튼(배변·사진·간식)을 누른 것도 활동으로 봐요 —
+   자동 종료가 방금 남긴 기록을 산책 밖으로 밀어내지 않게 마지막 움직인 시각을 갱신 (Vooy ③) */
+function markWalkActivity(a) {
+  if (!a || a.end) return;
+  a.lastMoveAt = Date.now();
+  a.updatedAt = a.lastMoveAt;
+}
+
 /* 기록 먼저, 좌표는 바로(마지막 GPS) + 한 번 더 정확히(1회 측정)
    GPS가 없거나 거부돼도 기록·동기화는 그대로 저장돼요. */
 function addPoop(type, stool) {
@@ -1854,7 +2004,7 @@ function addPoop(type, stool) {
   const near = lastPos || (a.coords && a.coords.length ? { lat: a.coords[a.coords.length - 1][0], lng: a.coords[a.coords.length - 1][1], acc: 0 } : null);
   if (near && isFinite(near.lat) && isFinite(near.lng)) p.geo = { lat: near.lat, lng: near.lng, acc: near.acc || 0, at: Date.now(), src: 'last' };
   a.poops.push(p);
-  a.updatedAt = Date.now();
+  markWalkActivity(a);
   const rec = linkPoopToCare(p);
   save(); refreshLive(); if (rec) renderCare();
   const kk = type === '소변' ? '💧' : '💩';
@@ -1874,7 +2024,7 @@ function poopGeoFix(id) {
       const lat = pos.coords.latitude, lng = pos.coords.longitude;
       p.geo = { lat: lat, lng: lng, acc: pos.coords.accuracy || 0, at: Date.now(), src: 'fix' };
       lastPos = { lat: lat, lng: lng, acc: pos.coords.accuracy || 0 };
-      a.updatedAt = Date.now();
+      markWalkActivity(a);
       save();
       if (currentTab === 'walk') { updateLiveMap(); refreshLive(); }
       toast('📍 배변 위치를 지도에 찍었어요');
@@ -1922,7 +2072,7 @@ function undoPoop() {
   const p = a.poops.pop();
   if (p && p.careId) { markDeleted(p.careId); S.care = (S.care || []).filter(r => r.id !== p.careId); }
   if (p && p.id) markDeleted(p.id);
-  a.updatedAt = Date.now();
+  markWalkActivity(a);
   save(); refreshLive(); renderCare();
   toast('마지막 ' + p.type + ' 기록을 취소했어요');
 }
@@ -2022,7 +2172,7 @@ async function handlePhoto(file) {
     const src = await shrinkImage(file, 900, 0.72);
     a.photos = a.photos || [];
     a.photos.push(src);
-    a.updatedAt = Date.now();
+    markWalkActivity(a);
     prunePhotos();
     save(); refreshLive();
     toast('📷 사진 추가!');
@@ -2401,6 +2551,7 @@ function addSnack(name, kcal, meta) {
   }
   S.snacks.push(rec);
   S.snacks = S.snacks.slice(-2000);
+  markWalkActivity(S.activeWalk);   /* 산책 중 간식도 활동으로 인정 */
   save(); renderSnack();
   toast('🍠 ' + n + (rec.fracLabel ? ' ' + rec.fracLabel : '') + (rec.kcal ? ' · ' + kcalFmt(rec.kcal) + 'kcal' : '') + ' · ' + meLabel());
 }
@@ -2923,6 +3074,8 @@ async function syncNow(manual) {
     if (remote) {
       const before = S.walks.length + S.care.length + S.snacks.length;
       S = mergeStates(S, remote);
+      /* 다른 폰에서 되살아난 옛 '산책 중'도 병합 뒤에 바로 30분 규칙으로 정리 */
+      try { autoEndIdleWalk('sync'); } catch (e) { }
       const after = S.walks.length + S.care.length + S.snacks.length;
       if (after !== before) toast('가족 기록 ' + (after - before) + '건을 받았어요');
     }
@@ -3409,7 +3562,8 @@ document.addEventListener('click', e => {
       if (p && p.careId) { markDeleted(p.careId); S.care = (S.care || []).filter(r => r.id !== p.careId); }
       markDeleted(id);
       a.poops = a.poops.filter(p2 => p2.id !== id);
-      a.updatedAt = Date.now(); save(); refreshLive(); renderCare();
+      markWalkActivity(a);
+      save(); refreshLive(); renderCare();
     }
   }
   else if (act === 'map-walk') openWalkMap(id);
@@ -3500,12 +3654,12 @@ document.addEventListener('change', e => {
   }
 });
 
-/* --- 1초 틱: 타이머 · 배너 --- */
+/* --- 1초 틱: 타이머 · 배너 · 30분 정체 자동 종료 --- */
 setInterval(() => {
-  if (S.activeWalk) {
-    if (currentTab === 'walk') refreshLive();
-    renderStatus();
-  }
+  if (!S.activeWalk) return;
+  if (isIdleWalk(S.activeWalk)) { autoEndIdleWalk('tick'); return; }
+  if (currentTab === 'walk') refreshLive();
+  renderStatus();
 }, 1000);
 
 /* --- 자동 동기화 --- */
@@ -3515,6 +3669,11 @@ setInterval(() => {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && webhook && Date.now() - lastSync > 20000) requestSync(false);
 });
+/* 화면을 껐다 다시 켜거나(백그라운드 타이머 제한) 홈 화면 앱으로 다시 열 때도 30분 규칙을 확인 */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') autoEndIdleWalk('visible');
+});
+window.addEventListener('pageshow', () => autoEndIdleWalk('pageshow'));
 
 /* --- 시작 --- */
 function openMemberPicker() {
@@ -3550,6 +3709,8 @@ on('#modalBody', 'click', e => {
   /* 어떤 단계가 실패해도 다음 단계와 화면은 계속 진행되게 단계별로 감쌉니다 */
   const step = fn => { try { fn(); } catch (e) { (window.YK_BOOT_ERRS = window.YK_BOOT_ERRS || []).push(String((e && e.message) || e)); } };
   step(applyZoom);
+  /* 앱을 다시 열었을 때: 30분 넘게 움직임이 없던 산책을 '마지막 움직인 시각'으로 먼저 정리 */
+  step(() => autoEndIdleWalk('boot'));
   step(() => { if (linkSavedWalksToCare()) save({ noPush: false }); });
   step(renderAll);
   step(() => renderSnackDb(''));
