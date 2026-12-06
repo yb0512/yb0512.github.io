@@ -793,7 +793,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
         </ol>
         <button class="btn btn-ghost" id="copyScript" style="margin-top:.6rem">📜 Apps Script 코드 복사</button>
       </details>
-      <p class="hint">동기화가 켜져 있어요. 산책 기록·케어·간식·백신·체중이 가족 폰에 함께 보여요. 사진은 용량 때문에 <b>찍은 폰에만</b> 저장돼요. 주소 칸을 지우면 동기화를 끌 수 있어요.</p>
+      <p class="hint" id="syncHint">동기화가 켜져 있어요. 산책 기록·케어·간식·백신·체중이 가족 폰에 함께 보여요. 사진은 용량 때문에 <b>찍은 폰에만</b> 저장돼요. 주소 칸을 지우면 동기화를 끌 수 있어요.</p>
     </div>
 
     <div class="card">
@@ -1011,6 +1011,10 @@ function loadState() {
     return true;
   });
   pruneWalkClosed(s);
+  if (isStaleWalk(s.activeWalk)) {
+    s.walkClosed[s.activeWalk.id] = Date.now();
+    s.activeWalk = null;
+  }
   normalizeKindergarten(s, d);
   return s;
 }
@@ -1031,6 +1035,9 @@ function pruneDeleted() {
   ks.sort((a, b) => (S.deleted[a] || 0) - (S.deleted[b] || 0));
   ks.slice(0, ks.length - 800).forEach(k => { delete S.deleted[k]; });
 }
+/* 6시간을 넘긴 '진행 중' 산책은 앱을 닫아 끊긴 기록으로 보고 자동으로 닫아요 */
+const WALK_MAX_MS = 6 * 3600e3;
+function isStaleWalk(a) { return !!(a && a.start && !a.end && (Date.now() - a.start > WALK_MAX_MS)); }
 function pruneWalkClosed(s) {
   const map = (s && s.walkClosed) || {};
   const ks = Object.keys(map);
@@ -1129,8 +1136,11 @@ function mergeStates(local, remote) {
   out.walkClosed = wc;
   pruneWalkClosed(out);
   let la = out.activeWalk;
+  if (la && isStaleWalk(la)) { wc[la.id] = Date.now(); la = null; }
   if (la && (del[la.id] || wc[la.id])) la = null;
-  const ra = (remote.activeWalk && !del[remote.activeWalk.id] && !wc[remote.activeWalk.id]) ? remote.activeWalk : null;
+  const ra0 = remote.activeWalk;
+  if (ra0 && isStaleWalk(ra0)) wc[ra0.id] = Date.now();
+  const ra = (ra0 && !del[ra0.id] && !wc[ra0.id]) ? ra0 : null;
   out.activeWalk = la;
   if (!la) out.activeWalk = ra || null;
   else if (ra && ra.id !== la.id) {
@@ -2173,6 +2183,8 @@ function renderSettings() {
   $('#stWeights').textContent = S.weights.length + '건';
   $('#stPhotos').textContent = allPhotos().length + '장';
   $('#stSync').textContent = lastSync ? hm(lastSync) : '–';
+  const hint = $('#syncHint');
+  if (hint) hint.style.display = webhook ? '' : 'none';
   if (!webhook) setSyncStatus('동기화를 껐어요. 기록은 이 폰에만 저장돼요.');
   else if (lastSyncErr) setSyncStatus(lastSyncErr, 'err');
   else if (lastSync) setSyncStatus('마지막 동기화 ' + hm(lastSync) + (usingDefaultSync() ? ' · 가족 자동 연결 중' : ''), 'ok');
