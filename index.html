@@ -164,6 +164,7 @@ details.kg-set>summary .sub{font-size:.84rem;font-weight:700;color:var(--muted)}
 .snack-row:last-child{border-bottom:0}
 .snack-l{flex:1;min-width:0;display:flex;align-items:center;gap:.35rem}
 .snack-nm{font-size:.95rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snack-fr{font-size:.72rem;font-weight:900;color:#B14A1A;background:var(--accent-soft);border-radius:.4rem;padding:.04rem .3rem;margin-left:.15rem}
 .snack-tm{font-size:.74rem;color:var(--muted);font-weight:700;flex:none}
 .snack-r{display:flex;align-items:center;gap:.2rem;flex:none}
 .snack-r .u{font-size:.78rem;font-weight:800;color:#6F6157}
@@ -196,6 +197,11 @@ details.kg-set>summary .sub{font-size:.84rem;font-weight:700;color:var(--muted)}
 .db-add{background:var(--accent-soft);color:#B14A1A}
 .db-star{background:#FFF6DA;color:#8A6300}
 .db-empty{font-size:.9rem;color:var(--muted);margin-top:.5rem;line-height:1.4}
+.db-grade{display:inline-block;margin-top:.18rem;font-size:.68rem;font-weight:900;border-radius:.4rem;padding:.06rem .35rem}
+.db-grade.red{background:#FDECEC;color:#B02727}
+.db-grade.orange{background:#FFF0E0;color:#A85A10}
+.db-grade.yellow{background:#FFF6D6;color:#8A6300}
+.db-grade.green{background:#E7F5EC;color:#20693F}
 
 /* ===== 지도 잠금 ===== */
 .map-lock{position:absolute;top:.55rem;right:.55rem;z-index:600;border:0;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.2);padding:.45rem .75rem;font-size:.82rem;font-weight:900;color:#6F6157;min-height:2.3rem}
@@ -345,19 +351,73 @@ details ol{margin:.6rem 0 0;padding-left:1.2rem;font-size:.9rem;color:#5C4F46;li
 details ol li{margin-bottom:.3rem}
 code.small{font-size:.82rem;word-break:break-all}
 
+/* ===== 담당자 고정(기기 저장) ===== */
+.me-pin{display:flex;align-items:center;gap:.5rem;margin-top:.45rem;background:#FFF3E9;border:1px solid #FFD9C7;border-radius:.8rem;padding:.3rem .35rem .3rem .7rem}
+.me-pin .t{flex:1;min-width:0;font-size:.86rem;font-weight:800;color:#8F3A10;line-height:1.3}
+.me-pin button{border:0;border-radius:999px;background:#fff;color:#B14A1A;font-size:.82rem;font-weight:900;padding:.42rem .7rem;min-height:2.2rem;white-space:nowrap;flex:none;box-shadow:0 1px 4px rgba(176,120,80,.16)}
+.me-pin.saved{background:var(--ok-soft);border-color:#CDE9D8}
+.me-pin.saved .t{color:#20693F}
+
+/* ===== 고정 간식 · 분수 버튼 ===== */
+.fx-list{display:flex;flex-direction:column;gap:.55rem;margin-top:.2rem}
+.fx-snack{border:1px solid var(--line);border-radius:.95rem;padding:.55rem .6rem .5rem;background:#FFFDFB}
+.fx-top{display:flex;align-items:center;gap:.4rem}
+.fx-name{flex:1;min-width:0;border:0;background:none;text-align:left;padding:0;display:flex;flex-direction:column;gap:.1rem}
+.fx-name b{font-size:.98rem;font-weight:900;display:flex;align-items:center;gap:.28rem;flex-wrap:wrap}
+.fx-name small{font-size:.78rem;font-weight:700;color:var(--muted)}
+.fx-badge{font-size:.7rem;font-weight:900;background:var(--accent-soft);color:#B14A1A;border-radius:999px;padding:.08rem .4rem;flex:none}
+.fx-edit{border:1px solid var(--line);background:#fff;border-radius:.6rem;min-width:2.2rem;min-height:2.2rem;font-size:.9rem;flex:none}
+.fx-fracs{display:grid;grid-template-columns:repeat(5,1fr);gap:.3rem;margin-top:.45rem}
+.fx-f{position:relative;border:1.5px solid var(--line);background:#fff;border-radius:.7rem;padding:.32rem .1rem;font-size:.92rem;font-weight:900;min-height:2.6rem;line-height:1.1;color:#6F6157}
+.fx-f i{display:block;font-style:normal;font-size:.66rem;font-weight:800;color:var(--muted);margin-top:.1rem}
+.fx-f.on{border-color:#FFB890;background:var(--accent-soft);color:#B14A1A}
+.fx-f.on i{color:#C0602E}
+.fx-rec{font-size:.76rem;font-weight:700;color:var(--muted);margin-top:.3rem;line-height:1.35}
+
+/* ===== 먹어도 되나? ===== */
+.food-search input{width:100%;min-height:3.2rem;border:1.5px solid var(--line);border-radius:.95rem;padding:.55rem .8rem;background:#FFFDFB;font-weight:800;font-size:1.05rem}
+.food-search input:focus{outline:2px solid #FFC7AC;outline-offset:1px}
+.food-list{display:flex;flex-direction:column;gap:.5rem}
+.food-row{border:1px solid var(--line);border-left-width:.42rem;border-radius:.9rem;padding:.6rem .7rem;background:#fff}
+.food-row.red{border-left-color:#D33B3B;background:#FFF9F9}
+.food-row.orange{border-left-color:#E8842B;background:#FFFCF7}
+.food-row.yellow{border-left-color:#D9A400;background:#FFFDF3}
+.food-row.green{border-left-color:#2F8F5B;background:#F9FDFA}
+.food-top{display:flex;align-items:center;gap:.45rem}
+.food-top b{flex:1;min-width:0;font-size:1.02rem;font-weight:900}
+.food-badge{font-size:.76rem;font-weight:900;border-radius:.55rem;padding:.16rem .45rem;white-space:nowrap;flex:none}
+.food-badge.red{background:#FDECEC;color:#B02727}
+.food-badge.orange{background:#FFF0E0;color:#A85A10}
+.food-badge.yellow{background:#FFF6D6;color:#8A6300}
+.food-badge.green{background:#E7F5EC;color:#20693F}
+.food-meta{font-size:.82rem;font-weight:700;color:var(--muted);margin-top:.22rem;line-height:1.35}
+.food-note{font-size:.85rem;font-weight:700;color:#7A5A44;margin-top:.28rem;background:#FFF7F0;border-radius:.6rem;padding:.35rem .55rem;line-height:1.4}
+.food-x{border:0;background:#F5EDE5;color:#93837A;border-radius:999px;width:1.9rem;height:1.9rem;font-size:.78rem;font-weight:900;flex:none;padding:0}
+.food-empty{border:1.5px dashed #FFC7AC;border-radius:.95rem;background:#FFF7F0;padding:.85rem;text-align:center}
+.food-empty b{display:block;font-size:1rem;color:#B14A1A}
+.food-empty p{font-size:.87rem;color:#8A5A3A;font-weight:700;margin-top:.25rem}
+.food-empty button{margin-top:.6rem;border:0;border-radius:.8rem;background:var(--accent);color:#fff;font-weight:900;font-size:.95rem;padding:.6rem .9rem;min-height:2.8rem}
+.food-add{border-top:1px dashed var(--line);margin-top:.8rem;padding-top:.7rem}
+.food-add .grid2{margin-top:.45rem}
+.food-add input,.food-add select{width:100%;min-height:3rem;border:1.5px solid var(--line);border-radius:.8rem;padding:.45rem .6rem;background:#FFFDFB;font-weight:800}
+.map-legend{position:absolute;left:.55rem;bottom:.55rem;z-index:600;background:rgba(255,255,255,.95);border-radius:.7rem;padding:.28rem .55rem;font-size:.78rem;font-weight:900;color:#6F6157;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;gap:.4rem;align-items:center}
+.map-legend small{font-size:.68rem;font-weight:800;color:var(--muted)}
+.poop-mk{background:none;border:0}
+.poop-mk i{display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));font-style:normal}
+
 /* ===== 하단 탭 ===== */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:600;
-  display:grid;grid-template-columns:repeat(5,1fr);
+  display:grid;grid-template-columns:repeat(6,1fr);
   background:#fff;border-top:1px solid var(--line);
   padding:.35rem .2rem calc(.35rem + env(safe-area-inset-bottom));
   box-shadow:0 -3px 16px rgba(176,120,80,.10);
 }
 .tabbar button{
   border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:.1rem;
-  padding:.35rem 0;font-size:.76rem;font-weight:800;color:#A99A8E;min-height:3.4rem;
+  padding:.35rem 0;font-size:.7rem;font-weight:800;color:#A99A8E;min-height:3.4rem;letter-spacing:-.02em;
 }
-.tabbar button span{font-size:1.42rem;line-height:1.2}
+.tabbar button span{font-size:1.3rem;line-height:1.2}
 .tabbar button.active{color:var(--accent-d)}
 
 /* ===== 토스트/모달 ===== */
@@ -396,6 +456,10 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
     <button class="member" data-me="엄마">👩‍🦱 엄마</button>
     <button class="member" data-me="아빠">👨 아빠</button>
   </div>
+  <div class="me-pin" id="mePin">
+    <span class="t" id="mePinTxt">📌 이 기기 기본 담당자: 나(예분)</span>
+    <button id="meSaveBtn" type="button">이 기기 기본으로 저장</button>
+  </div>
   <div class="banner" id="statusBanner">오늘 기록을 불러오는 중…</div>
 </header>
 
@@ -431,7 +495,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
         <div><b id="livePoop">0</b><span>배변</span></div>
       </div>
       <div class="grid2">
-        <button class="btn btn-poop" data-poop="소변">💛 소변</button>
+        <button class="btn btn-poop" data-poop="소변">💧 소변</button>
         <button class="btn btn-poop" data-poop="대변">💩 대변</button>
       </div>
       <div id="stoolChooser" class="chooser hidden">
@@ -455,7 +519,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
       </div>
     </div>
 
-    <div class="map-wrap"><div id="walkMap"><div class="map-fallback">지도를 불러오는 중…</div></div><button class="map-lock" id="mapLockBtn" aria-pressed="false" title="지도를 움직이려면 잠금을 풀어주세요">🔒 지도 잠금</button></div>
+    <div class="map-wrap"><div id="walkMap"><div class="map-fallback">지도를 불러오는 중…</div></div><button class="map-lock" id="mapLockBtn" aria-pressed="false" title="지도를 움직이려면 잠금을 풀어주세요">🔒 지도 잠금</button><div class="map-legend" id="mapLegend">💧 소변 · 💩 대변 <small>배변 위치</small></div></div>
 
     <div class="card">
       <div class="card-title">🐾 최근 산책 <span class="sub" id="walkCount"></span></div>
@@ -543,12 +607,13 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
       <div class="bar" id="snackBar" style="margin-top:.45rem"><i style="width:0%"></i></div>
       <div class="hint" id="snackAllow" style="margin-top:.4rem">허용량 계산 중…</div>
       <div id="snackList" class="snack-list"></div>
-      <button class="snack-more" id="snackAddToggle" aria-expanded="false" aria-controls="snackAddPanel">＋ 간식 기록하기 <small>자주 먹는 간식 · 직접 입력 · 칼로리 찾기</small></button>
+      <div style="text-align:right;margin-top:.2rem"><button class="linkbtn" id="undoSnack" type="button">↩️ 마지막 간식 취소</button></div>
+      <button class="snack-more" id="snackAddToggle" aria-expanded="false" aria-controls="snackAddPanel">＋ 간식 기록하기 <small>고정 간식 6종 · 직접 입력 · 칼로리 찾기</small></button>
       <div id="snackAddPanel" class="hidden">
         <div class="snack-sec">
-          <div class="snack-sec-h"><span>⭐ 자주 먹는 간식 <span style="font-size:.8rem;font-weight:700;color:var(--muted)">누르면 바로 기록</span></span><button class="linkbtn" id="presetEditBtn">편집</button></div>
-          <div class="chips preset-chips" id="snackPresets"></div>
-          <p class="hint" style="margin-top:.5rem">kcal은 <b>1개·1조각 기준 대략값</b>이에요. 기록한 뒤 숫자를 눌러 실제 양으로 고칠 수 있어요. 맨 아래 <b>칼로리 찾기</b>에서 ⭐를 누르면 이 목록에 추가돼요.</p>
+          <div class="snack-sec-h"><span>⭐ 고정 간식 6종 <span style="font-size:.8rem;font-weight:700;color:var(--muted)">이름=기본량 · 분수 버튼으로 조절</span></span></div>
+          <div class="fx-list" id="snackPresets"></div>
+          <p class="hint" style="margin-top:.5rem">kcal은 <b>1개(1대) 기준</b>이고 버튼에는 그 분수의 환산 kcal가 적혀 있어요. 분수를 누르면 바로 기록돼요. 기본 추천량·기준 kcal는 각 줄의 <b>✏️</b>에서 고칠 수 있고, 고친 값은 엄마·아빠 폰에도 같이 저장돼요. (예콩이 2.7kg 기준 하루 간식 권장 15~19kcal)</p>
         </div>
         <div class="snack-sec">
           <div class="snack-sec-h"><span>✏️ 직접 입력</span></div>
@@ -573,7 +638,45 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
     </div>
   </section>
 
-  <!-- ============ 탭 3 건강 ============ -->
+  <!-- ============ 탭 3 먹어도 되나? ============ -->
+  <section id="tab-food" class="tab">
+    <div class="card">
+      <div class="card-title">🩺 먹어도 되나? <span class="sub">알레르기 검사지 기준</span></div>
+      <div class="food-search"><input id="foodQ" placeholder="음식 이름 검색 (예: 귤, 달걀, 소고기, 초콜릿)" enterkeyhint="search" autocomplete="off"></div>
+      <div class="chips" id="foodFilter" style="margin-top:.6rem">
+        <button data-grade="all" class="on">전체</button>
+        <button data-grade="red">🔴 절대금지</button>
+        <button data-grade="orange">🟠 위험</button>
+        <button data-grade="yellow">🟡 주의</button>
+        <button data-grade="green">🟢 안전</button>
+      </div>
+      <p class="hint">2024년(1세)·2025년(2세) 알레르기 검사지 수치 기준이라 <b>예콩이에게만</b> 맞춰요. 🔴 20 이상 / 🟠 15~19.99 / 🟡 11~14.99 / 🟢 11 미만. 포도·건포도·양파·파·마늘·초콜릿·자일리톨·마카다미아 같은 <b>강아지 공통 독성 식품</b>은 검사지 수치와 상관없이 🔴로 표시해요. 악어는 방장님 지정 절대금지예요. 검사지 수치 기반 <b>참고용</b>이라 안전을 보증하거나 수의사 진단을 대신하지 않아요.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔎 검색 결과 <span class="sub" id="foodCount"></span></div>
+      <p class="hint" id="foodSync" style="margin:-.25rem 0 .55rem"></p>
+      <div id="foodList" class="food-list"></div>
+      <div style="text-align:right;margin-top:.55rem"><button class="linkbtn" id="foodAddAlways" type="button">＋ 목록에 없는 음식 직접 추가</button></div>
+      <div id="foodAddWrap" class="food-add hidden">
+        <div class="snack-sec-h" style="margin-bottom:.35rem"><span>＋ 직접 추가하기</span><button class="linkbtn" id="foodAddCancel" type="button">닫기</button></div>
+        <input id="foodAddName" placeholder="음식 이름 (예: 오리고기 껍질)" autocomplete="off">
+        <div class="grid2">
+          <select id="foodAddGrade" aria-label="등급">
+            <option value="red">🔴 절대금지</option>
+            <option value="orange">🟠 위험</option>
+            <option value="yellow">🟡 주의</option>
+            <option value="green">🟢 안전</option>
+          </select>
+          <input id="foodAddScore" type="number" inputmode="decimal" step="0.01" placeholder="검사지 수치 (선택)">
+        </div>
+        <button class="btn btn-accent" data-act="food-add-save" style="margin-top:.5rem">저장하고 가족과 공유</button>
+        <p class="hint" style="margin-top:.4rem">저장하면 엄마·아빠 폰에도 같이 보여요. 나중에 줄 오른쪽 ✕로 지울 수 있어요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 탭 4 건강 ============ -->
   <section id="tab-health" class="tab">
     <div class="card">
       <div class="card-title">💉 심장사상충 <span class="sub">한 달마다</span></div>
@@ -835,6 +938,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
 <nav class="tabbar" id="tabbar">
   <button data-tab="walk" class="active"><span>🐾</span>산책</button>
   <button data-tab="care"><span>🍚</span>케어</button>
+  <button data-tab="food"><span>🩺</span>먹어도?</button>
   <button data-tab="health"><span>💉</span>건강</button>
   <button data-tab="place"><span>🏥</span>동네</button>
   <button data-tab="setting"><span>⚙️</span>설정</button>
@@ -933,18 +1037,21 @@ function toast(msg) {
 /* =========================================================
    2. 상태
    ========================================================= */
-/* ⭐ 자주 먹는 간식(프리셋) 기본값 — 사용자가 추가·삭제할 수 있어요 */
-function defaultPresets() {
+/* ⭐ 고정 간식 6종 — kcal은 '1개(1대) 기준'이고 frac은 기본 추천 분수
+   (Vooy 칼로리 검수 반영 · 예콩이 2.7kg 다이어트/관리 기준 하루 간식 15~19kcal)
+   브로콜리는 알레르기 🟠(15.86)이라 고정 간식에서 빼요. */
+const PRESET_V = 2;
+function fixedSnackPresets() {
   return [
-    { id: 'ps1', name: '프로덴 덴탈케어본(혼합야채)', short: '프로덴 덴탈', icon: '🦷', kcal: 49, unit: '1개', rec: '권장 1/3개', updatedAt: 1 },
-    { id: 'ps2', name: '골드로니 순살스틱(소고기)', short: '골드로니 스틱', icon: '🥩', kcal: 12, unit: '1스틱', rec: '권장 1스틱', updatedAt: 1 },
-    { id: 'ps3', name: '진짜육포 한우 미니', short: '진짜육포 미니', icon: '🥓', kcal: 5, unit: '1알', rec: '권장 2~3알', updatedAt: 1 },
-    { id: 'ps4', name: 'ZEAL 쇠고기 져키', short: 'ZEAL 져키', icon: '🍖', kcal: 19, unit: '1조각', rec: '권장 1/2~1조각', updatedAt: 1 },
-    { id: 'ps5', name: 'ZEAL 송아지 갈비뼈', short: 'ZEAL 갈비뼈', icon: '🦴', kcal: 65, unit: '1대', rec: '권장 1/4대', updatedAt: 1 },
-    { id: 'ps6', name: '바야 송아지 목뼈', short: '바야 목뼈', icon: '🦴', kcal: 45, unit: '1개', rec: '권장 1/3개', updatedAt: 1 },
-    { id: 'ps7', name: '삶은 브로콜리', short: '삶은 브로콜리', icon: '🥦', kcal: 3, unit: '1~2송이', rec: '권장 3~5송이', updatedAt: 1 }
+    { id: 'ps3', name: '펫프렌즈 진짜육포 한우 미니', short: '진짜육포 미니', icon: '🥓', kcal: 4, unit: '1알', frac: 1, rec: '하루 2~3알까지 · 1알 약 3~5kcal(무게 미확인)', updatedAt: 1 },
+    { id: 'ps4', name: 'ZEAL 쇠고기 져키', short: 'ZEAL 져키', icon: '🍖', kcal: 6, unit: '1조각', frac: 1, rec: '1조각 약 4~8kcal · 하루 3~4g(12~15kcal) 권장', updatedAt: 1 },
+    { id: 'ps1', name: '프로덴 플라그오프 미니(혼합야채)', short: '프로덴 덴탈', icon: '🦷', kcal: 48, unit: '1개', frac: 0.25, rec: '1/4개 ≈ 12kcal · 1/2개부터 하루 예산 초과', updatedAt: 1 },
+    { id: 'ps2', name: '골드로니 순살스틱(소고기)', short: '골드로니 스틱', icon: '🥩', kcal: 12, unit: '1스틱', frac: 0.5, rec: '1/2스틱 ≈ 6kcal · 1스틱이 하루 한도', updatedAt: 1 },
+    { id: 'ps5', name: 'ZEAL 송아지 갈비뼈', short: 'ZEAL 갈비뼈', icon: '🦴', kcal: 65, unit: '1대', frac: 0.25, rec: '1/4대 ≈ 16kcal · 3~5g 수준으로 제한, 삼킴 감독', updatedAt: 1 },
+    { id: 'ps6', name: '바야 동결건조 송아지 목뼈', short: '바야 목뼈', icon: '🦴', kcal: 45, unit: '1개', frac: 0.25, rec: '추정값 · 제품 뒷면 표기 확인 필요(✏️에서 수정)', updatedAt: 1 }
   ];
 }
+function defaultPresets() { return fixedSnackPresets(); }
 function freshState() {
   return {
     version: 1,
@@ -954,6 +1061,9 @@ function freshState() {
     /* 체중은 사용자가 직접 기록할 때만 생기게 (초기 더미값 없음) */
     weights: [],
     snackPresets: defaultPresets(),
+    /* '먹어도 되나?' 직접 추가한 음식 — 가족 동기화로 공유 */
+    allergyCustom: [],
+    presetV: PRESET_V,
     vaccines: [
       { id: 'v1', name: '종합백신 + 코로나장염', date: '2027-06-03', hospital: '수원 돌봄동물의료센터', updatedAt: 1 },
       { id: 'v2', name: '신종인플루엔자 + 기관지염', date: '2027-06-17', hospital: '수원 돌봄동물의료센터', updatedAt: 1 },
@@ -989,7 +1099,7 @@ function loadState() {
   if (!s || typeof s !== 'object') return freshState();
   const d = freshState();
   Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
-  ['walks', 'care', 'snacks', 'weights', 'vaccines', 'snackPresets'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  ['walks', 'care', 'snacks', 'weights', 'vaccines', 'snackPresets', 'allergyCustom'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
   if (!s.settings) s.settings = d.settings;
   if (!s.heartworm) s.heartworm = d.heartworm;
   if (!s.deleted || typeof s.deleted !== 'object' || Array.isArray(s.deleted)) s.deleted = {};
@@ -1001,8 +1111,34 @@ function loadState() {
     icon: String(ps.icon || '🍠').slice(0, 4),
     kcal: clamp(num(ps.kcal), 0, 900),
     unit: String(ps.unit || '').slice(0, 12),
-    rec: String(ps.rec || '').slice(0, 20),
+    frac: clamp(num(ps.frac) || 1, 0.1, 2),
+    rec: String(ps.rec || '').slice(0, 60),
     updatedAt: num(ps.updatedAt)
+  }));
+  /* 고정 간식 6종으로 한 번 개편(브로콜리 빼고 Vooy 검수 kcal·추천량 적용) */
+  if (num(s.presetV) !== PRESET_V) {
+    const fixed = fixedSnackPresets(), fixedIds = fixed.map(f => f.id), stamp = Date.now();
+    s.snackPresets.forEach(ps => { if (/브로콜리/.test(ps.name)) s.deleted[ps.id] = stamp; });
+    s.snackPresets = s.snackPresets.filter(ps => !s.deleted[ps.id]);
+    const byId = new Map(s.snackPresets.map(ps => [ps.id, ps]));
+    fixed.forEach(f => {
+      if (s.deleted[f.id]) { byId.delete(f.id); return; }
+      byId.set(f.id, Object.assign({}, f, { updatedAt: stamp }));
+    });
+    const order = fixedIds.concat(Array.from(byId.keys()).filter(id => fixedIds.indexOf(id) < 0));
+    s.snackPresets = order.map(id => byId.get(id)).filter(Boolean);
+    s.presetV = PRESET_V;
+  }
+  /* '먹어도 되나?' 가족 추가 음식 정리 (예전 키 foodExtra도 받아옴) */
+  if ((!Array.isArray(s.allergyCustom) || !s.allergyCustom.length) && Array.isArray(s.foodExtra)) s.allergyCustom = s.foodExtra;
+  s.allergyCustom = (s.allergyCustom || []).filter(f => f && f.id && !s.deleted[f.id]).map(f => ({
+    id: String(f.id),
+    n: String(f.n || f.name || '').slice(0, 40) || '음식',
+    g: ['red', 'orange', 'yellow', 'green'].indexOf(f.g || f.grade) >= 0 ? (f.g || f.grade) : 'yellow',
+    s: (f.s == null || f.s === '') ? null : clamp(num(f.s), 0, 200),
+    note: String(f.note || '').slice(0, 120),
+    by: String(f.by || f.createdBy || ''),
+    updatedAt: num(f.updatedAt)
   }));
   /* 예전 버전이 자동으로 넣던 샘플 체중(직접 기록이면 있는 ts가 없음)은 지우고 묘비를 남겨 다시 생기지 않게 */
   s.weights = s.weights.filter(w => {
@@ -1047,7 +1183,7 @@ function pruneWalkClosed(s) {
 }
 function applyTombstones() {
   if (!S.deleted) return S;
-  ['walks', 'care', 'snacks', 'weights', 'vaccines', 'snackPresets'].forEach(k => {
+  ['walks', 'care', 'snacks', 'weights', 'vaccines', 'snackPresets', 'allergyCustom'].forEach(k => {
     if (Array.isArray(S[k])) S[k] = S[k].filter(r => !(r && r.id && S.deleted[r.id]));
   });
   const a = S.activeWalk;
@@ -1098,7 +1234,7 @@ function mergeStates(local, remote) {
   Object.keys(rdel).forEach(k => { del[k] = Math.max(del[k] || 0, Number(rdel[k]) || 0); });
   out.deleted = del;
   if (!remote || typeof remote !== 'object') return out;
-  ['walks', 'care', 'snacks', 'weights', 'vaccines', 'snackPresets'].forEach(k => {
+  ['walks', 'care', 'snacks', 'weights', 'vaccines', 'snackPresets', 'allergyCustom'].forEach(k => {
     const map = new Map();
     (out[k] || []).forEach(r => { if (r && r.id && !del[r.id]) map.set(r.id, r); });
     (Array.isArray(remote[k]) ? remote[k] : []).forEach(r => {
@@ -1160,18 +1296,41 @@ function mergeStates(local, remote) {
 /* =========================================================
    3. 사용자(누가 기록 중인지) / 글씨 크기
    ========================================================= */
-let ME = localStorage.getItem(LS_ME) || '나';
-if (!['나', '엄마', '아빠'].includes(ME)) ME = '나';
+/* 담당자: ?who=(허용된 3개만) → 이 기기 저장값 → 기본 '나'
+   공유 링크(?who=)는 '이번 화면에서만' 적용하고 주소에서 지워요. 기기 저장은 아래 📌 버튼으로만.
+   전환 버튼으로 고르면 그 기기 기본 담당자로 자동 저장됩니다. */
+const WHO_OK = ['나', '엄마', '아빠'];
+const savedMe = () => { const v = localStorage.getItem(LS_ME); return WHO_OK.includes(v) ? v : ''; };
+let ME = savedMe() || '나';
+let meFromQuery = '';
+try {
+  const qWho = new URLSearchParams(location.search).get('who');
+  if (qWho && WHO_OK.includes(qWho)) { ME = qWho; meFromQuery = qWho; }
+} catch (e) { }
 const meLabel = () => (ME === '나' ? '나(예분)' : ME);
 
 function renderMembers() {
   $$('#memberBar .member').forEach(b => b.classList.toggle('on', b.dataset.me === ME));
-  $('#stMe').textContent = meLabel();
+  const st = $('#stMe'); if (st) st.textContent = meLabel();
+  const pin = $('#mePin'), txt = $('#mePinTxt'), btn = $('#meSaveBtn');
+  if (!pin || !txt || !btn) return;
+  const saved = savedMe();
+  if (saved === ME) {
+    pin.classList.add('saved');
+    txt.textContent = '✅ 이 기기 기본 담당자: ' + meLabel();
+    btn.classList.add('hidden');
+  } else {
+    pin.classList.remove('saved');
+    txt.textContent = (meFromQuery ? '🔗 공유 링크에서 ' : '📌 이 기기 기본은 ' + (saved ? (saved === '나' ? '나(예분)' : saved) : '설정 전') + ' · 지금 ') + meLabel() + ' 기록 중';
+    btn.textContent = '이 기기 기본으로 저장';
+    btn.classList.remove('hidden');
+  }
 }
 function setMe(m) {
-  ME = m; localStorage.setItem(LS_ME, m);
-  renderMembers(); renderCare(); renderStatus();
-  toast('이제 ' + meLabel() + ' 기록으로 저장돼요');
+  if (!WHO_OK.includes(m)) return;
+  ME = m; localStorage.setItem(LS_ME, m); meFromQuery = '';
+  renderMembers(); renderCare(); renderStatus(); renderWalk();
+  toast('이제 ' + meLabel() + ' 기록으로 저장돼요 · 이 기기 기본 담당자로도 저장했어요');
 }
 
 let ZOOMS = [1, 1.12, 1.25];
@@ -1199,6 +1358,7 @@ function switchTab(id) {
   $$('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
   window.scrollTo(0, 0);
   if (id === 'walk') { initWalkMap(); setTimeout(() => { if (walkMap) walkMap.invalidateSize(); }, 160); }
+  if (id === 'food') renderFood();
   if (id === 'health') setTimeout(drawWeightChart, 100);
   if (id === 'setting') renderSettings();
 }
@@ -1317,6 +1477,46 @@ function setMapLock(locked) {
   });
 }
 
+/* ===== 배변 마커(💧/💩) — zoomend에서만 크기 재계산 ===== */
+const POOP_BASE_ZOOM = 16;
+let livePoopMk = new Map(), modalPoopMk = new Map(), poopSig = '', poopGeoBusy = false;
+function poopSize(zoom) { return Math.round(clamp(26 * Math.pow(2, (zoom == null ? POOP_BASE_ZOOM : zoom) - POOP_BASE_ZOOM), 13, 48)); }
+function poopDivIcon(type, zoom) {
+  const s = poopSize(zoom);
+  return L.divIcon({
+    className: 'poop-mk',
+    html: '<i style="font-size:' + Math.round(s * 0.9) + 'px;line-height:' + s + 'px">' + (type === '소변' ? '💧' : '💩') + '</i>',
+    iconSize: [s, s], iconAnchor: [s / 2, s / 2], tooltipAnchor: [0, -s / 2]
+  });
+}
+function syncPoopMarkers(map, store, poops) {
+  if (!map) return;
+  const z = map.getZoom(), seen = new Set();
+  (poops || []).forEach(p => {
+    const g = p && p.geo;
+    if (!p || !p.id || !g || !isFinite(g.lat) || !isFinite(g.lng)) return;
+    seen.add(p.id);
+    let m = store.get(p.id);
+    if (!m) {
+      m = L.marker([g.lat, g.lng], { icon: poopDivIcon(p.type, z), keyboard: false, riseOnHover: true });
+      m._poopType = p.type;
+      m.bindTooltip((p.type === '소변' ? '💧 소변' : '💩 대변') + (p.stool ? ' · ' + p.stool : '') + ' · ' + hm(p.ts), { direction: 'top', offset: [0, -4] });
+      m.addTo(map);
+      store.set(p.id, m);
+    } else {
+      m._poopType = p.type;
+      m.setLatLng([g.lat, g.lng]);
+      m.setIcon(poopDivIcon(p.type, z));
+    }
+  });
+  store.forEach((m, id) => { if (!seen.has(id)) { try { map.removeLayer(m); } catch (e) { } store.delete(id); } });
+}
+function rescalePoopMarkers(map, store) {
+  if (!map) return;
+  const z = map.getZoom();
+  store.forEach(m => { try { m.setIcon(poopDivIcon(m._poopType || '소변', z)); } catch (e) { } });
+}
+
 function initWalkMap() {
   if (walkMap) return;
   const box = $('#walkMap');
@@ -1340,6 +1540,7 @@ function initWalkMap() {
     walkLine = L.polyline([], { color: '#FF7043', weight: 6, opacity: .9, lineJoin: 'round' }).addTo(walkMap);
     locMarker = L.circleMarker(c, { radius: 6, color: '#2F8F5B', fillColor: '#2F8F5B', fillOpacity: .9, weight: 2 }).addTo(walkMap);
     walkMarker = L.circleMarker(c, { radius: 8, color: '#fff', fillColor: '#FF7043', fillOpacity: 1, weight: 3 }).addTo(walkMap);
+    walkMap.on('zoomend', () => rescalePoopMarkers(walkMap, livePoopMk));
     setTimeout(() => walkMap && walkMap.invalidateSize(), 200);
   } catch (e) {
     if (box) box.innerHTML = '<div class="map-fallback">지도를 그리지 못했어요. 기록은 정상 저장됩니다.</div>';
@@ -1407,6 +1608,12 @@ function updateLiveMap() {
   const last = pts.length ? pts[pts.length - 1] : (lastPos ? [lastPos.lat, lastPos.lng] : null);
   if (last && walkMarker) walkMarker.setLatLng(last);
   if (a && pts.length === 1) walkMap.setView(pts[0], 17);
+  /* 배변 마커 — 기록이 바뀔 때만 다시 그림 */
+  const sig = ((a && a.poops) || []).map(p => p.id + (p.geo ? '1' : '0')).join(',');
+  if (sig !== poopSig) {
+    poopSig = sig;
+    syncPoopMarkers(walkMap, livePoopMk, (a && a.poops) || []);
+  }
 }
 
 function startWalk() {
@@ -1472,16 +1679,42 @@ function discardWalk() {
   toast('산책을 지웠어요');
 }
 
+/* 기록 먼저, 좌표는 바로(마지막 GPS) + 한 번 더 정확히(1회 측정)
+   GPS가 없거나 거부돼도 기록·동기화는 그대로 저장돼요. */
 function addPoop(type, stool) {
   const a = S.activeWalk;
   if (!a) { toast('산책 중에만 기록할 수 있어요'); return; }
   a.poops = a.poops || [];
-  const p = { id: uid(), type: type, stool: stool || '', ts: Date.now(), by: ME };
+  const p = { id: uid(), type: type, stool: stool || '', ts: Date.now(), by: ME, deviceId: DEVICE };
+  const near = lastPos || (a.coords && a.coords.length ? { lat: a.coords[a.coords.length - 1][0], lng: a.coords[a.coords.length - 1][1], acc: 0 } : null);
+  if (near && isFinite(near.lat) && isFinite(near.lng)) p.geo = { lat: near.lat, lng: near.lng, acc: near.acc || 0, at: Date.now(), src: 'last' };
   a.poops.push(p);
   a.updatedAt = Date.now();
   const rec = linkPoopToCare(p);
   save(); refreshLive(); if (rec) renderCare();
-  toast(type === '소변' ? '💛 소변 기록! (오늘의 케어에도 담았어요)' : '💩 대변 기록! (오늘의 케어에도 담았어요)');
+  const kk = type === '소변' ? '💧' : '💩';
+  toast(kk + ' ' + type + ' 기록! (오늘의 케어에도 담았어요' + (p.geo ? ' · 지도에 위치 표시' : ' · 위치는 아직 없음') + ')');
+  poopGeoFix(p.id);
+}
+/* 버튼을 누른 순간의 위치를 한 번만 정확히 측정해 그 기록에 붙임(연속추적 안 함) */
+function poopGeoFix(id) {
+  if (poopGeoBusy || !navigator.geolocation) return;
+  poopGeoBusy = true;
+  try {
+    navigator.geolocation.getCurrentPosition(pos => {
+      poopGeoBusy = false;
+      const a = S.activeWalk;
+      const p = a && (a.poops || []).find(x => x.id === id);
+      if (!p) return;
+      const lat = pos.coords.latitude, lng = pos.coords.longitude;
+      p.geo = { lat: lat, lng: lng, acc: pos.coords.accuracy || 0, at: Date.now(), src: 'fix' };
+      lastPos = { lat: lat, lng: lng, acc: pos.coords.accuracy || 0 };
+      a.updatedAt = Date.now();
+      save();
+      if (currentTab === 'walk') { updateLiveMap(); refreshLive(); }
+      toast('📍 배변 위치를 지도에 찍었어요');
+    }, () => { poopGeoBusy = false; }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 });
+  } catch (e) { poopGeoBusy = false; }
 }
 
 /* 산책 중 배변 → 오늘의 케어(소변/대변)에 같은 사람·시간으로 자동 기록 (중복 방지) */
@@ -1546,11 +1779,11 @@ function refreshLive() {
   const mins = (Date.now() - a.start) / 60000;
   $('#livePace').textContent = km > 0.02 ? (mins / km).toFixed(1) : '–';
   $('#livePoop').textContent = (a.poops || []).length;
-  const sig = (a.poops || []).map(p => p.id + p.type + p.stool).join(',') + '|' + (a.photos || []).join('').length + '|' + (a.photos || []).length;
+  const sig = (a.poops || []).map(p => p.id + p.type + p.stool + (p.geo ? 'g' : '')).join(',') + '|' + (a.photos || []).join('').length + '|' + (a.photos || []).length;
   if (liveSig !== sig) {
     liveSig = sig;
     $('#livePoopList').innerHTML = (a.poops || []).map(p =>
-      '<button class="poop-chip" data-act="undo-poop-id" data-id="' + p.id + '">' + (p.type === '소변' ? '💛' : '💩') + ' ' + p.type + (p.stool ? '·' + p.stool : '') + ' ✕</button>'
+      '<button class="poop-chip" data-act="undo-poop-id" data-id="' + p.id + '" title="' + (p.geo ? '지도에 위치 표시됨' : '위치 없이 저장됨') + '">' + (p.type === '소변' ? '💧' : '💩') + ' ' + p.type + (p.stool ? '·' + p.stool : '') + (p.geo ? ' 📍' : '') + ' ✕</button>'
     ).join('');
     $('#livePhotos').innerHTML = (a.photos || []).map((src, i) =>
       '<img src="' + src + '" data-act="view-photo" data-i="' + i + '" alt="산책 사진">'
@@ -1580,7 +1813,7 @@ function renderWalk() {
       '<div class="walk-nums">' +
       '<span><b>' + ((w.distanceM || 0) / 1000).toFixed(2) + '</b> km</span>' +
       '<span><b>' + fmtDurKo((w.end || w.start) - w.start) + '</b></span>' +
-      '<span>' + (poopS ? '💛 ' + poopS + ' ' : '') + (poopB.length ? '💩 ' + poopB.length + (stoolTxt.length ? '(' + esc(stoolTxt.join('/')) + ')' : '') : '') + '</span>' +
+      '<span>' + (poopS ? '💧 ' + poopS + ' ' : '') + (poopB.length ? '💩 ' + poopB.length + (stoolTxt.length ? '(' + esc(stoolTxt.join('/')) + ')' : '') : '') + '</span>' +
       '</div>' +
       ((w.photos || []).length ? '<div class="thumbs">' + w.photos.map((src, i) => '<img src="' + src + '" data-act="view-wphoto" data-id="' + w.id + '" data-i="' + i + '" alt="산책 사진">').join('') + '</div>' : '') +
       '<div class="walk-acts">' +
@@ -1657,6 +1890,7 @@ function openModal(html) {
 function closeModal() {
   $('#modal').classList.add('hidden');
   if (modalMapObj) { try { modalMapObj.remove(); } catch (e) { } modalMapObj = null; }
+  modalPoopMk = new Map();
 }
 function openWalkMap(id) {
   const w = S.walks.find(x => x.id === id);
@@ -1667,18 +1901,27 @@ function openWalkMap(id) {
   setTimeout(() => {
     const box = $('#modalMap');
     if (!box) return;
-    if (typeof L === 'undefined' || !(w.coords || []).length) {
-      box.innerHTML = '<div class="map-fallback">' + (typeof L === 'undefined' ? '지도를 못 불러왔어요' : '이 산책은 경로가 기록되지 않았어요') + '</div>';
+    const poopPts = (w.poops || []).filter(p => p && p.geo).map(p => [p.geo.lat, p.geo.lng]);
+    if (typeof L === 'undefined' || (!(w.coords || []).length && !poopPts.length)) {
+      box.innerHTML = '<div class="map-fallback">' + (typeof L === 'undefined' ? '지도를 못 불러왔어요' : '이 산책은 경로·배변 위치가 기록되지 않았어요') + '</div>';
       return;
     }
     try {
       modalMapObj = L.map('modalMap');
+      modalPoopMk = new Map();
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(modalMapObj);
-      const latlngs = w.coords.map(c => [c[0], c[1]]);
-      const line = L.polyline(latlngs, { color: '#FF7043', weight: 5 }).addTo(modalMapObj);
-      L.circleMarker(latlngs[0], { radius: 8, color: '#fff', weight: 3, fillColor: '#2F8F5B', fillOpacity: 1 }).addTo(modalMapObj).bindTooltip('출발');
-      L.circleMarker(latlngs[latlngs.length - 1], { radius: 8, color: '#fff', weight: 3, fillColor: '#D33B3B', fillOpacity: 1 }).addTo(modalMapObj).bindTooltip('도착');
-      modalMapObj.fitBounds(line.getBounds().pad(0.2));
+      const latlngs = (w.coords || []).map(c => [c[0], c[1]]);
+      let line = null;
+      if (latlngs.length) {
+        line = L.polyline(latlngs, { color: '#FF7043', weight: 5 }).addTo(modalMapObj);
+        L.circleMarker(latlngs[0], { radius: 8, color: '#fff', weight: 3, fillColor: '#2F8F5B', fillOpacity: 1 }).addTo(modalMapObj).bindTooltip('출발');
+        L.circleMarker(latlngs[latlngs.length - 1], { radius: 8, color: '#fff', weight: 3, fillColor: '#D33B3B', fillOpacity: 1 }).addTo(modalMapObj).bindTooltip('도착');
+      }
+      syncPoopMarkers(modalMapObj, modalPoopMk, w.poops || []);
+      modalMapObj.on('zoomend', () => rescalePoopMarkers(modalMapObj, modalPoopMk));
+      const all = latlngs.concat(poopPts);
+      if (line && latlngs.length > 1) modalMapObj.fitBounds(line.getBounds().pad(0.2));
+      else modalMapObj.setView(all[0], 17);
       setTimeout(() => modalMapObj && modalMapObj.invalidateSize(), 160);
     } catch (e) { box.innerHTML = '<div class="map-fallback">지도를 그리지 못했어요</div>'; }
   }, 120);
@@ -1757,9 +2000,11 @@ function renderSnackDb(q) {
   const items = SNACK_DB.filter(x => x.n.indexOf(key) >= 0 || x.c.indexOf(key) >= 0);
   box.innerHTML = items.length ? items.map(x => {
     const kcal = Math.round(x.k * snackPortion * 10) / 10;
+    const gr = gradeForName(x.n);
     return '<div class="db-row">' +
       '<span class="db-n">' + x.i + ' ' + esc(x.n) +
-      '<small>' + esc(x.u) + ' · ~' + kcal + 'kcal' + (x.r ? ' · ' + esc(x.r) : '') + '</small></span>' +
+      '<small>' + esc(x.u) + ' · ~' + kcal + 'kcal' + (x.r ? ' · ' + esc(x.r) : '') + '</small>' +
+      (gr ? '<span class="db-grade ' + gr.g + '">' + FOOD_GS[gr.g] + '</span>' : '') + '</span>'
       '<button class="db-add" data-act="db-add" data-db="' + esc(x.n) + '">＋ 오늘</button>' +
       '<button class="db-star" data-act="db-star" data-db="' + esc(x.n) + '" aria-label="자주 먹는 간식에 추가">⭐</button>' +
       '</div>';
@@ -1879,28 +2124,71 @@ function delCare(id) {
   save(); renderCare();
 }
 
-let snackPresetEdit = false;
+/* ===== 고정 간식: 기본 추천량 1탭 + 분수 버튼(¼ ⅓ ½ 1 2) ===== */
+const FRACS = [{ v: 0.25, l: '¼' }, { v: 1 / 3, l: '⅓' }, { v: 0.5, l: '½' }, { v: 1, l: '1' }, { v: 2, l: '2' }];
+let peFracPick = null;
+function nearFrac(v) {
+  const n = num(v) || 1;
+  return FRACS.reduce((b, f) => (Math.abs(f.v - n) < Math.abs(b.v - n) ? f : b), FRACS[0]);
+}
+function unitWord(ps) { return String((ps && ps.unit) || '개').replace(/^1\s*/, '') || '개'; }
+function kcalFmt(k) { const n = Math.round((num(k) || 0) * 10) / 10; return (n % 1 === 0 ? n : n.toFixed(1)); }
 function renderSnackPresets() {
   const box = $('#snackPresets');
   if (!box) return;
   const list = S.snackPresets || [];
-  box.innerHTML = list.length ? list.map(ps =>
-    '<button class="preset-chip' + (snackPresetEdit ? ' edit' : '') + '" data-snack="' + esc(ps.name) + '" data-kcal="' + num(ps.kcal) + '" title="' + esc(ps.name + (ps.unit ? ' · ' + ps.unit : '') + ' ~' + num(ps.kcal) + 'kcal' + (ps.rec ? ' · ' + ps.rec : '')) + '">' +
-      '<span>' + esc(ps.icon || '🍠') + '</span><span>' + esc(ps.short || ps.name) + '</span><span class="pk">' + num(ps.kcal) + '</span>' +
-      (snackPresetEdit ? '<span class="pdel" data-act="del-preset" data-id="' + esc(ps.id) + '" role="button" aria-label="자주 먹는 간식에서 빼기">✕</span>' : '') +
-    '</button>'
-  ).join('') : '<p class="empty">자주 먹는 간식이 없어요. 아래 칼로리 찾기에서 ⭐를 눌러 추가해 보세요.</p>';
-  const btn = $('#presetEditBtn');
-  if (btn) btn.textContent = snackPresetEdit ? '완료' : '편집';
+  box.innerHTML = list.length ? list.map(ps => {
+    const base = num(ps.kcal) || 0, def = nearFrac(ps.frac), word = unitWord(ps);
+    return '<div class="fx-snack">' +
+      '<div class="fx-top">' +
+        '<button class="fx-name" type="button" data-act="preset-add" data-id="' + esc(ps.id) + '" data-frac="' + def.v + '">' +
+          '<b>' + esc(ps.icon || '🍠') + ' ' + esc(ps.short || ps.name) + ' <span class="fx-badge">기본 ' + def.l + word + ' · ' + kcalFmt(base * def.v) + 'kcal</span></b>' +
+          '<small>1' + word + ' 기준 ' + kcalFmt(base) + 'kcal' + (ps.rec ? ' · ' + esc(ps.rec) : '') + '</small>' +
+        '</button>' +
+        '<button class="fx-edit" type="button" data-act="preset-edit" data-id="' + esc(ps.id) + '" aria-label="' + esc(ps.name) + ' 기본값 편집">✏️</button>' +
+      '</div>' +
+      '<div class="fx-fracs">' + FRACS.map(f =>
+        '<button class="fx-f' + (f.v === def.v ? ' on' : '') + '" type="button" data-act="preset-add" data-id="' + esc(ps.id) + '" data-frac="' + f.v + '">' + f.l + '<i>' + kcalFmt(base * f.v) + '</i></button>'
+      ).join('') + '</div>' +
+    '</div>';
+  }).join('') : '<p class="empty">고정 간식이 없어요. 아래 칼로리 찾기에서 ⭐를 눌러 추가해 보세요.</p>';
 }
-function delPreset(id) {
+function addSnackPreset(id, frac) {
   const ps = (S.snackPresets || []).find(x => x.id === id);
   if (!ps) return;
-  if (!confirm('‘' + ps.name + '’을(를) 자주 먹는 간식에서 뺄까요? 오늘 기록은 그대로 남아요.')) return;
-  markDeleted(id);
-  S.snackPresets = S.snackPresets.filter(x => x.id !== id);
-  save(); renderSnack();
-  toast('자주 먹는 간식에서 뺐어요');
+  const f = nearFrac(frac == null ? ps.frac : frac);
+  const base = num(ps.kcal) || 0, word = unitWord(ps);
+  addSnack(ps.name, Math.round(base * f.v * 10) / 10, { snackId: ps.id, fraction: f.v, baseKcal: base, fracLabel: f.l + word });
+}
+function openPresetEdit(id) {
+  const ps = (S.snackPresets || []).find(x => x.id === id);
+  if (!ps) return;
+  const word = unitWord(ps), def = nearFrac(ps.frac), base = num(ps.kcal) || 0;
+  peFracPick = def.v;
+  openModal('<div class="modal-title">✏️ ' + esc(ps.short || ps.name) + ' 기본값 편집</div>' +
+    '<label class="field">표시 이름<input id="peShort" maxlength="20" value="' + esc(ps.short || ps.name) + '"></label>' +
+    '<label class="field" style="margin-top:.55rem">1' + word + ' 기준 kcal<input id="peKcal" type="number" step="0.1" min="0" max="900" inputmode="decimal" value="' + kcalFmt(base) + '"></label>' +
+    '<div class="kg-sub">기본 추천 급여량(탭하면 바로 기록되는 양)</div>' +
+    '<div class="chips" id="peFrac">' + FRACS.map(f =>
+      '<button type="button" data-pefrac="' + f.v + '" class="' + (f.v === def.v ? 'on' : '') + '">' + f.l + word + ' · ' + kcalFmt(base * f.v) + 'kcal</button>'
+    ).join('') + '</div>' +
+    '<label class="field" style="margin-top:.7rem">메모 (선택)<input id="peRec" maxlength="60" value="' + esc(ps.rec || '') + '"></label>' +
+    '<p class="hint">여기서 고친 값은 이 폰과 엄마·아빠 폰에 같이 저장되고, 이미 기록된 과거 간식 kcal는 바뀌지 않아요.</p>' +
+    '<button class="btn btn-accent" style="margin-top:.7rem" data-act="preset-save" data-id="' + esc(ps.id) + '">저장</button>');
+}
+function savePreset(id) {
+  const ps = (S.snackPresets || []).find(x => x.id === id);
+  if (!ps) return;
+  const short = String((($('#peShort') || {}).value) || '').trim().slice(0, 20);
+  const base = clamp(num((($('#peKcal') || {}).value)), 0, 900);
+  const rec = String((($('#peRec') || {}).value) || '').trim().slice(0, 60);
+  if (short) ps.short = short;
+  ps.kcal = base;
+  ps.frac = nearFrac(peFracPick == null ? ps.frac : peFracPick).v;
+  ps.rec = rec;
+  ps.updatedAt = Date.now();
+  save(); renderSnack(); closeModal();
+  toast('✏️ ' + ps.short + ' 기본값을 저장했어요');
 }
 function renderSnack() {
   const today = todayKey();
@@ -1920,7 +2208,7 @@ function renderSnack() {
   if (box) box.innerHTML = list.length ? list.map(s =>
     '<div class="snack-row">' +
       '<div class="snack-l">' + whoTag(s.by) +
-        '<b class="snack-nm">' + (s.name ? esc(s.name) : '간식') + '</b>' +
+        '<b class="snack-nm">' + (s.name ? esc(s.name) : '간식') + (s.fracLabel ? ' <span class="snack-fr">' + esc(s.fracLabel) + '</span>' : '') + '</b>' +
         '<span class="snack-tm">' + hm(s.ts) + '</span></div>' +
       '<div class="snack-r">' +
         '<input class="snack-kcal-in" data-act="snack-kcal" data-id="' + s.id + '" type="number" inputmode="numeric" value="' + (num(s.kcal) > 0 ? num(s.kcal) : '') + '" placeholder="kcal" aria-label="' + esc((s.name || '간식') + ' kcal') + '">' +
@@ -1932,13 +2220,31 @@ function renderSnack() {
   renderSnackPresets();
   renderDailyIntake();
 }
-function addSnack(name, kcal) {
+function addSnack(name, kcal, meta) {
   const n = (name || '').trim();
   if (!n) { toast('간식 이름을 넣어주세요'); return; }
-  S.snacks.push({ id: uid(), date: todayKey(), name: n, kcal: (num(kcal) > 0 ? num(kcal) : null), by: ME, ts: Date.now(), updatedAt: Date.now() });
+  const k = num(kcal);
+  const rec = { id: uid(), date: todayKey(), name: n, kcal: (k > 0 ? Math.round(k * 10) / 10 : null), by: ME, ts: Date.now(), updatedAt: Date.now() };
+  if (meta && typeof meta === 'object') {
+    if (meta.snackId) rec.snackId = meta.snackId;
+    if (meta.fraction) rec.fraction = meta.fraction;
+    if (meta.baseKcal != null) rec.baseKcal = meta.baseKcal;
+    if (meta.fracLabel) rec.fracLabel = meta.fracLabel;
+  }
+  S.snacks.push(rec);
   S.snacks = S.snacks.slice(-2000);
   save(); renderSnack();
-  toast('🍠 ' + n + ' 기록 · ' + meLabel());
+  toast('🍠 ' + n + (rec.fracLabel ? ' ' + rec.fracLabel : '') + (rec.kcal ? ' · ' + kcalFmt(rec.kcal) + 'kcal' : '') + ' · ' + meLabel());
+}
+function undoLastSnack() {
+  const today = todayKey();
+  const list = S.snacks.filter(s => s.date === today).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  if (!list.length) { toast('취소할 간식 기록이 없어요'); return; }
+  const s = list[list.length - 1];
+  markDeleted(s.id);
+  S.snacks = S.snacks.filter(x => x.id !== s.id);
+  save(); renderSnack();
+  toast('↩️ 마지막 간식(' + (s.name || '간식') + ') 기록을 취소했어요');
 }
 
 /* =========================================================
@@ -2071,6 +2377,238 @@ function kgDelItem(id) {
   kg.updatedAt = Date.now();
   save(); renderKindergarten(); renderSnack();
   toast('유치원 메뉴를 뺐어요');
+}
+
+/* =========================================================
+   8-b. '먹어도 되나?' — 예콩이 알레르기 검사지(24년 1세·25년 2세) 등급표
+   g: red 절대금지 / orange 위험 / yellow 주의 / green 안전 · s: 검사지 수치
+   kind:'toxic' = 강아지 공통 독성(수치와 무관), kind:'rule' = 방장님 지정
+   ========================================================= */
+const FOOD_G = {
+  red: { label: '🔴 20+ 절대금지' },
+  orange: { label: '🟠 15~19.99 위험' },
+  yellow: { label: '🟡 11~14.99 주의' },
+  green: { label: '🟢 안전' }
+};
+const FOOD_GS = { red: '🔴 금지', orange: '🟠 위험', yellow: '🟡 주의', green: '🟢 안전' };
+/* 간식 칼로리 사전(SNACK_DB) 행에 등급 배지를 붙일 때 쓰는 이름→등급 매칭 */
+function gradeForName(n) {
+  const k = normFood(n);
+  if (!k) return null;
+  const rank = { red: 0, orange: 1, yellow: 2, green: 3 };
+  let best = null, bestScore = -1;
+  FOODS.forEach(f => {
+    [f.n].concat(f.a || []).map(normFood).filter(Boolean).forEach(t => {
+      if (!(t === k || (t.length >= 2 && k.indexOf(t) >= 0))) return;
+      const sc = (t === k ? 3 : (k.lastIndexOf(t) === k.length - t.length ? 2 : 1));
+      if (!best || sc > bestScore || (sc === bestScore && rank[f.g] < rank[best.g])) { best = f; bestScore = sc; }
+    });
+  });
+  return best;
+}
+const FOODS = [
+  /* 🔴 절대금지 (20 이상 + 방장님 지정) */
+  { n: '캥거루', g: 'red', s: 23.74, a: ['캥거루고기', '캥거루꼬리', 'kangaroo'] },
+  { n: '돼지고기', g: 'red', s: 20.26, a: ['돼지', '돈육', '삼겹살', '목살', '족발', '돈까스', '돈피', '햄', '베이컨', '소시지', '포크', 'pork'], note: '돈피(돼지가죽) 원료 간식·햄·소시지도 포함. 젤라틴은 원료 확인 필요' },
+  { n: '감귤류', g: 'red', s: 20.04, a: ['귤', '밀감', '오렌지', '한라봉', '천혜향', '레드향', '자몽', '유자', '라임', 'citrus', 'orange'], note: '레몬은 별도 항목(🟡)이지만 같은 계열이라 보수적으로 피하기' },
+  { n: '악어', g: 'red', s: null, kind: 'rule', a: ['악어고기', 'crocodile', 'alligator'], note: '방장님 지정 절대금지 (검사지 수치 아님)' },
+  /* 🔴 강아지 공통 독성 (검사지와 무관) */
+  { n: '포도', g: 'red', s: null, kind: 'toxic', a: ['건포도', '레이즌', '샤인머스캣', '청포도', '거봉', '머루', 'grape', 'raisin'], note: '건포도·레이즌 포함. 급여량과 무관하게 신장 손상 위험' },
+  { n: '양파', g: 'red', s: null, kind: 'toxic', a: ['onion', '양파즙', '양파링', '양파가루'], note: '익혀도 독성 성분이 남아요. 국물·양념도 주의' },
+  { n: '파', g: 'red', s: null, kind: 'toxic', a: ['대파', '쪽파', '실파', '부추', 'leek', '파채', '파가루'], note: '대파·쪽파·부추 모두 같은 계열' },
+  { n: '마늘', g: 'red', s: null, kind: 'toxic', a: ['garlic', '마늘즙', '다진마늘', '마늘가루'] },
+  { n: '초콜릿', g: 'red', s: null, kind: 'toxic', a: ['초코', '카카오', '코코아', 'cacao', 'cocoa', 'chocolate'], note: '다크 초콜릿일수록 위험. 코코아 가루·초코 과자도 금지' },
+  { n: '자일리톨', g: 'red', s: null, kind: 'toxic', a: ['xylitol', '무설탕껌', '무가당껌', '슈거프리', 'sugarfree'], note: '껌·사탕·일부 땅콩버터·치약 원료표 확인' },
+  { n: '마카다미아', g: 'red', s: null, kind: 'toxic', a: ['macadamia', '마카다미아넛'], note: '견과류 중 가장 위험. 소량도 신경 증상' },
+  { n: '아보카도', g: 'red', s: null, kind: 'toxic', a: ['avocado', '과카몰리'], note: '검사지 등급은 🟢이지만 씨·껍질·잎이 특히 위험해 강아지 공통 주의로 🔴 안내' },
+  { n: '알코올', g: 'red', s: null, kind: 'toxic', a: ['술', '맥주', '소주', '와인', '막걸리', '알콜', 'alcohol'] },
+  { n: '카페인', g: 'red', s: null, kind: 'toxic', a: ['커피', '카페인', '녹차', '홍차', '에너지드링크', '콜라', 'caffeine', 'coffee'] },
+  /* 🟠 위험 (15~19.99) */
+  { n: '계란노른자', g: 'orange', s: 19.81, a: ['노른자', '난황', '달걀노른자', '계란', '달걀', 'egg'], note: '계란 전체를 검색하면 노른자(🟠)와 흰자(🟢)를 나눠 보여줘요' },
+  { n: '야자/코코넛', g: 'orange', s: 19.80, a: ['코코넛', '야자', '코코넛오일', 'coconut'] },
+  { n: 'α-락트알부민', g: 'orange', s: 19.37, a: ['알파락트알부민', '락트알부민', 'lactalbumin'], note: '우유 단백 성분. 우유(🟢)·유청(🟡)과 함께 보기' },
+  { n: '버섯', g: 'orange', s: 18.72, a: ['표고', '느타리', '팽이', '양송이', '새송이', 'mushroom'], note: '먹는 버섯이라도 소량만. 야생 버섯은 금지' },
+  { n: '호두', g: 'orange', s: 17.51, a: ['walnut'] },
+  { n: '오리고기', g: 'orange', s: 17.10, a: ['오리', 'duck', '오리안심', '오리목뼈', '오리날개'] },
+  { n: '시금치', g: 'orange', s: 16.87, a: ['spinach'] },
+  { n: '닭고기', g: 'orange', s: 16.49, a: ['닭', '치킨', '닭가슴살', '닭안심', '닭발', '닭간', 'chicken'], note: '가수분해닭간 등 원료표 속 닭 유래도 확인' },
+  { n: '복숭아', g: 'orange', s: 15.99, a: ['peach', '천도복숭아', '황도'] },
+  { n: '브로콜리', g: 'orange', s: 15.86, a: ['broccoli', '삶은브로콜리'], note: '고정 간식 목록에서는 뺐어요(등급 🟠와 충돌해서)' },
+  { n: '타조', g: 'orange', s: 15.43, a: ['ostrich'] },
+  { n: '말고기', g: 'orange', s: 15.11, a: ['말', 'horse', '마육'] },
+  /* 🟡 주의 (11~14.99 · 소량) */
+  { n: '수박', g: 'yellow', s: 14.98, a: ['watermelon'] },
+  { n: '해바라기씨', g: 'yellow', s: 14.34, a: ['해바라기', 'sunflower'] },
+  { n: '레몬', g: 'yellow', s: 14.33, a: ['lemon', '레몬즙'], note: '감귤류(🔴)와 같은 계열이니 보수적으로' },
+  { n: '바나나', g: 'yellow', s: 14.31, a: ['banana'] },
+  { n: '렌틸콩', g: 'yellow', s: 14.16, a: ['렌즈콩', 'lentil'] },
+  { n: '꿀', g: 'yellow', s: 14.09, a: ['honey', '벌꿀'], note: '당분 많아 소량만. 벌꿀 원료 과자도 확인' },
+  { n: '가지', g: 'yellow', s: 13.85, a: ['eggplant'] },
+  { n: '유청', g: 'yellow', s: 13.85, a: ['whey', '웨이', '유청단백'] },
+  { n: '대구', g: 'yellow', s: 13.79, a: ['cod', '대구살'] },
+  { n: '헤이즐넛', g: 'yellow', s: 13.41, a: ['hazelnut', '개암'] },
+  { n: '아마씨', g: 'yellow', s: 13.34, a: ['flaxseed', '플랙스시드', '아마씨유'] },
+  { n: '메추라기', g: 'yellow', s: 13.30, a: ['메추리', 'quail'] },
+  { n: '고등어', g: 'yellow', s: 13.08, a: ['mackerel'] },
+  { n: '토마토', g: 'yellow', s: 12.83, a: ['tomato', '방울토마토'], note: '덜 익은 것·줄기·잎은 피하기' },
+  { n: '상추', g: 'yellow', s: 12.82, a: ['lettuce', '양상추', '로메인'] },
+  { n: '참치', g: 'yellow', s: 12.78, a: ['tuna', '참치캔'], note: '기름·염분 있는 참치캔은 주지 않기' },
+  { n: '칠면조', g: 'yellow', s: 12.52, a: ['turkey', '칠면조고기', '칠면조목뼈'] },
+  { n: '사과', g: 'yellow', s: 12.45, a: ['apple'], note: '씨·속 제거. 씨에는 시안화물 성분' },
+  { n: '올리브열매', g: 'yellow', s: 12.35, a: ['올리브', 'olive'] },
+  { n: '살구', g: 'yellow', s: 11.93, a: ['apricot', '건살구'] },
+  { n: '당근', g: 'yellow', s: 11.86, a: ['carrot', '당근쥬스'] },
+  { n: '양고기', g: 'yellow', s: 11.47, a: ['양', 'lamb', 'mutton', '양고기목뼈'] },
+  { n: '땅콩', g: 'yellow', s: 11.40, a: ['peanut', '땅콩버터'] },
+  { n: '게', g: 'yellow', s: 11.25, a: ['꽃게', '킹크랩', '크랩', 'crab'], note: '단단한 껍질 제거. 게살만 소량' },
+  { n: '소고기', g: 'yellow', s: 11.23, a: ['소', '쇠고기', '한우', '송아지', 'beef'], note: '기름기·양념 없는 살코기만 소량' },
+  { n: '배', g: 'yellow', s: 11.17, a: ['pear'] },
+  { n: '염소', g: 'yellow', s: 11.14, a: ['goat', '염소고기', '흑염소'] },
+  /* 🟢 안전 (두 검사지 모두 11 미만) */
+  { n: '연어', g: 'green', s: null, a: ['salmon', '연어트릿'], note: '생연어는 기생충 위험, 익혀서' },
+  { n: '가자미', g: 'green', s: null, a: ['flounder', '가자미살'] },
+  { n: '멸치', g: 'green', s: null, a: ['anchovy', '멸치볶음'], note: '염분 높은 마른멸치는 소량' },
+  { n: '오징어', g: 'green', s: null, a: ['squid', '오징어채'] },
+  { n: '문어', g: 'green', s: null, a: ['octopus', '문어발'] },
+  { n: '장어', g: 'green', s: null, a: ['eel', '민물장어'] },
+  { n: '조개', g: 'green', s: null, a: ['clam', '바지락', '재첩'] },
+  { n: '굴', g: 'green', s: null, a: ['oyster', '생굴'] },
+  { n: '새우', g: 'green', s: null, a: ['shrimp', '새우살', '건새우'], note: '껍질·머리 제거, 염분 주의' },
+  { n: '홍합', g: 'green', s: null, a: ['mussel', '담치'] },
+  { n: '가리비', g: 'green', s: null, a: ['scallop', '비가리비'] },
+  { n: '랍스터', g: 'green', s: null, a: ['lobster', '바닷가재'] },
+  { n: '고구마', g: 'green', s: null, a: ['sweetpotato', '군고구마', '고구마말랭이'], note: '삶거나 구운 것 소량' },
+  { n: '감자', g: 'green', s: null, a: ['potato', '삶은감자'], note: '싹·초록 부분·껍질은 금지' },
+  { n: '오이', g: 'green', s: null, a: ['cucumber'] },
+  { n: '호박', g: 'green', s: null, a: ['pumpkin', '단호박', '늙은호박'] },
+  { n: '주키니호박', g: 'green', s: null, a: ['zucchini', '애호박'] },
+  { n: '양배추', g: 'green', s: null, a: ['cabbage', '적양배추'] },
+  { n: '파프리카', g: 'green', s: null, a: ['paprika', 'bellpepper', '피망'], note: '속씨·꼭지 제거' },
+  { n: '콜리플라워', g: 'green', s: null, a: ['cauliflower', '꽃양배추'] },
+  { n: '무', g: 'green', s: null, a: ['radish', '무우'] },
+  { n: '치커리', g: 'green', s: null, a: ['chicory', '치커리잎'] },
+  { n: '파슬리', g: 'green', s: null, a: ['parsley', '파슬리가루'] },
+  { n: '샐러리', g: 'green', s: null, a: ['celery', '셀러리'] },
+  { n: '블루베리', g: 'green', s: null, a: ['blueberry', '블루베리알'] },
+  { n: '딸기', g: 'green', s: null, a: ['strawberry', '설향'] },
+  { n: '멜론', g: 'green', s: null, a: ['melon', '머스크멜론', '허니듀'] },
+  { n: '참외', g: 'green', s: null, a: ['koreamelon', '성주참외'], note: '씨·껍질 제거' },
+  { n: '체리', g: 'green', s: null, a: ['cherry', '앵두'], note: '씨·꼭지 제거' },
+  { n: '자두', g: 'green', s: null, a: ['plum', '푸룬'], note: '씨 제거, 소량만' },
+  { n: '망고', g: 'green', s: null, a: ['mango'] },
+  { n: '파인애플', g: 'green', s: null, a: ['pineapple'] },
+  { n: '키위', g: 'green', s: null, a: ['kiwi', '참다래'] },
+  { n: '우유', g: 'green', s: null, a: ['milk', '저지방우유', '멸균우유'], note: '단백 성분 α-락트알부민(🟠)·유청(🟡) 주의 · 설사하면 중단' },
+  { n: '요거트', g: 'green', s: null, a: ['yogurt', '요구르트', '플레인요거트'], note: '설탕·과일맛 말고 플레인만' },
+  { n: '체다치즈', g: 'green', s: null, a: ['cheddar', '치즈'], note: '저염·소량만. 염분 주의' },
+  { n: '카제인', g: 'green', s: null, a: ['casein', '우유단백'] },
+  { n: '두부', g: 'green', s: null, a: ['tofu', '연두부', '순두부'], note: '무염 두부만 조금' },
+  { n: '계란흰자', g: 'green', s: null, a: ['흰자', '난백', '달걀흰자', '계란', '달걀', 'egg'], note: '삶은 흰자만. 노른자는 🟠 위험(19.81)' },
+  { n: '쌀', g: 'green', s: null, a: ['rice', '밥', '쌀밥'] },
+  { n: '귀리', g: 'green', s: null, a: ['oat', '오트밀'] },
+  { n: '보리', g: 'green', s: null, a: ['barley', '보리밥'] },
+  { n: '메밀', g: 'green', s: null, a: ['buckwheat', '메밀가루'] },
+  { n: '옥수수', g: 'green', s: null, a: ['corn', '찐옥수수'], note: '속대·껍질 제거, 알만 소량' },
+  { n: '밀가루', g: 'green', s: null, a: ['flour', '밀'], note: '밀 반죽·과자는 염분·당분 주의' },
+  { n: '완두콩', g: 'green', s: null, a: ['pea', '그린피스'], note: '삶아서 껍질 제거' },
+  { n: '병아리콩', g: 'green', s: null, a: ['chickpea', '이집트콩'] },
+  { n: '강낭콩', g: 'green', s: null, a: ['kidneybean', '콩'] },
+  { n: '아몬드', g: 'green', s: null, a: ['almond'], note: '무염·잘게 부순 것 소량' },
+  { n: '잣', g: 'green', s: null, a: ['pinenut', '백잣'] },
+  { n: '캐슈넛', g: 'green', s: null, a: ['cashew', '캐슈'] },
+  { n: '밤', g: 'green', s: null, a: ['chestnut', '알밤'], note: '삶거나 찐 것만, 껍질 제거' },
+  { n: '참깨', g: 'green', s: null, a: ['sesame', '깨'] },
+  { n: '피스타치오', g: 'green', s: null, a: ['pistachio'], note: '무염·껍질 제거' },
+  { n: '토끼고기', g: 'green', s: null, a: ['토끼', 'rabbit'] },
+  { n: '사슴고기', g: 'green', s: null, a: ['사슴', 'venison', 'deer'] },
+  { n: '거위고기', g: 'green', s: null, a: ['거위', 'goose'] }
+];
+let foodGrade = 'all';
+function normFood(s) { return String(s || '').toLowerCase().replace(/[\s()（）·,.\-_]/g, ''); }
+function allFoods() {
+  const out = FOODS.slice();
+  (S.allergyCustom || []).forEach(f => out.push({ n: f.n, g: f.g, s: f.s, a: [], note: f.note || '직접 추가한 음식', kind: 'custom', id: f.id, by: f.by }));
+  return out;
+}
+function searchFoods(q, grade) {
+  const key = normFood(q);
+  let list = allFoods();
+  if (grade && grade !== 'all') list = list.filter(f => f.g === grade);
+  if (!key) return list;
+  const rank = { red: 0, orange: 1, yellow: 2, green: 3 };
+  const grp = f => (f.kind === 'toxic' ? 0 : f.kind === 'custom' ? 1 : 2);   /* ① 독성 → ② 가족추가 → ③ 검사지 */
+  const hits = [];
+  list.forEach(f => {
+    const names = [f.n].concat(f.a || []).map(normFood).filter(Boolean);
+    let sc = 0;
+    if (names.some(n => n === key)) sc = 3;                                      /* 한 글자는 완전일치만('파프리카'가 '파'에 안 걸리게) */
+    else if (key.length >= 2 && names.some(n => n.indexOf(key) === 0)) sc = 2.5;
+    else if (key.length >= 2 && names.some(n => n.indexOf(key) > 0)) sc = 2;
+    else if (key.length >= 3 && normFood(f.n).indexOf(key) >= 0) sc = 2;
+    else if (key.length >= 3 && names.some(n => n.length >= 2 && key.indexOf(n) >= 0)) sc = 1.5;
+    if (sc) hits.push({ f: f, sc: sc });
+  });
+  hits.sort((A, B) => (grp(A.f) - grp(B.f)) || (B.sc - A.sc) || (rank[A.f.g] - rank[B.f.g]) || String(A.f.n).localeCompare(String(B.f.n), 'ko'));
+  return hits.map(h => h.f);
+}
+function foodRow(f) {
+  const g = FOOD_G[f.g] ? f.g : 'yellow';
+  const score = (f.s != null && f.s !== '') ? ('검사지 ' + f.s)
+    : (f.kind === 'toxic' ? '강아지 공통 독성 식품 (검사지 수치 아님)'
+      : f.kind === 'rule' ? '방장님 지정 절대금지'
+        : f.kind === 'custom' ? '직접 추가' : '검사지 11 미만');
+  const aliases = (f.a || []).filter(x => normFood(x) !== normFood(f.n)).slice(0, 5);
+  return '<div class="food-row ' + g + '">' +
+    '<div class="food-top"><b>' + esc(f.n) + '</b><span class="food-badge ' + g + '">' + FOOD_G[g].label + '</span>' +
+    (f.id ? '<button class="food-x" type="button" data-act="food-del" data-id="' + esc(f.id) + '" aria-label="' + esc(f.n) + ' 삭제">✕</button>' : '') + '</div>' +
+    '<div class="food-meta">' + esc(score) + (aliases.length ? ' · 별칭: ' + esc(aliases.join(', ')) : '') + '</div>' +
+    (f.note ? '<div class="food-note">' + esc(f.note) + '</div>' : '') +
+  '</div>';
+}
+function renderFood() {
+  const box = $('#foodList'), qEl = $('#foodQ');
+  if (!box || !qEl) return;
+  const q = qEl.value || '';
+  const res = searchFoods(q, foodGrade);
+  const cnt = $('#foodCount');
+  if (cnt) cnt.textContent = q ? res.length + '개 결과' : allFoods().length + '종';
+  const sy = $('#foodSync');
+  if (sy) sy.textContent = lastSyncErr ? '⚠️ 가족 동기화 실패 — 이 폰에는 저장됐어요. 설정에서 [지금 동기화]를 눌러 주세요.' : (lastSync ? '가족 동기화 ' + hm(lastSync) + ' 완료' : '가족 동기화 대기 중');
+  if (!res.length) {
+    box.innerHTML = '<div class="food-empty"><b>' + (q ? '‘' + esc(q) + '’는 확인 불가 (검사지에 없는 식품)' : '검색 결과가 없어요') + '</b>' +
+      '<p>검사지에 없는 음식은 급여 전에 수의사에게 확인해 주세요. 직접 등급을 정해 추가하면 엄마·아빠 폰에도 같이 보여요.</p>' +
+      '<p style="font-size:.8rem;opacity:.85">※ 검사지 수치 기반 참고용이며 안전을 보증하지 않아요.</p>' +
+      '<button type="button" data-act="food-add-open" data-name="' + esc(q) + '">＋ 직접 추가하기</button></div>';
+    return;
+  }
+  box.innerHTML = res.map(foodRow).join('');
+}
+function addFoodExtra() {
+  const nameEl = $('#foodAddName'), grEl = $('#foodAddGrade'), scEl = $('#foodAddScore');
+  const name = String((nameEl && nameEl.value) || '').trim().slice(0, 40);
+  if (!name) { toast('음식 이름을 넣어주세요'); return; }
+  const gv = String((grEl && grEl.value) || 'yellow');
+  const sv = String((scEl && scEl.value) || '').trim();
+  const nk = normFood(name);
+  /* 기존 검사지·독성 데이터와 같은 이름은 덮어쓰지 않고 충돌 경고 (독성은 추가 자체를 막음) */
+  const dup = FOODS.find(f => [f.n].concat(f.a || []).some(t => normFood(t) === nk));
+  if (dup) {
+    toast((dup.kind === 'toxic' ? '🚫 ' : '⚠️ ') + '이미 ‘' + dup.n + '’(' + (FOOD_G[dup.g] ? FOOD_G[dup.g].label : dup.g) + ')로 등록돼 있어 추가하지 않았어요');
+    return;
+  }
+  const mine = (S.allergyCustom || []).filter(f => normFood(f.n) === nk);
+  if (mine.length) { toast('이미 가족이 ‘' + mine[0].n + '’을(를) 추가했어요'); return; }
+  S.allergyCustom = S.allergyCustom || [];
+  S.allergyCustom.push({
+    id: 'fx' + uid(), n: name, g: ['red', 'orange', 'yellow', 'green'].indexOf(gv) >= 0 ? gv : 'yellow',
+    s: sv === '' ? null : clamp(num(sv), 0, 200), note: '직접 추가한 음식 · 급여 전 수의사 확인 권장', by: ME, updatedAt: Date.now()
+  });
+  save();
+  $('#foodAddWrap').classList.add('hidden');
+  if (nameEl) nameEl.value = '';
+  if (scEl) scEl.value = '';
+  renderFood();
+  toast('➕ ‘' + name + '’ 추가 · 가족 폰에도 같이 저장돼요');
 }
 
 /* =========================================================
@@ -2497,6 +3035,7 @@ function renderAll() {
   renderHealth();
   renderSettings();
   paintPlaceStatus();
+  renderFood();
 }
 
 /* --- 정적 요소 이벤트 --- */
@@ -2536,17 +3075,30 @@ $('#addSnack').addEventListener('click', () => {
   $('#snackName').value = ''; $('#snackKcal').value = '';
 });
 $('#snackName').addEventListener('keydown', e => { if (e.key === 'Enter') { $('#addSnack').click(); } });
-$('#snackPresets').addEventListener('click', e => {
-  const del = e.target.closest('[data-act="del-preset"]');
-  if (del) { e.stopPropagation(); delPreset(del.dataset.id); return; }
-  const b = e.target.closest('button[data-snack]');
+$('#undoSnack').addEventListener('click', undoLastSnack);
+$('#foodQ').addEventListener('input', () => renderFood());
+$('#foodFilter').addEventListener('click', e => {
+  const b = e.target.closest('button[data-grade]');
   if (!b) return;
-  const typed = num($('#snackKcal').value);
-  const ref = num(b.dataset.kcal);
-  addSnack(b.dataset.snack, typed > 0 ? typed : ref);
-  $('#snackKcal').value = '';
+  foodGrade = b.dataset.grade || 'all';
+  $$('#foodFilter button').forEach(x => x.classList.toggle('on', x === b));
+  renderFood();
 });
-$('#presetEditBtn').addEventListener('click', () => { snackPresetEdit = !snackPresetEdit; renderSnackPresets(); });
+$('#foodAddCancel').addEventListener('click', () => { $('#foodAddWrap').classList.add('hidden'); });
+$('#foodAddAlways').addEventListener('click', () => {
+  const wrap = $('#foodAddWrap');
+  if (!wrap) return;
+  wrap.classList.remove('hidden');
+  const qEl = $('#foodQ'), nm = $('#foodAddName');
+  if (nm && qEl && qEl.value.trim()) nm.value = qEl.value.trim();
+  if (nm) nm.focus();
+});
+$('#meSaveBtn').addEventListener('click', () => {
+  localStorage.setItem(LS_ME, ME);
+  meFromQuery = '';
+  renderMembers();
+  toast('📌 이 기기 기본 담당자를 ' + meLabel() + '(으)로 저장했어요');
+});
 $('#snackAddToggle').addEventListener('click', () => {
   const panel = $('#snackAddPanel');
   if (!panel) return;
@@ -2734,6 +3286,25 @@ document.addEventListener('click', e => {
   else if (act === 'kg-off') setKgAttend(false);
   else if (act === 'kg-on') setKgAttend(true);
   else if (act === 'kg-del-item') kgDelItem(id);
+  else if (act === 'preset-add') addSnackPreset(id, el.dataset.frac);
+  else if (act === 'preset-edit') openPresetEdit(id);
+  else if (act === 'preset-save') savePreset(id);
+  else if (act === 'food-add-open') {
+    const wrap = $('#foodAddWrap');
+    if (!wrap) return;
+    wrap.classList.remove('hidden');
+    const nm = $('#foodAddName');
+    if (nm) { if (el.dataset.name) nm.value = el.dataset.name; nm.focus(); }
+  }
+  else if (act === 'food-add-save') addFoodExtra();
+  else if (act === 'food-del') {
+    const f = (S.allergyCustom || []).find(x => x.id === id);
+    if (f && !confirm('‘' + f.n + '’를 목록에서 지울까요?\n가족 폰에서도 같이 사라져요.')) return;
+    markDeleted(id);
+    S.allergyCustom = (S.allergyCustom || []).filter(x => x.id !== id);
+    save(); renderFood();
+    toast('목록에서 지웠어요');
+  }
 });
 document.addEventListener('change', e => {
   const el = e.target;
@@ -2790,6 +3361,12 @@ function openMemberPicker() {
     '<button class="btn btn-big" data-pick-me="아빠">👨 아빠</button></div>');
 }
 $('#modalBody').addEventListener('click', e => {
+  const pf = e.target.closest('[data-pefrac]');
+  if (pf) {
+    peFracPick = parseFloat(pf.dataset.pefrac);
+    $$('#peFrac button').forEach(x => x.classList.toggle('on', x === pf));
+    return;
+  }
   const b = e.target.closest('[data-pick-me]');
   if (!b) return;
   setMe(b.dataset.pickMe);
@@ -2801,7 +3378,11 @@ $('#modalBody').addEventListener('click', e => {
   if (linkSavedWalksToCare()) save({ noPush: false });
   renderAll();
   renderSnackDb('');
-  if (!localStorage.getItem(LS_ME)) setTimeout(openMemberPicker, 400);
+  renderFood();
+  if (meFromQuery) {
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+    setTimeout(() => toast('🔗 공유 링크에서 ‘' + meLabel() + '’ 담당자로 열었어요 · 기기 기본으로 저장하려면 위 📌 버튼'), 900);
+  } else if (!savedMe()) setTimeout(openMemberPicker, 400);
   loadWeather(false);
   initWalkMap();
   geoOnce(6000).then(p => {
