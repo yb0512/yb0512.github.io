@@ -1093,7 +1093,6 @@
         ' title="' + esc(tg) + ' 태그 해제" aria-label="' + esc(tg) + ' 태그 해제">' + esc(tg) +
         '<span class="ux" aria-hidden="true">×</span></button>';
     });
-    if (t.repeat) meta += '<span class="tagchip rep">↻ ' + REPEAT_LABEL[t.repeat.kind] + '</span>';
     if (t.checklist.length) {
       var dn = t.checklist.filter(function (c) { return c.done; }).length;
       meta += '<span class="tagchip cl">☑ ' + dn + '/' + t.checklist.length + '</span>';
@@ -1329,6 +1328,9 @@
     quickOpts.repeat = null;
     quickOpts.tags = [];
     renderQuickOpts();
+    var bar = $('#quickOpts');
+    if (bar) bar.scrollLeft = 0;
+    syncRowFade();
   }
 
   /* ================= theme ================= */
