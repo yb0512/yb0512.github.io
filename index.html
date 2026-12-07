@@ -2807,7 +2807,10 @@ function renderRank() {
       ? '<b>' + esc(joint ? jointNames(a.byKm, a.sameKm) : whoName(top.name)) + '</b> ' + (top.meters / 1000).toFixed(2) + 'km · ' + top.count + '회'
       : (future ? '아직 시작 전' : (running ? '아직 기록 없음' : '기록 없음'));
     const poopA = a.byPoop[0] ? (a.byPoop[0].pee + a.byPoop[0].poop) : 0;
-    const poopWho = poopA > 0 ? ' · 💩 ' + esc(whoName(a.byPoop[0].name)) + ' ' + poopA + '회' : '';
+    const sameAsTop = hasWin && a.byPoop[0] && a.byPoop[0].name === top.name;
+    const poopWho = poopA > 0
+      ? ' · 💩 ' + (sameAsTop ? '' : esc(whoName(a.byPoop[0].name)) + ' ') + poopA + '회'
+      : '';
     return '<div class="rank-month-row' + (running ? ' now' : '') + '">' +
       '<div class="rank-month-wk"><b>' + (i + 1) + '주차' +
         (running ? ' <em>진행 중</em>' : (future ? ' <em class="soon">예정</em>' : '')) + '</b>' +
