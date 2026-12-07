@@ -317,6 +317,9 @@
   }
   .chips.row::-webkit-scrollbar { display: none; }
   .chips.row > * { flex: 0 0 auto; }
+  .chips.row.fade-r { -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 20px), rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 20px), rgba(0,0,0,0) 100%); }
+  .chips.row.fade-l { -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 20px, #000 100%); mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 20px, #000 100%); }
+  .chips.row.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 20px, #000 calc(100% - 20px), rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 20px, #000 calc(100% - 20px), rgba(0,0,0,0) 100%); }
   .chip-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .chip-line .chips.row { flex: 1 1 auto; min-width: 0; }
   .chip-line > .fchip { flex: 0 0 auto; }
@@ -515,6 +518,8 @@
   @media (max-width: 420px) {
     .brand h1 { font-size: 16px; }
     .brand p { font-size: 11px; }
+    .fchip { padding: 0 9px; font-size: 11.5px; }
+    .chip-line { gap: 5px; }
     .cell { min-height: 58px; padding: 3px 4px 4px; }
     .dnum { font-size: 11.5px; }
     .hol-name { display: none; }
@@ -1052,6 +1057,7 @@
       html = note + html;
     }
     $('#taskList').innerHTML = html;
+    syncRowFade();
 
     var ph = $('#phDate'), sub = $('#phSub');
     if (prefs.range === 'day') {
@@ -1122,6 +1128,18 @@
       mb.textContent = tagManage ? '정리 완료' : '태그 정리';
       mb.setAttribute('aria-pressed', tagManage ? 'true' : 'false');
     }
+    syncRowFade();
+  }
+
+  /* 가로로 넘치는 줄은 양 끝을 부드럽게 페이드해 잘린 느낌을 줄인다 */
+  function syncRowFade() {
+    ['filterChips', 'tagChips'].forEach(function (id) {
+      var row = document.getElementById(id);
+      if (!row) return;
+      var rest = row.scrollWidth - row.clientWidth - row.scrollLeft;
+      row.classList.toggle('fade-l', row.scrollLeft > 3);
+      row.classList.toggle('fade-r', rest > 3);
+    });
   }
 
   function deleteTag(name) {
@@ -1814,6 +1832,11 @@
       if (e.key === '/') { e.preventDefault(); $('#search').focus(); }
       if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openEditor(null, prefs.selected); }
     });
+
+    document.addEventListener('scroll', function (e) {
+      if (e.target && e.target.classList && e.target.classList.contains('row')) syncRowFade();
+    }, true);
+    window.addEventListener('resize', syncRowFade);
 
     // 자정이 지나면 오늘 표시 갱신
     setInterval(function () {
