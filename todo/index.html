@@ -104,6 +104,7 @@
     padding: 8px 13px; border-radius: 10px;
     background: var(--paper); border: 1px solid var(--line);
     color: var(--ink-2); font-size: 13px; font-weight: 700;
+    white-space: nowrap;
     transition: background .15s, border-color .15s, transform .08s;
   }
   .btn:hover { border-color: var(--line-2); }
@@ -249,11 +250,12 @@
 
   /* ---------- task panel ---------- */
   .panel-head {
-    display: flex; align-items: flex-start; gap: 10px;
+    display: flex; align-items: center; gap: 10px;
     padding: 14px 16px 10px;
   }
-  .ph-date { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
-  .ph-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .ph-date { font-size: 16px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+  .ph-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .panel-head > div { min-width: 0; }
   .seg {
     margin-left: auto; display: inline-flex; padding: 3px; gap: 2px;
     background: var(--paper-2); border: 1px solid var(--line); border-radius: 10px;
@@ -261,6 +263,7 @@
   }
   .seg button {
     padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--muted);
+    white-space: nowrap;
   }
   .seg button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.09); }
   html[data-theme="dark"] .seg button.on { background: var(--line); color: var(--ink); }
@@ -290,8 +293,12 @@
   .search:focus { border-color: var(--accent); background: var(--paper); }
   .chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .fchip {
-    padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+    height: 29px; padding: 0 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; line-height: 1; letter-spacing: -.01em;
+    white-space: nowrap; flex: 0 0 auto;
     border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+    transition: background .15s, border-color .15s, color .15s;
   }
   .fchip:hover { border-color: var(--line-2); }
   .fchip.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
@@ -299,7 +306,39 @@
   .fchip.on.urgent { background: var(--urgent); border-color: var(--urgent); color: #fff; }
   .fchip.on.important { background: var(--important); border-color: var(--important); color: #fff; }
   .fchip.on.normal { background: var(--normal); border-color: var(--normal); color: #fff; }
-  .fchip .cnt { opacity: .6; margin-left: 3px; font-variant-numeric: tabular-nums; }
+  .fchip .cnt { opacity: .62; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+  /* 한 줄 필터/태그 줄: 줄바꿈 없이 가로 스크롤, 모든 알약 높이·글자 크기 통일 */
+  .chips.row {
+    flex-wrap: nowrap; align-items: center;
+    overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;
+    padding: 2px 1px; margin: -2px -1px;
+  }
+  .chips.row::-webkit-scrollbar { display: none; }
+  .chips.row > * { flex: 0 0 auto; }
+  .chip-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .chip-line .chips.row { flex: 1 1 auto; min-width: 0; }
+  .chip-line > .fchip { flex: 0 0 auto; }
+  .fchip .delx {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; margin-left: 4px; border-radius: 50%;
+    font-size: 12px; font-weight: 900; line-height: 1;
+  }
+  .fchip.delmode { background: var(--urgent-soft); border-color: transparent; color: var(--urgent); }
+  .fchip.delmode .delx { background: var(--urgent); color: #fff; }
+  .fchip.delmode:hover { border-color: var(--urgent); }
+  .fchip.tagpick .delx { opacity: .7; background: rgba(127, 145, 165, .22); }
+  .fchip.tagpick.on .delx { opacity: .95; background: rgba(255, 255, 255, .22); }
+  html[data-theme="dark"] .fchip.tagpick.on .delx { background: rgba(0, 0, 0, .18); }
+  .fchip .tick { font-weight: 900; margin-right: 1px; }
+  .tag-hint { font-size: 11px; color: var(--muted); line-height: 1.45; padding: 1px 2px 0; }
+  .tag-hint[hidden] { display: none; }
+  .tagbar { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+  .tagbar .linkbtn { font-size: 11.5px; font-weight: 800; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .tagwrap { display: grid; gap: 6px; }
+  .tagpickrow { gap: 5px; }
+  .tag-empty { font-size: 12px; color: var(--muted); padding: 3px 0; }
 
   .tasks {
     border-top: 1px solid var(--line);
@@ -350,9 +389,15 @@
   .task.p-urgent .ttitle { font-weight: 750; }
   .tmeta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
   .tagchip {
+    display: inline-flex; align-items: center;
     font-size: 10.5px; font-weight: 700; line-height: 16px; padding: 0 6px; border-radius: 5px;
     background: var(--normal-soft); color: var(--ink-2);
+    white-space: nowrap; flex: 0 0 auto;
   }
+  button.tagchip { border: 0; cursor: pointer; font-family: inherit; }
+  .tagchip .ux { display: inline-block; margin-left: 3px; font-weight: 900; opacity: .45; }
+  .tagchip.untag:hover, .tagchip.untag:focus-visible { background: var(--urgent-soft); color: var(--urgent); }
+  .tagchip.untag:hover .ux, .tagchip.untag:focus-visible .ux { opacity: 1; }
   .tagchip.pri.urgent { background: var(--urgent-soft); color: var(--urgent); }
   .tagchip.pri.important { background: var(--important-soft); color: var(--important); }
   .tagchip.pri.normal { background: var(--normal-soft); color: var(--normal); }
@@ -368,17 +413,6 @@
   .more:hover { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
   .empty { padding: 26px 20px 30px; text-align: center; color: var(--muted); font-size: 12.5px; }
   .empty b { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
-
-  .sample-bar {
-    display: flex; align-items: center; gap: 8px;
-    margin: 0 16px 10px; padding: 8px 11px;
-    border-radius: 9px; background: var(--accent-soft); color: var(--accent);
-    font-size: 11.5px; font-weight: 600;
-  }
-  .sample-bar button {
-    margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--accent);
-    text-decoration: underline; text-underline-offset: 2px; flex: 0 0 auto;
-  }
 
   .tools {
     display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px;
@@ -462,7 +496,7 @@
 
   @media print {
     body { background: #fff; }
-    .topbar-actions, .quick, .filters, .tools, .sample-bar, .cal-foot, .more, .scrim, .toast, .foot-note { display: none !important; }
+    .topbar-actions, .quick, .filters, .tools, .cal-foot, .more, .scrim, .toast, .foot-note { display: none !important; }
     .layout { grid-template-columns: 1fr !important; padding: 0; }
     .card { box-shadow: none; border-color: #b9c3cf; break-inside: avoid; }
     .tasks { max-height: none !important; overflow: visible !important; }
@@ -548,8 +582,6 @@
       </div>
     </div>
 
-    <div id="sampleBar"></div>
-
     <form class="quick" id="quickForm" autocomplete="off">
       <input id="quickInput" type="text" placeholder="할 일을 입력하고 Enter (선택한 날짜에 추가)" aria-label="빠른 추가">
       <button class="add" type="submit" title="추가" aria-label="추가">+</button>
@@ -557,14 +589,20 @@
 
     <div class="filters">
       <input class="search" id="search" type="text" placeholder="검색 — 제목 · 메모 · 체크리스트 · 태그" aria-label="검색">
-      <div class="chips" id="filterChips">
-        <button class="fchip" data-f="open">미완료만</button>
-        <button class="fchip urgent" data-f="urgent">긴급</button>
-        <button class="fchip important" data-f="important">중요</button>
-        <button class="fchip normal" data-f="normal">일반</button>
-        <button class="fchip" data-f="detail" style="margin-left:auto">상세 추가</button>
+      <div class="chip-line">
+        <div class="chips row" id="filterChips" role="group" aria-label="업무 필터">
+          <button class="fchip" data-f="open">미완료만</button>
+          <button class="fchip urgent" data-f="urgent">긴급</button>
+          <button class="fchip important" data-f="important">중요</button>
+          <button class="fchip normal" data-f="normal">일반</button>
+        </div>
+        <button class="fchip" id="btnDetailAdd" title="상세 입력으로 새 업무 추가">상세 추가</button>
       </div>
-      <div class="chips" id="tagChips"></div>
+      <div class="chip-line">
+        <div class="chips row" id="tagChips" role="group" aria-label="태그 필터"></div>
+        <button class="fchip" id="btnTagManage" aria-pressed="false" title="안 쓰는 태그 지우기">태그 정리</button>
+      </div>
+      <div class="tag-hint" id="tagHint" hidden>지울 태그를 누르면 목록에서 사라집니다. 할 일 자체는 남고 그 태그만 빠집니다.</div>
     </div>
 
     <div class="tasks" id="taskList"></div>
@@ -593,7 +631,8 @@
   /* ================= constants ================= */
   var LS_DATA = 'sebomec.todo.v1';
   var LS_PREF = 'sebomec.todo.prefs.v1';
-  var DEFAULT_TAGS = ['EHS', '3D CAD', '회의/보고', '현장', '개인'];
+  var DEFAULT_TAGS = ['회사', '개인', '예콩이'];
+  var LEGACY_DEFAULT_TAGS = ['EHS', '3D CAD', '회의/보고', '현장', '개인'];
   var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var PRIO_LABEL = { urgent: '긴급', important: '중요', normal: '일반' };
   var PRIO_ORDER = { urgent: 0, important: 1, normal: 2 };
@@ -656,28 +695,43 @@
   function sortTags(list) { return list.slice(); }
 
   /* ================= state ================= */
-  var db = { tasks: [], tags: DEFAULT_TAGS.slice(), sampleSeeded: false };
+  var db = { tasks: [], tags: DEFAULT_TAGS.slice() };
   var prefs = { theme: 'auto', range: 'day', selected: todayStr(), anchor: todayStr().slice(0, 7), q: '', openOnly: false, prio: null, tag: null };
   var TODAY = todayStr();
+
+  function sameTagSet(a, b) {
+    if (!Array.isArray(a) || a.length !== b.length) return false;
+    var x = a.slice().sort().join('|'), y = b.slice().sort().join('|');
+    return x === y;
+  }
+
+  function migrateTags() {
+    if (!sameTagSet(db.tags, LEGACY_DEFAULT_TAGS)) return false;
+    db.tags = DEFAULT_TAGS.slice();
+    return true;
+  }
 
   function loadData() {
     var raw = null;
     try { raw = localStorage.getItem(LS_DATA); } catch (e) { raw = null; }
+    var dirty = false;
     if (raw) {
       try {
         var o = JSON.parse(raw);
         if (o && Array.isArray(o.tasks)) {
-          db.tasks = o.tasks.map(normalizeTask).filter(function (t) { return t && t.title; });
-          db.tags = Array.isArray(o.tags) && o.tags.length ? o.tags.filter(function (x) { return typeof x === 'string' && x; }) : DEFAULT_TAGS.slice();
-          db.sampleSeeded = !!o.sampleSeeded;
+          var all = o.tasks.map(normalizeTask).filter(function (t) { return t && t.title; });
+          var kept = all.filter(function (t) { return !t.sample; });
+          if (kept.length !== all.length) dirty = true;
+          db.tasks = kept;
+          db.tags = Array.isArray(o.tags) ? o.tags.filter(function (x) { return typeof x === 'string' && x; }) : DEFAULT_TAGS.slice();
+          if (migrateTags()) dirty = true;
         }
       } catch (e) { db.tasks = []; }
+    } else {
+      db.tasks = [];
+      db.tags = DEFAULT_TAGS.slice();
     }
-    if (!raw) {
-      db.tasks = seedTasks();
-      db.sampleSeeded = true;
-      saveData();
-    }
+    if (dirty) saveData();
   }
   function loadPrefs() {
     try {
@@ -695,7 +749,7 @@
   }
   function saveData() {
     try {
-      localStorage.setItem(LS_DATA, JSON.stringify({ v: 1, tasks: db.tasks, tags: db.tags, sampleSeeded: db.sampleSeeded }));
+      localStorage.setItem(LS_DATA, JSON.stringify({ v: 1, tasks: db.tasks, tags: db.tags }));
     } catch (e) { toast('저장 공간이 부족해 저장하지 못했습니다'); }
   }
   function savePrefs() {
@@ -731,38 +785,6 @@
       }).filter(function (c) { return c.text; });
     }
     return out;
-  }
-
-  function seedTasks() {
-    var t = todayStr();
-    function mk(o) {
-      var task = normalizeTask(o);
-      task.sample = true;
-      return task;
-    }
-    return [
-      mk({
-        title: '주간 안전점검 계획 정리 (고덕 현장)', priority: 'important', tags: ['EHS', '회의/보고'],
-        due: addDays(t, 1), note: '월요일 조회 전까지 점검 구역·인원 배치 확정',
-        checklist: [{ text: '점검 구역 리스트 갱신', done: true }, { text: '장비·PPE 수량 확인', done: false }]
-      }),
-      mk({
-        title: '3D CAD — 배관 지지대 도면 수정', priority: 'normal', tags: ['3D CAD'],
-        due: addDays(t, 2), note: '간섭 체크 후 지지대 위치 조정, 드림플러스로 일람표 추출'
-      }),
-      mk({
-        title: '상생협력포털 확인 (월간)', priority: 'important', tags: ['EHS'],
-        due: addDays(t, 4), repeat: { kind: 'monthly' }, note: '신규 공지·교육 이수 현황 확인'
-      }),
-      mk({
-        title: '주간 안전보고서 제출', priority: 'urgent', tags: ['회의/보고', '현장'],
-        due: addDays(t, 5), note: '금요일 15시까지 제출'
-      }),
-      mk({
-        title: '신입 인수인계 자료 초안', priority: 'normal', tags: ['개인'],
-        note: 'CAD 표준·EHS 문서 위치 정리'
-      })
-    ];
   }
 
   /* ================= date logic ================= */
@@ -956,7 +978,11 @@
     var cls = 'task p-' + t.priority + (done ? ' done' : '');
     var meta = '';
     if (t.priority !== 'normal') meta += '<span class="tagchip pri ' + t.priority + '">' + PRIO_LABEL[t.priority] + '</span>';
-    t.tags.forEach(function (tg) { meta += '<span class="tagchip">' + esc(tg) + '</span>'; });
+    t.tags.forEach(function (tg) {
+      meta += '<button type="button" class="tagchip untag" data-act="untag" data-tag="' + esc(tg) + '"' +
+        ' title="' + esc(tg) + ' 태그 해제" aria-label="' + esc(tg) + ' 태그 해제">' + esc(tg) +
+        '<span class="ux" aria-hidden="true">×</span></button>';
+    });
     if (t.repeat) meta += '<span class="tagchip rep">↻ ' + REPEAT_LABEL[t.repeat.kind] + '</span>';
     if (t.checklist.length) {
       var dn = t.checklist.filter(function (c) { return c.done; }).length;
@@ -1065,6 +1091,8 @@
     });
   }
 
+  var tagManage = false;
+
   function renderTagChips() {
     var counts = {};
     db.tasks.forEach(function (t) {
@@ -1072,19 +1100,52 @@
     });
     var all = db.tags.slice();
     Object.keys(counts).forEach(function (g) { if (all.indexOf(g) === -1) all.push(g); });
-    var html = '<button class="fchip' + (!prefs.tag ? ' on' : '') + '" data-tag="">전체 태그</button>';
+    if (prefs.tag && all.indexOf(prefs.tag) === -1) prefs.tag = null;
+    var html = '<button type="button" class="fchip' + (!prefs.tag && !tagManage ? ' on' : '') + '" data-tag="">전체 태그</button>';
     all.forEach(function (g) {
-      html += '<button class="fchip' + (prefs.tag === g ? ' on' : '') + '" data-tag="' + esc(g) + '">' +
-        esc(g) + (counts[g] ? '<span class="cnt">' + counts[g] + '</span>' : '') + '</button>';
+      var n = counts[g] || 0;
+      if (tagManage) {
+        html += '<button type="button" class="fchip delmode" data-tag="' + esc(g) + '" aria-label="' + esc(g) + ' 태그 삭제" title="' + esc(g) + ' 태그 삭제">' +
+          esc(g) + '<span class="delx" aria-hidden="true">×</span></button>';
+      } else {
+        html += '<button type="button" class="fchip' + (prefs.tag === g ? ' on' : '') + '" data-tag="' + esc(g) + '" aria-pressed="' + (prefs.tag === g ? 'true' : 'false') + '">' +
+          esc(g) + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
+      }
     });
+    if (!all.length) html += '<span class="tag-empty">등록된 태그가 없습니다</span>';
     $('#tagChips').innerHTML = html;
+    var hint = $('#tagHint');
+    if (hint) hint.hidden = !tagManage;
+    var mb = $('#btnTagManage');
+    if (mb) {
+      mb.classList.toggle('on', tagManage);
+      mb.textContent = tagManage ? '정리 완료' : '태그 정리';
+      mb.setAttribute('aria-pressed', tagManage ? 'true' : 'false');
+    }
   }
 
-  function renderSampleBar() {
-    var n = db.tasks.filter(function (t) { return t.sample; }).length;
-    if (!n) { $('#sampleBar').innerHTML = ''; return; }
-    $('#sampleBar').innerHTML = '<div class="sample-bar"><span>예시 업무 ' + n + '건 · 지우고 내 업무로 시작</span>' +
-      '<button type="button" id="btnClearSample">예시 지우기</button></div>';
+  function deleteTag(name) {
+    var used = 0;
+    db.tasks.forEach(function (t) { if (t.tags.indexOf(name) > -1) used++; });
+    askDialog('태그 삭제', '<b>#' + esc(name) + '</b> 태그를 태그 목록에서 지웁니다.' +
+      (used ? '<br>이 태그가 달린 할 일 <b>' + used + '건</b>에서도 태그만 빠집니다.' : '<br>이 태그가 달린 할 일은 없습니다.') +
+      '<br><span style="color:var(--muted);font-size:12px">할 일과 메모는 지워지지 않고, 나중에 같은 이름으로 다시 추가할 수 있습니다.</span>',
+      [
+        { label: '취소' },
+        { label: '태그 삭제', primary: true, onClick: function () {
+          db.tags = db.tags.filter(function (x) { return x !== name; });
+          db.tasks.forEach(function (t) {
+            if (t.tags.indexOf(name) > -1) {
+              t.tags = t.tags.filter(function (x) { return x !== name; });
+              t.updatedAt = new Date().toISOString();
+            }
+          });
+          if (prefs.tag === name) prefs.tag = null;
+          saveData(); savePrefs();
+          renderAll();
+          toast('태그를 지웠습니다');
+        } }
+      ]);
   }
 
   function renderAll() {
@@ -1092,7 +1153,6 @@
     renderCalendar();
     renderList();
     renderTagChips();
-    renderSampleBar();
   }
 
   /* ================= theme ================= */
@@ -1218,7 +1278,7 @@
       '<label class="fld"><span>반복</span><select id="edRepeat">' + repOpts + '</select></label>' +
       '</div>' +
       '<div class="date-quick"><button type="button" data-day="today">오늘</button><button type="button" data-day="tomorrow">내일</button><button type="button" data-day="clear">날짜 없음</button></div>' +
-      '<div class="fld"><span>업무 태그</span><div class="chips" id="edTags"></div>' +
+      '<div class="fld"><span>업무 태그 <em id="edTagCount"></em></span><div class="tagwrap" id="edTags"></div>' +
       '<div class="tagadd"><input type="text" id="edNewTag" maxlength="20" placeholder="새 태그 이름"><button type="button" id="edAddTag">태그 추가</button></div></div>' +
       '<label class="fld"><span>메모</span><textarea id="edNote" rows="3" maxlength="4000" placeholder="참고 사항·연락처·제출 기한 등"></textarea></label>' +
       '<div class="fld"><span>하위 체크리스트 <em id="edClCount"></em></span><div id="edCl"></div>' +
@@ -1248,10 +1308,20 @@
     function drawTags() {
       var all = db.tags.slice();
       t.tags.forEach(function (g) { if (all.indexOf(g) === -1) all.push(g); });
-      $('#edTags', scrim).innerHTML = all.map(function (g) {
+      var cnt = $('#edTagCount', scrim);
+      if (cnt) cnt.textContent = t.tags.length ? t.tags.length + '/8' : '';
+      var chips = all.map(function (g) {
         var on = t.tags.indexOf(g) > -1;
-        return '<button type="button" class="fchip' + (on ? ' on' : '') + '" data-tag="' + esc(g) + '">' + esc(g) + '</button>';
-      }).join('') || '<span style="font-size:12px;color:var(--muted)">태그 없음</span>';
+        return '<button type="button" class="fchip tagpick' + (on ? ' on' : '') + '" data-tag="' + esc(g) + '"' +
+          ' aria-pressed="' + (on ? 'true' : 'false') + '" title="' + (on ? esc(g) + ' 태그 해제' : esc(g) + ' 태그 달기') + '">' +
+          (on ? '<span class="tick" aria-hidden="true">✓</span>' : '') + esc(g) +
+          (on ? '<span class="delx" aria-hidden="true">×</span>' : '') + '</button>';
+      }).join('');
+      var bar = chips ? '<div class="tagbar"><span>켜진 태그(✓)를 다시 누르면 빠집니다</span>' +
+        (t.tags.length ? '<button type="button" class="linkbtn" data-tagclear="1">모두 해제</button>' : '') + '</div>' : '';
+      $('#edTags', scrim).innerHTML = bar +
+        (chips ? '<div class="chips tagpickrow">' + chips + '</div>' :
+          '<span class="tag-empty">아직 태그가 없습니다. 아래에서 새 태그를 추가하세요.</span>');
     }
     function drawCl() {
       var dn = t.checklist.filter(function (c) { return c.done; }).length;
@@ -1268,22 +1338,32 @@
     $$('#edPrio [data-prio]', scrim).forEach(function (b) {
       b.addEventListener('click', function () { t.priority = b.getAttribute('data-prio'); drawPrio(); });
     });
-    $$('#edTags [data-tag]', scrim).forEach(function (b) {
-      b.addEventListener('click', function () {
-        var g = b.getAttribute('data-tag');
-        var idx = t.tags.indexOf(g);
-        if (idx > -1) t.tags.splice(idx, 1); else if (t.tags.length < 8) t.tags.push(g);
-        drawTags();
-      });
+    $('#edTags', scrim).addEventListener('click', function (e) {
+      if (e.target.closest('[data-tagclear]')) { t.tags = []; drawTags(); return; }
+      var b = e.target.closest('[data-tag]');
+      if (!b) return;
+      var g = b.getAttribute('data-tag');
+      var idx = t.tags.indexOf(g);
+      if (idx > -1) { t.tags.splice(idx, 1); toast('#' + g + ' 태그를 뺐습니다'); }
+      else if (t.tags.length < 8) { t.tags.push(g); }
+      else { toast('태그는 8개까지 붙일 수 있습니다'); return; }
+      drawTags();
     });
-    $('#edAddTag', scrim).addEventListener('click', function () {
+    function addTagFromInput() {
       var inp = $('#edNewTag', scrim);
+      if (!inp) return;
       var v = inp.value.trim();
       if (!v) return;
       if (db.tags.indexOf(v) === -1) db.tags.push(v);
       if (t.tags.indexOf(v) === -1 && t.tags.length < 8) t.tags.push(v);
+      else if (t.tags.indexOf(v) > -1) toast('이미 달린 태그입니다');
       inp.value = '';
       drawTags();
+      inp.focus();
+    }
+    $('#edAddTag', scrim).addEventListener('click', addTagFromInput);
+    $('#edNewTag', scrim).addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); addTagFromInput(); }
     });
     $('#edClAdd', scrim).addEventListener('click', function () {
       var inp = $('#edClInput', scrim);
@@ -1377,6 +1457,21 @@
   }
 
   /* ================= actions ================= */
+  function untagTask(id, tag) {
+    for (var i = 0; i < db.tasks.length; i++) {
+      if (db.tasks[i].id !== id) continue;
+      var t = db.tasks[i];
+      var idx = t.tags.indexOf(tag);
+      if (idx === -1) return;
+      t.tags.splice(idx, 1);
+      t.updatedAt = new Date().toISOString();
+      saveData();
+      renderAll();
+      toast('#' + tag + ' 태그를 뺐습니다 · 편집에서 다시 달 수 있어요');
+      return;
+    }
+  }
+
   function toggleDone(id, date) {
     var t = null;
     for (var i = 0; i < db.tasks.length; i++) { if (db.tasks[i].id === id) { t = db.tasks[i]; break; } }
@@ -1544,9 +1639,9 @@
   }
 
   function applyImport(tasks, inTags, replace) {
+    tasks = tasks.filter(function (t) { return !t.sample; });
     if (replace) {
       db.tasks = tasks;
-      db.sampleSeeded = tasks.some(function (t) { return t.sample; });
     } else {
       var byId = {};
       db.tasks.forEach(function (t) { byId[t.id] = t; });
@@ -1639,6 +1734,7 @@
       var date = row.getAttribute('data-date');
       var act = e.target.closest('[data-act]');
       if (act && act.getAttribute('data-act') === 'toggle') { toggleDone(id, date); return; }
+      if (act && act.getAttribute('data-act') === 'untag') { untagTask(id, act.getAttribute('data-tag')); return; }
       var t = null;
       for (var i = 0; i < db.tasks.length; i++) { if (db.tasks[i].id === id) { t = db.tasks[i]; break; } }
       if (t) openEditor(t);
@@ -1653,17 +1749,35 @@
       var b = e.target.closest('.fchip');
       if (!b) return;
       var f = b.getAttribute('data-f');
-      if (f === 'detail') { openEditor(null, prefs.selected); return; }
+      if (!f) return;
       if (f === 'open') { prefs.openOnly = !prefs.openOnly; }
       else { prefs.prio = (prefs.prio === f) ? null : f; }
+      savePrefs();
       renderList();
+    });
+
+    $('#btnDetailAdd').addEventListener('click', function () { openEditor(null, prefs.selected); });
+
+    $('#btnTagManage').addEventListener('click', function () {
+      tagManage = !tagManage;
+      prefs.tag = null;
+      savePrefs();
+      renderTagChips();
+      renderList();
+      if (tagManage) toast('지울 태그를 눌러 주세요');
     });
 
     $('#tagChips').addEventListener('click', function (e) {
       var b = e.target.closest('.fchip');
       if (!b) return;
-      var g = b.getAttribute('data-tag');
+      var g = b.getAttribute('data-tag') || '';
+      if (tagManage) {
+        if (!g) { toast('전체 태그는 지울 수 없습니다'); return; }
+        deleteTag(g);
+        return;
+      }
       prefs.tag = g || null;
+      savePrefs();
       renderList(); renderTagChips();
     });
 
@@ -1689,18 +1803,6 @@
       var f = this.files && this.files[0];
       this.value = '';
       if (f) importJSON(f);
-    });
-
-    document.addEventListener('click', function (e) {
-      if (e.target && e.target.id === 'btnClearSample') {
-        askDialog('예시 업무 지우기', '예시로 넣어둔 업무만 지웁니다. 직접 추가한 업무는 그대로 남습니다.', [
-          { label: '취소' },
-          { label: '지우기', primary: true, onClick: function () {
-            db.tasks = db.tasks.filter(function (t) { return !t.sample; });
-            saveData(); renderAll(); toast('예시 업무를 지웠습니다');
-          } }
-        ]);
-      }
     });
 
     document.addEventListener('keydown', function (e) {
