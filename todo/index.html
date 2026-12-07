@@ -292,7 +292,7 @@
   }
   .qgroup { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
   .qgroup.wide { flex: 1 1 100%; flex-wrap: wrap; gap: 4px; }
-  .qsep { flex: 0 0 auto; width: 1px; height: 15px; background: var(--line); margin: 0 1px; }
+  .qsep { display: none; }
   .qopt {
     display: inline-flex; align-items: center; justify-content: center; gap: 3px;
     height: 26px; padding: 0 8px; border-radius: 999px;
@@ -652,14 +652,12 @@
         <button type="button" class="qopt" data-prio="important" aria-pressed="false" title="중요도: 중요">★ 중요</button>
         <button type="button" class="qopt" data-prio="urgent" aria-pressed="false" title="중요도: 긴급">⚡ 긴급</button>
       </div>
-      <span class="qsep" aria-hidden="true"></span>
       <div class="qgroup" id="qoRepeat" role="group" aria-label="반복">
         <button type="button" class="qopt on" data-rep="" aria-pressed="true" title="반복 안 함">안 함</button>
         <button type="button" class="qopt" data-rep="daily" aria-pressed="false" title="매일 반복">매일</button>
         <button type="button" class="qopt" data-rep="weekly" aria-pressed="false" title="매주 반복">매주</button>
         <button type="button" class="qopt" data-rep="monthly" aria-pressed="false" title="매월 반복">매월</button>
       </div>
-      <span class="qsep" aria-hidden="true"></span>
       <div class="qgroup wide" id="qoTags" role="group" aria-label="태그"></div>
     </div>
 
