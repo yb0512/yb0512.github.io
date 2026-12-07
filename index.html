@@ -2825,16 +2825,17 @@ function renderRank() {
       (cur.count ? rows : '<p class="empty" style="margin-top:.7rem">이번 주 산책을 아직 기록하지 않았어요. 산책을 시작하면 여기에 바로 쌓여요.</p>') +
       '<p class="rank-hint">한국 시간 월요일 00:00에 새 주차로 자동 리셋돼요 · 거리(m)가 같으면 산책 횟수 → 최근 산책 순, 완전히 같으면 공동 1등</p>' +
     '</div>' +
+    /* 랭킹 탭 섹션 순서: ① 산책왕 ② 대변왕 ③ 명예의 전당 */
+    '<div class="card">' +
+      '<div class="card-title">💧💩 이번 주 배변왕 <span class="sub">소변 + 대변</span></div>' +
+      poopRows +
+      (cur.unknownPoops ? '<p class="rank-hint">누가 기록했는지 없는 옛 기록 ' + cur.unknownPoops + '건은 순위에서 빼고 총계에만 넣었어요.</p>' : '') +
+    '</div>' +
     '<div class="card">' +
       '<div class="card-title">🏅 ' + mNum + '월 명예의 전당 <span class="sub">주차별 산책왕</span></div>' +
       '<p class="rank-hint" style="margin-top:0">' + mNum + '월 ' + mWeeks.length + '주 · 매월 1일 00:00(한국 시간)에 새로 시작해요</p>' +
       monthRows +
       '<p class="rank-hint">1주차는 1일부터 그 주 일요일까지, 이후는 월~일 주간이에요. 이번 주는 <b>진행 중</b>이라 순위가 계속 바뀝니다.</p>' +
-    '</div>' +
-    '<div class="card">' +
-      '<div class="card-title">💧💩 이번 주 배변왕 <span class="sub">소변 + 대변</span></div>' +
-      poopRows +
-      (cur.unknownPoops ? '<p class="rank-hint">누가 기록했는지 없는 옛 기록 ' + cur.unknownPoops + '건은 순위에서 빼고 총계에만 넣었어요.</p>' : '') +
     '</div>';
 }
 
