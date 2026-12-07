@@ -293,11 +293,14 @@
     scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;
   }
   .quick-opts::-webkit-scrollbar { display: none; }
+  .quick-opts.fade-r { -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), rgba(0,0,0,0) 100%); }
+  .quick-opts.fade-l { -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 18px, #000 100%); mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 18px, #000 100%); }
+  .quick-opts.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 18px, #000 calc(100% - 18px), rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 18px, #000 calc(100% - 18px), rgba(0,0,0,0) 100%); }
   .qgroup { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
   .qsep { flex: 0 0 auto; width: 1px; height: 15px; background: var(--line); margin: 0 1px; }
   .qopt {
     display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-    height: 26px; padding: 0 9px; border-radius: 999px;
+    height: 26px; padding: 0 8px; border-radius: 999px;
     font-size: 11.5px; font-weight: 700; line-height: 1; letter-spacing: -.01em;
     white-space: nowrap; flex: 0 0 auto;
     border: 1px solid var(--line); background: var(--paper); color: var(--muted);
@@ -656,7 +659,7 @@
       </div>
       <span class="qsep" aria-hidden="true"></span>
       <div class="qgroup" id="qoRepeat" role="group" aria-label="반복">
-        <button type="button" class="qopt on" data-rep="" aria-pressed="true" title="반복 안 함">반복 안 함</button>
+        <button type="button" class="qopt on" data-rep="" aria-pressed="true" title="반복 안 함">안 함</button>
         <button type="button" class="qopt" data-rep="daily" aria-pressed="false" title="매일 반복">매일</button>
         <button type="button" class="qopt" data-rep="weekly" aria-pressed="false" title="매주 반복">매주</button>
         <button type="button" class="qopt" data-rep="monthly" aria-pressed="false" title="매월 반복">매월</button>
@@ -1245,7 +1248,7 @@
 
   /* 가로로 넘치는 줄은 양 끝을 부드럽게 페이드해 잘린 느낌을 줄인다 */
   function syncRowFade() {
-    ['filterChips', 'tagChips'].forEach(function (id) {
+    ['filterChips', 'tagChips', 'quickOpts'].forEach(function (id) {
       var row = document.getElementById(id);
       if (!row) return;
       var rest = row.scrollWidth - row.clientWidth - row.scrollLeft;
@@ -2069,7 +2072,7 @@
     });
 
     document.addEventListener('scroll', function (e) {
-      if (e.target && e.target.classList && e.target.classList.contains('row')) syncRowFade();
+      if (e.target && e.target.classList && (e.target.classList.contains('row') || e.target.classList.contains('quick-opts'))) syncRowFade();
     }, true);
     window.addEventListener('resize', syncRowFade);
 
