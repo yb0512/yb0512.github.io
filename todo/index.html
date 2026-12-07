@@ -1084,14 +1084,11 @@
     });
     $$('#filterChips .fchip').forEach(function (b) {
       var f = b.getAttribute('data-f');
-      var base = b.textContent.replace(/\s*\d+$/, '');
       if (f === 'open') b.textContent = '미완료만' + (open ? ' ' + open : '');
       else if (byPrio[f] !== undefined) b.textContent = PRIO_LABEL[f] + (byPrio[f] ? ' ' + byPrio[f] : '');
-      void base;
     });
     $$('#filterChips .fchip').forEach(function (b) {
       var f = b.getAttribute('data-f');
-      if (f === 'detail') return;
       var on = (f === 'open' && prefs.openOnly) || (f !== 'open' && prefs.prio === f);
       b.classList.toggle('on', on);
     });
@@ -1169,8 +1166,8 @@
   function renderAll() {
     TODAY = todayStr();
     renderCalendar();
-    renderList();
     renderTagChips();
+    renderList();
   }
 
   /* ================= theme ================= */
