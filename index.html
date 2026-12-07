@@ -55,7 +55,9 @@ input,select{font-size:1.05rem}
 
 /* ===== 상단 ===== */
 header{
-  position:sticky;top:0;z-index:500;background:rgba(255,248,241,.94);
+  /* 5차: 지도 컨트롤(Leaflet z-index 800~1000)보다 위에 오도록 올렸어요.
+     아래 .map-wrap 의 isolation:isolate 와 함께 스크롤할 때 헤더 뒤로 깔끔히 들어갑니다. */
+  position:sticky;top:0;z-index:700;background:rgba(255,248,241,.94);
   backdrop-filter:saturate(160%) blur(10px);
   border-bottom:1px solid var(--line);
   padding:calc(.5rem + env(safe-area-inset-top)) .85rem .6rem;
@@ -272,7 +274,9 @@ details.fold-card>summary .sub{font-size:.85rem;font-weight:700;color:var(--mute
 .thumbs img{width:5.2rem;height:5.2rem;object-fit:cover;border-radius:.8rem;flex:none;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .chooser{background:#FFF7F0;border:1px dashed #FFC7AC;border-radius:.9rem;padding:.6rem;margin:.5rem 0}
 .chooser-label{font-size:.92rem;font-weight:800;color:#9C3F14;margin-bottom:.1rem}
-.map-wrap{position:relative;border-radius:1.25rem;overflow:hidden;box-shadow:var(--shadow);margin-bottom:.85rem;background:#EFE7DE}
+/* isolation:isolate 로 지도 안의 z-index(잠금·현위치 버튼 600, Leaflet 컨트롤 800~1000)가
+   이 상자 밖으로 새어 나가지 못하게 막습니다 — 스크롤 시 상단 헤더 위로 튀어나오던 버그 수정 */
+.map-wrap{position:relative;z-index:0;isolation:isolate;border-radius:1.25rem;overflow:hidden;box-shadow:var(--shadow);margin-bottom:.85rem;background:#EFE7DE}
 #walkMap{height:15rem;width:100%}
 .map-fallback{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;color:var(--muted);font-size:.92rem}
 .walk-card{border:1px solid var(--line);border-radius:1rem;padding:.75rem;margin-bottom:.6rem}
@@ -322,6 +326,17 @@ details.fold-card>summary .sub{font-size:.85rem;font-weight:700;color:var(--mute
 .rank-poops .rank-num{font-size:.85rem}
 .rank-hall-line{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border:1px dashed #E9D9CB;border-radius:.85rem;padding:.6rem .7rem;margin-top:.5rem;font-size:.92rem;font-weight:800;color:#5C4F46;line-height:1.45}
 .rank-hall-line b{color:#2C2119}
+.rank-month-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border:1px dashed #E9D9CB;border-radius:.85rem;padding:.5rem .65rem;margin-top:.45rem;font-size:.9rem;font-weight:800;color:#5C4F46;line-height:1.4}
+.rank-month-row.now{border-style:solid;border-color:#FFC7AC;background:#FFF7F0}
+.rank-month-wk{flex:none;display:flex;flex-direction:column;gap:.05rem}
+.rank-month-wk b{font-size:.92rem;color:#B14A1A}
+.rank-month-wk small{font-size:.72rem;font-weight:700;color:var(--muted)}
+.rank-month-win{text-align:right;min-width:0}
+.rank-month-win b{color:#2C2119}
+.rank-month-win em{display:inline-block;font-style:normal;font-size:.7rem;font-weight:900;background:var(--accent-soft);color:#B14A1A;border-radius:999px;padding:.08rem .4rem;margin-left:.25rem;vertical-align:middle}
+.rank-month-wk em{display:inline-block;font-style:normal;font-size:.68rem;font-weight:900;background:#2F8F5B;color:#fff;border-radius:999px;padding:.06rem .38rem;margin-left:.2rem;vertical-align:middle}
+.rank-month-wk em.soon{background:#EEE6DE;color:#8A7A6E}
+.rank-month-win.none{color:var(--muted);font-weight:700}
 .rank-hint{font-size:.8rem;color:var(--muted);font-weight:700;margin-top:.7rem;line-height:1.45}
 .mini.icon{padding:.42rem .55rem;font-size:1.05rem;line-height:1}
 .hact{display:flex;align-items:center;gap:.4rem;flex:none}
@@ -430,6 +445,12 @@ code.small{font-size:.82rem;word-break:break-all}
 .fx-f.on{border-color:#FFB890;background:var(--accent-soft);color:#B14A1A}
 .fx-f.on i{color:#C0602E}
 .fx-rec{font-size:.76rem;font-weight:700;color:var(--muted);margin-top:.3rem;line-height:1.35}
+/* 하루 1알처럼 개수 제한이 있는 고정 간식 — 오늘 급여를 마치면 눈에 띄게 표시 */
+.fx-snack.done{border-color:#BFE4CE;background:#F4FBF6}
+.fx-done{font-size:.74rem;font-weight:900;background:#2F8F5B;color:#fff;border-radius:999px;padding:.14rem .5rem;flex:none;box-shadow:0 2px 6px rgba(47,143,91,.28)}
+.fx-done-row{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;margin-top:.35rem;font-size:.78rem;font-weight:800;color:#20693F}
+.fx-snack.done .fx-fracs button{opacity:.5}
+.prune-note{font-size:.78rem;color:var(--muted);font-weight:700;margin-top:.5rem;line-height:1.4}
 
 /* ===== 먹어도 되나? ===== */
 .food-search input{width:100%;min-height:3.2rem;border:1.5px solid var(--line);border-radius:.95rem;padding:.55rem .8rem;background:#FFFDFB;font-weight:800;font-size:1.05rem}
@@ -682,6 +703,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
         <span class="recent-arrow" id="recentArrow">▼</span>
       </button>
       <div id="walkList" class="hidden"><p class="empty">아직 산책 기록이 없어요. 위의 <b>산책 시작</b> 버튼을 눌러보세요!</p></div>
+      <p class="prune-note">🕒 30일이 지난 산책·케어 기록은 자동 정리됩니다 (이번 달 랭킹 기록은 월말까지 보관)</p>
     </div>
   </section>
 
@@ -757,7 +779,7 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
     <div class="card allergy">
       <div class="t">🚫 예콩이 알러지 (검사지 등급)</div>
       <div class="d">🔴 절대금지: 돼지고기 · 감귤류 · 캥거루 · 악어 / 🟠 위험: 오리 · 닭 · 계란노른자 · 브로콜리 · 버섯 / 🟡 주의: 소고기 · 사과 · 바나나 — 재료가 헷갈리면 검색해 보세요.</div>
-      <button class="btn btn-ghost" data-act="go-food" style="margin-top:.6rem;min-height:2.9rem;font-size:.95rem">🩺 먹어도? 탭에서 재료 검색</button>
+      <button class="btn btn-ghost" data-act="go-food" style="margin-top:.6rem;min-height:2.9rem;font-size:.95rem">🍖 간식OK 탭에서 재료 검색</button>
     </div>
 
     <div class="card">
@@ -772,10 +794,10 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
       <div class="hint" id="snackAllow" style="margin-top:.4rem">허용량 계산 중…</div>
       <div id="snackList" class="snack-list"></div>
       <div style="text-align:right;margin-top:.2rem"><button class="linkbtn" id="undoSnack" type="button">↩️ 마지막 간식 취소</button></div>
-      <button class="snack-more" id="snackAddToggle" aria-expanded="false" aria-controls="snackAddPanel">＋ 간식 기록하기 <small>고정 간식 6종 · 직접 입력 · 칼로리 찾기</small></button>
+      <button class="snack-more" id="snackAddToggle" aria-expanded="false" aria-controls="snackAddPanel">＋ 간식 기록하기 <small>고정 간식 <span id="snackPresetN">7</span>종 · 직접 입력 · 칼로리 찾기</small></button>
       <div id="snackAddPanel" class="hidden">
         <div class="snack-sec">
-          <div class="snack-sec-h"><span>⭐ 고정 간식 6종 <span style="font-size:.8rem;font-weight:700;color:var(--muted)">이름=기본량 · 분수 버튼으로 조절</span></span></div>
+          <div class="snack-sec-h"><span>⭐ 고정 간식 <span id="snackPresetN2">7</span>종 <span style="font-size:.8rem;font-weight:700;color:var(--muted)">이름=기본량 · 분수 버튼으로 조절</span></span></div>
           <div class="fx-list" id="snackPresets"></div>
           <p class="hint" style="margin-top:.5rem">kcal은 <b>1개(1대) 기준</b>이고 버튼에는 그 분수의 환산 kcal가 적혀 있어요. 분수를 누르면 바로 기록돼요. 기본 추천량·기준 kcal는 각 줄의 <b>✏️</b>에서 고칠 수 있고, 고친 값은 엄마·아빠 폰에도 같이 저장돼요. (예콩이 2.7kg 기준 하루 간식 권장 15~19kcal)</p>
         </div>
@@ -802,10 +824,10 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
     </div>
   </section>
 
-  <!-- ============ 탭 3 먹어도 되나? ============ -->
+  <!-- ============ 탭 3 간식OK (먹어도 되나?) ============ -->
   <section id="tab-food" class="tab">
     <div class="card">
-      <div class="card-title">🩺 먹어도 되나? <span class="sub">알레르기 검사지 기준</span></div>
+      <div class="card-title">🍖 간식OK <span class="sub">먹어도 되나? · 알레르기 검사지 기준</span></div>
       <div class="food-search"><input id="foodQ" placeholder="음식 이름 검색 (예: 귤, 달걀, 소고기, 초콜릿)" enterkeyhint="search" autocomplete="off"></div>
       <div class="chips" id="foodFilter" style="margin-top:.6rem">
         <button data-grade="all" class="on">전체</button>
@@ -1100,10 +1122,12 @@ header > *{max-width:760px;margin-left:auto;margin-right:auto}
 </main>
 
 <nav class="tabbar" id="tabbar">
-  <button data-tab="walk" class="active"><span>🐾</span>산책</button>
+  <!-- 5차: 탭 순서 = 🏆 랭킹 | 🐾 산책 | 🥣 케어 | 🍖 간식OK | 💉 건강 | 🏥 동네
+       (순서만 바꾸고 첫 화면은 예전처럼 🐾 산책 — .active 는 산책 버튼에 둡니다) -->
   <button data-tab="rank" aria-label="산책왕 주간 랭킹"><span>🏆</span>랭킹</button>
+  <button data-tab="walk" class="active"><span>🐾</span>산책</button>
   <button data-tab="care"><span>🥣</span>케어</button>
-  <button data-tab="food"><span>🩺</span>먹어도?</button>
+  <button data-tab="food"><span>🍖</span>간식OK</button>
   <button data-tab="health"><span>💉</span>건강</button>
   <button data-tab="place"><span>🏥</span>동네</button>
 </nav>
@@ -1298,12 +1322,14 @@ function toast(msg) {
 /* =========================================================
    2. 상태
    ========================================================= */
-/* ⭐ 고정 간식 6종 — kcal은 '1개(1대) 기준'이고 frac은 기본 추천 분수
+/* ⭐ 고정 간식 7종 — kcal은 '1개(1대) 기준'이고 frac은 기본 추천 분수
    (Vooy 칼로리 검수 반영 · 예콩이 2.7kg 다이어트/관리 기준 하루 간식 15~19kcal)
-   브로콜리는 알레르기 🟠(15.86)이라 고정 간식에서 빼요. */
+   브로콜리는 알레르기 🟠(15.86)이라 고정 간식에서 빼요.
+   ps8 물범 펠릿은 집에서 '하루 1알' 규칙이라 maxPerDay:1 — 오늘 이미 급여했으면 앱이 막고 표시합니다. */
 const PRESET_V = 2;
 function fixedSnackPresets() {
   return [
+    { id: 'ps8', name: '에코펫 청정 캐나다 바다 물범 펠릿 100g', short: '물범 펠릿', icon: '🦭', kcal: 2, unit: '1알', frac: 1, maxPerDay: 1, rec: '하루 1알 · 1알 약 2kcal(추정)', updatedAt: 1 },
     { id: 'ps3', name: '펫프렌즈 진짜육포 한우 미니', short: '진짜육포 미니', icon: '🥓', kcal: 4, unit: '1알', frac: 1, rec: '하루 2~3알까지 · 1알 약 3~5kcal(무게 미확인)', updatedAt: 1 },
     { id: 'ps4', name: 'ZEAL 쇠고기 져키', short: 'ZEAL 져키', icon: '🍖', kcal: 6, unit: '1조각', frac: 1, rec: '1조각 약 4~8kcal · 하루 3~4g(12~15kcal) 권장', updatedAt: 1 },
     { id: 'ps1', name: '프로덴 플라그오프 미니(혼합야채)', short: '프로덴 덴탈', icon: '🦷', kcal: 48, unit: '1개', frac: 0.25, rec: '1/4개 ≈ 12kcal · 1/2개부터 하루 예산 초과', updatedAt: 1 },
@@ -1361,6 +1387,10 @@ function freshState() {
    스크립트 전체가 죽었어요 — 같은 실수를 되풀이하지 않도록 주의! */
 const WALK_IDLE_MS = 30 * 60e3;
 const WALK_MAX_MS = 6 * 3600e3;
+/* 5차: 30일 자동 정리와 '이번 달 명예의 전당' 계산은 loadState() 안에서도 쓰이므로
+   S를 읽기 전에 여기서 선언합니다(아래쪽에 두면 TDZ 오류로 기록이 초기화될 수 있어요). */
+const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
+const KST_MS = 9 * 3600e3;   /* Asia/Seoul = UTC+9 (서머타임 없음) */
 /* 기준점(anchor) 대비 이만큼(50m) 이상 움직여야 '움직였다'로 봐요 — 제자리 GPS 흔들림 무시 */
 const WALK_MOVE_M = 50;
 /* 자동 종료 배너를 이 기기에서 이미 보여준 산책 id — 동기화·재실행 때 같은 배너가 반복되지 않게 */
@@ -1424,6 +1454,8 @@ function loadStateCore() {
     unit: String(ps.unit || '').slice(0, 12),
     frac: clamp(num(ps.frac) || 1, 0.1, 2),
     rec: String(ps.rec || '').slice(0, 60),
+    /* 하루 급여 개수 제한(예: 물범 펠릿 1알) — 가족 폰과 같이 저장되는 값 */
+    maxPerDay: num(ps.maxPerDay) > 0 ? clamp(Math.round(num(ps.maxPerDay)), 1, 20) : 0,
     updatedAt: num(ps.updatedAt)
   }));
   /* 고정 간식 6종으로 한 번 개편(브로콜리 빼고 Vooy 검수 kcal·추천량 적용) */
@@ -1439,6 +1471,17 @@ function loadStateCore() {
     const order = fixedIds.concat(Array.from(byId.keys()).filter(id => fixedIds.indexOf(id) < 0));
     s.snackPresets = order.map(id => byId.get(id)).filter(Boolean);
     s.presetV = PRESET_V;
+  }
+  /* 5차: 🦭 물범 펠릿(하루 1알) 고정 간식 추가 — 기존 목록·사용자가 고친 값은 건드리지 않고
+     이 간식이 없을 때만 넣어요(지운 기록 묘비가 있으면 되살리지 않음) */
+  if (!s.snackPresets.some(ps => ps.id === 'ps8') && !s.deleted['ps8']) {
+    const pel = fixedSnackPresets().find(f => f.id === 'ps8');
+    if (pel) {
+      const at = s.snackPresets.findIndex(ps => ps.id === 'ps3');
+      const item = Object.assign({}, pel, { updatedAt: Date.now() });
+      if (at > 0) s.snackPresets.splice(at, 0, item);
+      else s.snackPresets.unshift(item);
+    }
   }
   /* '먹어도 되나?' 가족 추가 음식 정리 (예전 키 foodExtra도 받아옴) */
   if ((!Array.isArray(s.allergyCustom) || !s.allergyCustom.length) && Array.isArray(s.foodExtra)) s.allergyCustom = s.foodExtra;
@@ -1458,6 +1501,9 @@ function loadStateCore() {
     return true;
   });
   pruneWalkClosed(s);
+  /* 5차: 30일 지난 기록 자동 정리 + 최신순 정렬 */
+  pruneOldRecords(s, Date.now());
+  sortWalksNewestFirst(s);
   /* 6시간 넘은 진행 산책도 여기서 버리지 않아요 — 앱 시작 직후 autoEndIdleWalk()가
      '마지막 움직인 시각'으로 완료 기록을 남깁니다(기록 손실 방지). */
   normalizeKindergarten(s, d);
@@ -1474,11 +1520,13 @@ function markDeleted(id) {
   pruneDeleted();
 }
 function isDeleted(id) { return !!(id && S.deleted && S.deleted[id]); }
-function pruneDeleted() {
-  const ks = Object.keys(S.deleted || {});
+function pruneDeleted(st) {
+  const s = st || S;
+  if (!s || !s.deleted) return;
+  const ks = Object.keys(s.deleted);
   if (ks.length <= 800) return;
-  ks.sort((a, b) => (S.deleted[a] || 0) - (S.deleted[b] || 0));
-  ks.slice(0, ks.length - 800).forEach(k => { delete S.deleted[k]; });
+  ks.sort((a, b) => (s.deleted[a] || 0) - (s.deleted[b] || 0));
+  ks.slice(0, ks.length - 800).forEach(k => { delete s.deleted[k]; });
 }
 function pruneWalkClosed(s) {
   const map = (s && s.walkClosed) || {};
@@ -1486,6 +1534,47 @@ function pruneWalkClosed(s) {
   if (ks.length <= 200) return;
   ks.sort((a, b) => (map[a] || 0) - (map[b] || 0));
   ks.slice(0, ks.length - 200).forEach(k => { delete map[k]; });
+}
+
+/* ── 🕒 30일 지난 기록 자동 정리 (5차) ───────────────────────────
+   앱을 열 때(loadState)와 저장할 때마다, 30일이 지난 산책·케어·간식 기록을 지웁니다.
+   다만 '🏅 이번 달 명예의 전당'의 주차별 기록이 사라지지 않도록
+   이번 달 1일 이후 기록은 보관해요(31일짜리 달도 월초 기록 유지).
+   지운 기록은 묘비(deleted)를 남겨 엄마·아빠 폰에서 다시 살아나지 않게 합니다.
+   ⚠️ loadState() 안에서도 부르므로 전역 S 대신 인자로 받은 상태 객체를 씁니다(S는 아직 없음). */
+function pruneCutoff(now) {
+  const t = now == null ? Date.now() : now;
+  return Math.min(t - KEEP_MS, kstMonthStart(t));
+}
+function pruneOldRecords(st, now) {
+  const s = st || S;
+  if (!s) return 0;
+  const cutoff = pruneCutoff(now);
+  if (!s.deleted || typeof s.deleted !== 'object') s.deleted = {};
+  let removed = 0;
+  const keep = (arr, tsOf) => {
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(r => {
+      if (!r || typeof r !== 'object') return false;
+      const t = Number(tsOf(r)) || 0;
+      if (!t || t >= cutoff) return true;   /* 시각을 모르는 기록은 지우지 않음 */
+      if (r.id && !s.deleted[r.id]) s.deleted[r.id] = Date.now();
+      removed++;
+      return false;
+    });
+  };
+  s.walks = keep(s.walks, w => w.start || w.startedAt || w.at);
+  s.care = keep(s.care, r => r.ts || (r.date ? Date.parse(String(r.date) + 'T12:00:00+09:00') : 0));
+  s.snacks = keep(s.snacks, r => r.ts || (r.date ? Date.parse(String(r.date) + 'T12:00:00+09:00') : 0));
+  if (removed) pruneDeleted(s);
+  return removed;
+}
+/* 최근 산책은 항상 '최신이 위' — start(시작 시각) 내림차순, 같으면 종료 시각·기록 시각으로 */
+function sortWalksNewestFirst(s) {
+  const st = s || S;
+  if (!st || !Array.isArray(st.walks)) return st;
+  st.walks.sort((a, b) => (num(b && (b.start || b.at)) || 0) - (num(a && (a.start || a.at)) || 0));
+  return st;
 }
 function applyTombstones() {
   if (!S.deleted) return S;
@@ -1500,6 +1589,8 @@ function applyTombstones() {
 let saveT = null;
 function save(opts) {
   opts = opts || {};
+  /* 저장할 때도 오래된 기록을 정리하고, 최근 산책 순서를 최신순으로 유지 */
+  try { pruneOldRecords(S, Date.now()); sortWalksNewestFirst(S); } catch (e) { }
   /* 용량 초과면 오래된 사진을 정리하고 한 번 더 시도(저장소가 막힌 경우엔 메모리 저장으로 넘어감) */
   if (!LSset(LS_STATE, JSON.stringify(S)) && LS_QUOTA) {
     prunePhotos(true);
@@ -1716,7 +1807,12 @@ function renderStatus() {
     return;
   }
   b.className = 'banner';
-  const w = S.walks[0];
+  /* 병합 직후에는 목록 순서가 섞일 수 있어 '가장 최근 시작한 산책'을 직접 찾습니다 */
+  let w = null;
+  (S.walks || []).forEach(x => {
+    if (!x) return;
+    if (!w || (num(x.start) || 0) > (num(w.start) || 0)) w = x;
+  });
   if (!w) { b.innerHTML = '🐾 오늘 산책 기록이 아직 없어요'; return; }
   const when = sameDay(w.start, Date.now()) ? '오늘 ' + hm(w.start) : fmtDate(w.start) + ' ' + hm(w.start);
   b.innerHTML = '🐾 마지막 산책 · ' + esc(w.walker === '나' ? '나(예분)' : w.walker) + ' · ' + when + ' · ' + ((w.distanceM || 0) / 1000).toFixed(2) + 'km';
@@ -2491,7 +2587,12 @@ function renderWalk() {
     box.innerHTML = '<p class="empty">아직 산책 기록이 없어요. 위의 <b>산책 시작</b> 버튼을 눌러보세요!</p>';
     return;
   }
-  box.innerHTML = S.walks.slice(0, 30).map(w => {
+  /* 최근 산책은 항상 최신이 맨 위 — 시작 시각 내림차순으로 정렬한 뒤 목록을 그립니다
+     (가족 동기화로 합쳐진 목록은 순서가 뒤섞여 있어서 그냥 slice 하면 어제 기록이 오늘 위에 오는 버그가 있었어요) */
+  const recent = (S.walks || []).slice().sort((a, b) =>
+    (num(b && (b.start || b.at)) || 0) - (num(a && (a.start || a.at)) || 0)
+  ).slice(0, 30);
+  box.innerHTML = recent.map(w => {
     const poopS = (w.poops || []).filter(p => p.type === '소변').length;
     const poopB = (w.poops || []).filter(p => p.type === '대변');
     const stoolTxt = poopB.map(p => p.stool).filter(Boolean);
@@ -2541,26 +2642,31 @@ function kstMdWd(ts) {
   return (d.getUTCMonth() + 1) + '/' + p2(d.getUTCDate()) + '(' + WD[d.getUTCDay()] + ')';
 }
 function weekRangeText(start) { return kstMdWd(start) + ' ~ ' + kstMdWd(start + 6 * 86400e3); }
-/* 지난주 1등 요약은 S.walks(.slice(0,300) 상한)가 정리돼도 남도록 이 기기에 스냅샷으로 보관 */
-const LS_HALL = 'yk_hall_weeks';
-function hallKey(start) { return String(Math.round(start / 1000)); }
-function loadHalls() {
-  try {
-    const o = JSON.parse(LSget(LS_HALL) || '{}');
-    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
-  } catch (e) { return {}; }
+/* 이번 달 1일 00:00 / 다음 달 1일 00:00 (한국 시간 = UTC+9)
+   KST_MS는 loadState() 호출 전에 이미 선언돼 있어요(위쪽 상태 섹션). */
+function kstMonthStart(ts) {
+  const d = new Date((ts == null ? Date.now() : ts) + KST_MS);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - KST_MS;
 }
-function saveHall(snap) {
-  if (!snap || !snap.start) return;
-  try {
-    const all = loadHalls(), k = hallKey(snap.start), old = all[k];
-    if (old && old.meters === snap.meters && old.walks === snap.walks && old.kmName === snap.kmName &&
-      JSON.stringify(old.poop) === JSON.stringify(snap.poop)) return;   /* 바뀐 때만 저장 */
-    all[k] = snap;
-    const keys = Object.keys(all).sort((a, b) => Number(a) - Number(b));
-    while (keys.length > 6) { delete all[keys.shift()]; }
-    LSset(LS_HALL, JSON.stringify(all));
-  } catch (e) { }
+function kstNextMonth(ts) {
+  const d = new Date((ts == null ? Date.now() : ts) + KST_MS);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) - KST_MS;
+}
+/* 이번 달에 속한 주들을 월~일 단위로 나눕니다.
+   (예: 12/1이 화요일이면 1주차 = 12/1~12/6, 2주차 = 12/7~12/13 …) */
+function monthWeeks(ts) {
+  const now = (ts == null ? Date.now() : ts);
+  const mStart = kstMonthStart(now), mEnd = kstNextMonth(now), out = [];
+  let s = mStart;
+  while (s < mEnd && out.length < 6) {
+    const d = new Date(s + KST_MS);
+    const backToMon = (d.getUTCDay() + 6) % 7;         /* 월=0 … 일=6 */
+    const toNextMon = ((7 - backToMon) % 7) || 7;      /* 이번 주 일요일 다음 날(월) */
+    const e = Math.min(mEnd, s + toNextMon * 86400e3);
+    out.push({ start: s, end: e });
+    s = e;
+  }
+  return out;
 }
 function whoName(n) { return (!n || n === '나') ? '나(예분)' : String(n); }
 function blankPerson(n) { return { name: n, meters: 0, km: 0, count: 0, last: 0, pee: 0, poop: 0 }; }
@@ -2585,8 +2691,8 @@ function jointNames(sorted, same) {
   if (!sorted.length) return '';
   return sorted.filter(p => same(p, sorted[0])).map(p => whoName(p.name)).join(' · ');
 }
-function aggWeek(start) {
-  const end = start + WEEK_MS;
+function aggWeek(start) { return aggRange(start, start + WEEK_MS); }
+function aggRange(start, end) {
   const rows = [], seenW = new Set();
   (S.walks || []).forEach(w => {
     if (!w || !w.id || seenW.has(w.id)) return;      /* 병합된 목록에 같은 id가 겹쳐도 1건만 */
@@ -2657,8 +2763,8 @@ function renderRank() {
   const box = $('#rankBody');
   if (!box) return;
   const now = Date.now();
-  const w1 = kstWeekStart(now), w0 = w1 - WEEK_MS;
-  const cur = aggWeek(w1), prev = aggWeek(w0);
+  const w1 = kstWeekStart(now);
+  const cur = aggWeek(w1);
   const medals = ['', '🥇', '🥈', '🥉'];
   const topM = Math.max(0, cur.byKm[0] ? cur.byKm[0].meters : 0);
   const kmRanked = rankItems(cur.byKm, cur.sameKm);
@@ -2685,30 +2791,29 @@ function renderRank() {
       '<div class="rank-line"><span class="rank-name">' + esc(whoName(p.name)) + (top ? (jointPoop ? ' · 공동 배변왕' : ' · 배변왕') : '') + '</span>' +
       '<span class="rank-num"><b>' + tot + '</b>회 · 💧' + p.pee + ' · 💩' + p.poop + '</span></div></div>';
   }).join('') : '<p class="empty" style="margin-top:.55rem">이번 주 배변 기록이 아직 없어요.</p>';
-  const prevPoopN = prev.byPoop[0] ? poopTot(prev.byPoop[0]) : 0;
-  /* 지난주 요약: 기록이 남아 있으면 그 값으로 계산하며 스냅샷을 갱신하고,
-     S.walks 상한(300건)으로 지워졌으면 이 기기에 보관된 스냅샷을 보여줍니다. */
-  let hallSnap = null, hallFromSnap = false;
-  if (prev.count > 0) {
-    hallSnap = {
-      start: prev.start, count: prev.count,
-      kmName: jointNames(prev.byKm, prev.sameKm), meters: prev.byKm[0].meters, walks: prev.byKm[0].count,
-      poop: prev.byPoop.filter(p => poopTot(p) > 0 && prev.samePoop(p, prev.byPoop[0]))
-        .map(p => ({ name: whoName(p.name), total: poopTot(p), pee: p.pee, poop: p.poop }))
-    };
-    saveHall(hallSnap);
-  } else {
-    hallSnap = loadHalls()[hallKey(w0)] || null;
-    hallFromSnap = !!hallSnap;
-  }
-  let hall = '';
-  if (hallSnap && hallSnap.count > 0) {
-    hall += '<div class="rank-hall-line"><span>🥇 산책왕</span><span><b>' + esc(hallSnap.kmName) + '</b> · ' + (hallSnap.meters / 1000).toFixed(2) + 'km · ' + hallSnap.walks + '회</span></div>';
-    hall += hallSnap.poop.length
-      ? '<div class="rank-hall-line"><span>💧💩 배변왕</span><span>' + hallSnap.poop.map(p => '<b>' + esc(p.name) + '</b> ' + p.total + '회(💧' + p.pee + ' · 💩' + p.poop + ')').join(' · ') + '</span></div>'
-      : '<div class="rank-hall-line"><span>💧💩 배변왕</span><span>지난주 배변 기록은 없어요</span></div>';
-    if (hallFromSnap) hall += '<p class="rank-hint">지난주 기록은 이 폰에 보관된 요약이에요.</p>';
-  }
+  /* 🏅 이번 달 명예의 전당 — 이번 달의 주차(월~일)마다 그 주의 산책왕을 나열합니다.
+     첫 주는 1일부터 그 주 일요일까지, 이후 주는 월~일. 이번 주는 '진행 중'으로 표시하고
+     매월 1일 00:00(한국 시간)에 새 달로 다시 시작해요. */
+  const mWeeks = monthWeeks(now);
+  const mNum = new Date(now + KST_OFF).getUTCMonth() + 1;
+  const monthRows = mWeeks.map((wk, i) => {
+    const running = now >= wk.start && now < wk.end;      /* 이번 주 */
+    const future = now < wk.start;                        /* 아직 오지 않은 주 */
+    const a = aggRange(wk.start, wk.end);
+    const top = a.byKm[0];
+    const hasWin = !!(top && top.meters > 0);
+    const joint = hasWin && jointNames(a.byKm, a.sameKm).indexOf(' · ') > 0;
+    const win = hasWin
+      ? '<b>' + esc(joint ? jointNames(a.byKm, a.sameKm) : whoName(top.name)) + '</b> ' + (top.meters / 1000).toFixed(2) + 'km · ' + top.count + '회'
+      : (future ? '아직 시작 전' : (running ? '아직 기록 없음' : '기록 없음'));
+    const poopA = a.byPoop[0] ? (a.byPoop[0].pee + a.byPoop[0].poop) : 0;
+    const poopWho = poopA > 0 ? ' · 💩 ' + esc(whoName(a.byPoop[0].name)) + ' ' + poopA + '회' : '';
+    return '<div class="rank-month-row' + (running ? ' now' : '') + '">' +
+      '<div class="rank-month-wk"><b>' + (i + 1) + '주차' +
+        (running ? ' <em>진행 중</em>' : (future ? ' <em class="soon">예정</em>' : '')) + '</b>' +
+      '<small>' + kstMdWd(wk.start) + '~' + kstMdWd(wk.end - 1) + '</small></div>' +
+      '<div class="rank-month-win' + (hasWin ? '' : ' none') + '">' + win + poopWho + '</div></div>';
+  }).join('');
   box.innerHTML =
     '<div class="card">' +
       '<div class="card-title">🏆 이번 주 산책왕 <span class="sub">' + weekRangeText(w1) + '</span></div>' +
@@ -2718,13 +2823,15 @@ function renderRank() {
       '<p class="rank-hint">한국 시간 월요일 00:00에 새 주차로 자동 리셋돼요 · 거리(m)가 같으면 산책 횟수 → 최근 산책 순, 완전히 같으면 공동 1등</p>' +
     '</div>' +
     '<div class="card">' +
+      '<div class="card-title">🏅 ' + mNum + '월 명예의 전당 <span class="sub">주차별 산책왕</span></div>' +
+      '<p class="rank-hint" style="margin-top:0">' + mNum + '월 ' + mWeeks.length + '주 · 매월 1일 00:00(한국 시간)에 새로 시작해요</p>' +
+      monthRows +
+      '<p class="rank-hint">1주차는 1일부터 그 주 일요일까지, 이후는 월~일 주간이에요. 이번 주는 <b>진행 중</b>이라 순위가 계속 바뀝니다.</p>' +
+    '</div>' +
+    '<div class="card">' +
       '<div class="card-title">💧💩 이번 주 배변왕 <span class="sub">소변 + 대변</span></div>' +
       poopRows +
       (cur.unknownPoops ? '<p class="rank-hint">누가 기록했는지 없는 옛 기록 ' + cur.unknownPoops + '건은 순위에서 빼고 총계에만 넣었어요.</p>' : '') +
-    '</div>' +
-    '<div class="card">' +
-      '<div class="card-title">🏅 지난주 명예의 전당 <span class="sub">' + weekRangeText(w0) + '</span></div>' +
-      (hall || '<p class="empty" style="margin-top:.4rem">지난주(' + weekRangeText(w0) + ') 기록이 없어요.</p>') +
     '</div>';
 }
 
@@ -3037,20 +3144,46 @@ function nearFrac(v) {
 }
 function unitWord(ps) { return String((ps && ps.unit) || '개').replace(/^1\s*/, '') || '개'; }
 function kcalFmt(k) { const n = Math.round((num(k) || 0) * 10) / 10; return (n % 1 === 0 ? n : n.toFixed(1)); }
+/* 오늘 이 고정 간식을 누가 몇 개 줬는지 (가족 폰 기록 포함 · 하루 제한 확인용) */
+function todayPresetLogs(ps) {
+  if (!ps) return [];
+  const today = todayKey();
+  const nm = String(ps.name || '');
+  return (S.snacks || []).filter(s => s && s.date === today && !isDeleted(s.id) &&
+    (s.snackId === ps.id || (!s.snackId && nm && s.name === nm))
+  ).sort((a, b) => (num(a.ts) || 0) - (num(b.ts) || 0));
+}
+function presetLimitReached(ps) {
+  const max = num(ps && ps.maxPerDay) || 0;
+  if (!max) return false;
+  return todayPresetLogs(ps).length >= max;
+}
 function renderSnackPresets() {
   const box = $('#snackPresets');
   if (!box) return;
   const list = S.snackPresets || [];
+  const nEl = $('#snackPresetN');
+  if (nEl) nEl.textContent = String(list.length);
+  const nEl2 = $('#snackPresetN2');
+  if (nEl2) nEl2.textContent = String(list.length);
   box.innerHTML = list.length ? list.map(ps => {
     const base = num(ps.kcal) || 0, def = nearFrac(ps.frac), word = unitWord(ps);
-    return '<div class="fx-snack">' +
+    const max = num(ps.maxPerDay) || 0;
+    const logs = max ? todayPresetLogs(ps) : [];
+    const done = presetLimitReached(ps);
+    const doneRow = done
+      ? '<div class="fx-done-row"><span class="fx-done">✅ 오늘 ' + max + word + ' 급여 완료</span>' +
+        '<span>' + logs.map(s => esc(whoName(s.by)) + ' ' + hm(s.ts)).join(' · ') + '</span></div>'
+      : '';
+    return '<div class="fx-snack' + (done ? ' done' : '') + '">' +
       '<div class="fx-top">' +
         '<button class="fx-name" type="button" data-act="preset-add" data-id="' + esc(ps.id) + '" data-frac="' + def.v + '">' +
-          '<b>' + esc(ps.icon || '🍠') + ' ' + esc(ps.short || ps.name) + ' <span class="fx-badge">기본 ' + def.l + word + ' · ' + kcalFmt(base * def.v) + 'kcal</span></b>' +
+          '<b>' + esc(ps.icon || '🍠') + ' ' + esc(ps.short || ps.name) + ' <span class="fx-badge">기본 ' + def.l + word + ' · ' + kcalFmt(base * def.v) + 'kcal</span>' +
+            (max ? ' <span class="fx-badge" style="background:#E7F5EC;color:#20693F">하루 ' + max + word + '</span>' : '') + '</b>' +
           '<small>1' + word + ' 기준 ' + kcalFmt(base) + 'kcal' + (ps.rec ? ' · ' + esc(ps.rec) : '') + '</small>' +
         '</button>' +
         '<button class="fx-edit" type="button" data-act="preset-edit" data-id="' + esc(ps.id) + '" aria-label="' + esc(ps.name) + ' 기본값 편집">✏️</button>' +
-      '</div>' +
+      '</div>' + doneRow +
       '<div class="fx-fracs">' + FRACS.map(f =>
         '<button class="fx-f' + (f.v === def.v ? ' on' : '') + '" type="button" data-act="preset-add" data-id="' + esc(ps.id) + '" data-frac="' + f.v + '">' + f.l + '<i>' + kcalFmt(base * f.v) + '</i></button>'
       ).join('') + '</div>' +
@@ -3062,6 +3195,17 @@ function addSnackPreset(id, frac) {
   if (!ps) return;
   const f = nearFrac(frac == null ? ps.frac : frac);
   const base = num(ps.kcal) || 0, word = unitWord(ps);
+  /* 하루 1알처럼 개수 제한이 있는 간식: 가족 누가 이미 줬으면 중복 급여를 막고 알려줌 */
+  const max = num(ps.maxPerDay) || 0;
+  if (max > 0) {
+    const logs = todayPresetLogs(ps);
+    if (logs.length >= max) {
+      const last = logs[logs.length - 1];
+      toast('오늘 ' + (ps.short || ps.name) + ' ' + max + word + '은 급여 완료 · ' + whoName(last.by) + ' ' + hm(last.ts) + '에 줬어요');
+      renderSnack();
+      return;
+    }
+  }
   addSnack(ps.name, Math.round(base * f.v * 10) / 10, { snackId: ps.id, fraction: f.v, baseKcal: base, fracLabel: f.l + word });
 }
 function openPresetEdit(id) {
@@ -3660,6 +3804,7 @@ async function syncNow(manual) {
     if (remote) {
       const before = S.walks.length + S.care.length + S.snacks.length;
       S = mergeStates(S, remote);
+      try { sortWalksNewestFirst(S); } catch (e) { }
       /* 다른 폰에서 되살아난 옛 '산책 중'도 병합 뒤에 바로 30분 규칙으로 정리 */
       try { autoEndIdleWalk('sync'); } catch (e) { }
       const after = S.walks.length + S.care.length + S.snacks.length;
