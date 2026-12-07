@@ -285,18 +285,13 @@
   }
   html[data-theme="dark"] .quick button.add { color: #071019; }
 
-  /* 빠른 추가 옵션 바: 중요 · 반복 · 태그를 한 줄에서 바로 선택 */
+  /* 빠른 추가 옵션 바: 중요 · 반복을 첫 줄, 태그를 둘째 줄에 모두 보이게 */
   .quick-opts {
-    display: flex; align-items: center; gap: 5px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
     padding: 0 16px 10px;
-    overflow-x: auto; overflow-y: hidden;
-    scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;
   }
-  .quick-opts::-webkit-scrollbar { display: none; }
-  .quick-opts.fade-r { -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 18px), rgba(0,0,0,0) 100%); }
-  .quick-opts.fade-l { -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 18px, #000 100%); mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 18px, #000 100%); }
-  .quick-opts.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 18px, #000 calc(100% - 18px), rgba(0,0,0,0) 100%); mask-image: linear-gradient(to right, rgba(0,0,0,0) 0, #000 18px, #000 calc(100% - 18px), rgba(0,0,0,0) 100%); }
   .qgroup { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  .qgroup.wide { flex: 1 1 100%; flex-wrap: wrap; gap: 4px; }
   .qsep { flex: 0 0 auto; width: 1px; height: 15px; background: var(--line); margin: 0 1px; }
   .qopt {
     display: inline-flex; align-items: center; justify-content: center; gap: 3px;
@@ -665,7 +660,7 @@
         <button type="button" class="qopt" data-rep="monthly" aria-pressed="false" title="매월 반복">매월</button>
       </div>
       <span class="qsep" aria-hidden="true"></span>
-      <div class="qgroup" id="qoTags" role="group" aria-label="태그"></div>
+      <div class="qgroup wide" id="qoTags" role="group" aria-label="태그"></div>
     </div>
 
     <div class="filters">
@@ -1247,7 +1242,7 @@
 
   /* 가로로 넘치는 줄은 양 끝을 부드럽게 페이드해 잘린 느낌을 줄인다 */
   function syncRowFade() {
-    ['filterChips', 'tagChips', 'quickOpts'].forEach(function (id) {
+    ['filterChips', 'tagChips'].forEach(function (id) {
       var row = document.getElementById(id);
       if (!row) return;
       var rest = row.scrollWidth - row.clientWidth - row.scrollLeft;
@@ -2074,7 +2069,7 @@
     });
 
     document.addEventListener('scroll', function (e) {
-      if (e.target && e.target.classList && (e.target.classList.contains('row') || e.target.classList.contains('quick-opts'))) syncRowFade();
+      if (e.target && e.target.classList && e.target.classList.contains('row')) syncRowFade();
     }, true);
     window.addEventListener('resize', syncRowFade);
 
