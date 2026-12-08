@@ -855,10 +855,10 @@ function dogSVG(mood){
             <path d="M70 57 q6 -7.5 12 0" stroke="#3B2B23" stroke-width="3.8" stroke-linecap="round" fill="none"/>`;
     mouth = `<path d="M51 78 q9 3.5 18 0 q-1 10 -9 10 q-8 0 -9 -10z" fill="#4A2B2B"/>
              <path d="M55.5 82 q4.5 4.6 9 0 q-4.5 4.2 -9 0z" fill="#F4889A"/>`;
-    extra = `<ellipse cx="32" cy="69" rx="7" ry="4" fill="#F79EA6" opacity=".45"/>
-             <ellipse cx="88" cy="69" rx="7" ry="4" fill="#F79EA6" opacity=".45"/>
+    extra = `<g transform="translate(-5,11)">
              <path class="heart" d="M100 15 c2.7 -4.2 9.2 -3.6 9.2 2.3 0 4.1 -5.1 7.6 -9.2 10.5 -4.1 -2.9 -9.2 -6.4 -9.2 -10.5 0 -5.9 6.5 -6.5 9.2 -2.3z" fill="#FF7E9A"/>
-             <path class="heart" d="M88 6.5 c1.8 -2.8 6.1 -2.4 6.1 1.5 0 2.7 -3.4 5.1 -6.1 7 -2.7 -1.9 -6.1 -4.3 -6.1 -7 0 -3.9 4.3 -4.3 6.1 -1.5z" fill="#FFA6B9"/>`;
+             <path class="heart" d="M88 6.5 c1.8 -2.8 6.1 -2.4 6.1 1.5 0 2.7 -3.4 5.1 -6.1 7 -2.7 -1.9 -6.1 -4.3 -6.1 -7 0 -3.9 4.3 -4.3 6.1 -1.5z" fill="#FFA6B9"/>
+             </g>`;
   } else if(mood === "warn"){
     eyes = `<circle cx="43" cy="57" r="7.6" fill="#fff" stroke="#E7D6C4" stroke-width="1.2"/>
             <circle cx="43" cy="56.5" r="3.5" fill="#3B2B23"/>
@@ -887,7 +887,7 @@ function dogSVG(mood){
              <path d="M60 82.4 q3.6 0 3.6 3.5 q0 3.5 -3.6 3.5 q-3.6 0 -3.6 -3.5 q0 -3.5 3.6 -3.5z" fill="#F4889A"/>`;
   }
   return `<svg class="dog-svg mood-${mood}" viewBox="0 0 120 124" role="img" aria-label="예콩이 캐릭터">
-  <g${gT}>
+  <g transform="translate(60 62) scale(1.06) translate(-60 -62)${gT}">
     ${ears}
     <circle cx="47" cy="32" r="12" fill="url(#dogFur)"/>
     <circle cx="73" cy="32" r="12" fill="url(#dogFur)"/>
