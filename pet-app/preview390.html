@@ -15,7 +15,7 @@
     'window.addEventListener("unhandledrejection",function(e){window.__err.push("REJECT "+e.reason);});' +
     '(function(){var ce=console.error;console.error=function(){window.__err.push("CONSOLE "+Array.prototype.join.call(arguments," "));ce.apply(console,arguments);};})();' +
     '</scr'+'ipt>';
-  fetch('./index.html').then(function(r){return r.text();}).then(function(html){
+  fetch('./index.html?t=' + Date.now()).then(function(r){return r.text();}).then(function(html){
     frame.srcdoc = html.replace('<head>', '<head>' + hook);
   });
 })();
