@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v2 검증 프레임 (임시)</title>
+<style>
+  body{margin:0;font-family:-apple-system,"Malgun Gothic",sans-serif;background:#222;color:#eee}
+  #wrap{display:flex;gap:12px;padding:10px;align-items:flex-start}
+  #panel{width:340px;flex:0 0 340px;font-size:12px}
+  #panel h1{font-size:14px;margin:0 0 8px}
+  #log{white-space:pre-wrap;word-break:break-all;background:#111;color:#8ef;padding:8px;border-radius:8px;min-height:520px;max-height:760px;overflow:auto;font-size:11px;line-height:1.45}
+  iframe{width:390px;height:844px;border:0;background:#fff;border-radius:10px}
+  #stat{font-weight:700;margin-bottom:6px;color:#9f9}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="panel">
+    <h1>멍멍 올인원 v2 · 390px 검증</h1>
+    <div id="stat">준비 중…</div>
+    <pre id="log"></pre>
+  </div>
+  <iframe id="fr" width="390" height="844" title="pet-app v2"></iframe>
+</div>
+<script>
+const LOG = [];
+const logEl = document.getElementById('log');
+function out(s){ LOG.push(s); logEl.textContent = LOG.join('\n'); logEl.scrollTop = logEl.scrollHeight; }
+
+const HOOK = '<script>' +
+  'window.__errs=[];' +
+  'window.addEventListener("error",function(e){__errs.push("error: "+(e.message||(e.error&&e.error.message)||e.type))});' +
+  'window.addEventListener("unhandledrejection",function(e){__errs.push("reject: "+e.reason)});' +
+  '(function(){var ce=console.error;console.error=function(){__errs.push("console: "+Array.prototype.slice.call(arguments).join(" "));ce.apply(console,arguments)};' +
+  'var cw=console.warn;console.warn=function(){__errs.push("warn: "+Array.prototype.slice.call(arguments).join(" "));cw.apply(console,arguments)}})();' +
+  '<\/script>';
+
+fetch('./index.html?v=' + Date.now()).then(r => r.text()).then(html => {
+  const doc = html.replace('<head>', '<head>' + HOOK);
+  const fr = document.getElementById('fr');
+  fr.srcdoc = doc;
+  const stat = document.getElementById('stat');
+  let seen = 0;
+  setInterval(function(){
+    let errs = [];
+    try { errs = fr.contentWindow.__errs || []; } catch(e) { return; }
+    stat.textContent = 'JS 에러 ' + errs.length + '건' + (errs.length ? ' ⚠️' : ' ✅');
+    if (errs.length > seen) {
+      errs.slice(seen).forEach(function(e){ out('[' + errs.indexOf(e) + '] ' + e); });
+      seen = errs.length;
+    }
+  }, 600);
+  window.__ready = true;
+});
+</script>
+</body>
+</html>

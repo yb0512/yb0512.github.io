@@ -1,7 +1,7 @@
 {
-  "name": "멍멍 올인원 — 먹어도? · 산책 · 배변",
+  "name": "멍멍 올인원 — 먹어도? · 산책 · 내 강아지",
   "short_name": "멍멍올인원",
-  "description": "강아지 먹어도? 판정(일반 안전 등급 + 내 강아지 알레르기 분리) · 산책 타이머 · 배변 기록 · 양육자 랭킹을 한 곳에. 로그인 없는 1차 웹 테스트판.",
+  "description": "강아지 먹어도? 판정(일반 안전 등급 + 내 강아지 3단계 알레르기 분리) · GPS 산책 경로·사진 · 검사지 보관 · 나만의 챗봇 학습 · 배변 기록 · 양육자 랭킹을 한 곳에. 로그인 없는 웹 앱.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -10,10 +10,29 @@
   "orientation": "portrait",
   "background_color": "#FFF8F1",
   "theme_color": "#FFF8F1",
-  "categories": ["lifestyle", "health", "utilities"],
+  "categories": [
+    "lifestyle",
+    "health",
+    "utilities"
+  ],
   "icons": [
-    { "src": "../icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "../icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "../icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "../icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
