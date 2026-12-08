@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8F1">
+<meta name="description" content="강아지 먹어도? 판정 · 산책·배변 기록 · 양육자 랭킹을 한 곳에 담은 반려견 올인원 앱 (1차 테스트판)">
+<title>🐾 멍멍 올인원 — 먹어도? · 산책 · 배변</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:#FFF8F1;color:#2B2320;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-size:15px;line-height:1.5;
+    max-width:520px;margin:0 auto;min-height:100vh;
+    padding-bottom:calc(72px + env(safe-area-inset-bottom));
+  }
+  h1,h2,h3,h4{margin:0}
+  button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-size:15px;color:inherit}
+  .app-header{
+    position:sticky;top:0;z-index:20;background:rgba(255,248,241,.95);
+    backdrop-filter:saturate(180%) blur(8px);
+    border-bottom:1px solid #F3E7DA;padding:10px 14px 9px;
+  }
+  .app-header .row{display:flex;align-items:center;gap:8px}
+  .logo{font-weight:800;font-size:16px;letter-spacing:-.3px}
+  .logo span{color:#14A9C9}
+  .dogchip{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #F0E2D4;border-radius:999px;padding:5px 10px 5px 8px;font-size:12.5px;font-weight:700}
+  .dogchip small{font-weight:600;color:#8A7A6B}
+  .tabpanel{display:none;padding:14px 14px 6px}
+  .tabpanel.active{display:block}
+  .bottom-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    display:flex;background:#fff;border-top:1px solid #EFE3D6;
+    padding-bottom:env(safe-area-inset-bottom);
+    max-width:520px;margin:0 auto;
+  }
+  .bottom-nav button{
+    flex:1;background:none;border:0;padding:8px 2px 7px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-size:11px;font-weight:700;color:#A08D7C;
+  }
+  .bottom-nav button .ico{font-size:20px;line-height:1.1;filter:grayscale(.55);opacity:.75}
+  .bottom-nav button.active{color:#0E8FA9}
+  .bottom-nav button.active .ico{filter:none;opacity:1}
+  .card{background:#fff;border:1px solid #F0E4D7;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(80,50,20,.04)}
+  .card+.card{margin-top:12px}
+  .sec-title{font-size:13px;font-weight:800;color:#8A7360;letter-spacing:.2px;margin:16px 2px 8px;display:flex;align-items:center;gap:6px}
+  .sec-title:first-child{margin-top:2px}
+  .btn{
+    border:0;border-radius:12px;padding:12px 14px;font-weight:800;background:#14A9C9;color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .btn.block{width:100%}
+  .btn.ghost{background:#fff;color:#0E7F97;border:1.5px solid #BDE7F0}
+  .btn.soft{background:#F3EFE9;color:#5B4B3E}
+  .btn.danger{background:#fff;color:#C62828;border:1.5px solid #F5C6C6}
+  .btn.sm{padding:8px 11px;font-size:13px;border-radius:10px}
+  .btn:active{transform:translateY(1px)}
+  .muted{color:#8A7A6B}
+  .tiny{font-size:11.5px;line-height:1.45}
+  .field{margin-bottom:11px}
+  .field label{display:block;font-size:12.5px;font-weight:800;color:#7B6754;margin-bottom:5px}
+  .field input[type=text],.field input[type=number],.field select,.field textarea{
+    width:100%;border:1.5px solid #EDE0D2;border-radius:11px;padding:11px 12px;background:#FFFDFB;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:#7FD3E4;background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    background:#fff;border:1.5px solid #EDE0D2;border-radius:999px;padding:7px 12px;
+    font-size:13px;font-weight:700;color:#6B5A4B;
+  }
+  .chip.on{background:#E6F7FB;border-color:#8FD8E7;color:#0E7F97}
+  .chip.del{background:none;border-style:dashed;color:#8A7A6B}
+  /* 등급 배지 */
+  .g-pill{font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;letter-spacing:.4px}
+  .g-S{background:#E7F7ED;color:#177A45}
+  .g-C{background:#FFF4E2;color:#A85B05}
+  .g-D{background:#FDE9E9;color:#BE1B1B}
+  /* 채팅 */
+  .chat-wrap{background:#fff;border:1px solid #F0E4D7;border-radius:18px;overflow:hidden}
+  .chat-log{padding:14px 12px 6px;max-height:min(52vh,430px);overflow-y:auto;background:linear-gradient(#FFFDFB,#FFF9F3)}
+  .msg{display:flex;margin-bottom:10px}
+  .msg.user{justify-content:flex-end}
+  .bubble{max-width:86%;border-radius:16px;padding:9px 13px;font-size:14.5px;font-weight:600}
+  .msg.user .bubble{background:#14A9C9;color:#fff;border-bottom-right-radius:6px}
+  .msg.bot .bubble{background:#fff;border:1px solid #F0E4D7;border-bottom-left-radius:6px;max-width:94%;padding:11px 12px}
+  .answer .t{display:flex;align-items:center;gap:7px;font-weight:900;font-size:16px;margin-bottom:7px}
+  .badgeline{display:flex;gap:6px;align-items:flex-start;font-size:13px;font-weight:800;padding:6px 9px;border-radius:9px;margin-bottom:6px}
+  .badgeline .lb{font-weight:900;color:#6B5A4B;flex:0 0 auto}
+  .badgeline.gS{background:#EFF9F2;color:#177A45}
+  .badgeline.gC{background:#FFF8EC;color:#A85B05}
+  .badgeline.gD{background:#FDEDED;color:#BE1B1B}
+  .badgeline.pYes{background:#FEF2F2;color:#C2185B;border:1px dashed #F5C2CF}
+  .badgeline.pNo{background:#F4F7F8;color:#4C6B73}
+  .kv{font-size:13.2px;line-height:1.5;margin:5px 0;color:#4A3C30}
+  .kv b{color:#8A6A4A;font-weight:800;margin-right:4px}
+  .wnote{margin-top:7px;background:#F5FBFC;border-left:3px solid #9BDCE9;border-radius:0 8px 8px 0;padding:7px 9px;font-size:12.4px;color:#256470;font-weight:600}
+  .emergency{margin-top:9px;background:#FFF1F1;border:1.5px solid #F6C4C4;border-radius:11px;padding:10px 11px}
+  .emergency .h{font-size:12.5px;font-weight:900;color:#C62828;margin-bottom:4px}
+  .emergency p{margin:0;font-size:12.5px;color:#8E2B2B;font-weight:700;line-height:1.5}
+  .srcline{margin-top:8px;font-size:10.5px;color:#A29283}
+  .chat-form{display:flex;gap:7px;padding:9px 10px;border-top:1px solid #F3E7DA;background:#fff}
+  .chat-form input{flex:1;border:1.5px solid #EDE0D2;border-radius:12px;padding:11px 13px;background:#FFFDFB;min-width:0}
+  .chat-form input:focus{outline:none;border-color:#7FD3E4}
+  .chat-form button{flex:0 0 auto;padding:11px 15px;border-radius:12px}
+  .qchips{display:flex;gap:6px;overflow-x:auto;padding:9px 10px 3px;background:#fff;border-top:1px dashed #F3E7DA}
+  .qchips .chip{white-space:nowrap;font-size:12.5px;padding:6px 11px}
+  .filterbar{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 8px;margin:0 -14px;padding-left:14px;padding-right:14px}
+  .filterbar .chip{white-space:nowrap;font-size:12.5px;padding:6px 11px}
+  .list-search{width:100%;border:1.5px solid #EDE0D2;border-radius:12px;padding:11px 13px;background:#fff;margin-bottom:8px}
+  .list{display:grid;gap:7px}
+  .litem{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #F0E4D7;border-radius:12px;padding:9px 12px;text-align:left;width:100%}
+  .litem .lhead{display:flex;align-items:center;gap:7px;min-width:0}
+  .litem .nm{font-weight:800;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .litem .lline{font-size:11.5px;font-weight:800;line-height:1.35}
+  .litem .lline .lb{color:#8A7A6B;font-weight:900;margin-right:3px}
+  .litem .lline.gS{color:#177A45}
+  .litem .lline.gC{color:#A85B05}
+  .litem .lline.gD{color:#BE1B1B}
+  .litem .lline.pYes{color:#C2185B}
+  .litem .lline.pNo{color:#5A7078}
+  .litem .al{font-size:10.5px;color:#C2185B;font-weight:800;flex:0 0 auto}
+  /* 타이머 */
+  .timer{text-align:center;padding:6px 0 2px}
+  .timer .clock{font-size:44px;font-weight:900;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;color:#0E7F97}
+  .timer .sub{font-size:12.5px;color:#8A7A6B;font-weight:700;margin-top:-2px}
+  .potty-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .potty-btn{
+    border:0;border-radius:16px;padding:16px 10px;background:#fff;border:1.5px solid #F0E4D7;
+    display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:900;font-size:14px;color:#4A3C30;
+  }
+  .potty-btn .e{font-size:26px;line-height:1.1}
+  .potty-btn.poop{border-color:#E8D9C6}
+  .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{background:#fff;border:1px solid #F0E4D7;border-radius:14px;padding:11px 8px;text-align:center}
+  .stat .v{font-size:19px;font-weight:900;color:#0E7F97;font-variant-numeric:tabular-nums}
+  .stat .k{font-size:11px;font-weight:800;color:#8A7A6B;margin-top:1px}
+  .rec{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px dashed #F3E7DA;font-size:13px}
+  .rec:last-child{border-bottom:0}
+  .rec .ic{font-size:16px}
+  .rec .tx{flex:1;min-width:0}
+  .rec .tx .m{color:#8A7A6B;font-size:11.5px}
+  .rec .x{background:none;border:0;color:#C7B7A6;font-size:15px;padding:4px 6px}
+  .empty{text-align:center;color:#A29283;font-size:13px;padding:16px 6px;font-weight:600}
+  /* 랭킹 */
+  .rank{background:#fff;border:1px solid #F0E4D7;border-radius:16px;overflow:hidden}
+  .rk{display:flex;align-items:center;gap:10px;padding:12px 13px;border-bottom:1px solid #F6EDE3}
+  .rk:last-child{border-bottom:0}
+  .rk .no{font-size:15px;font-weight:900;width:26px;text-align:center;color:#B3A292}
+  .rk .who{flex:1;min-width:0}
+  .rk .who .nm{font-weight:900;font-size:14.5px}
+  .rk .who .bar{height:6px;border-radius:99px;background:#F1E7DC;margin-top:5px;overflow:hidden}
+  .rk .who .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7FD3E4,#14A9C9)}
+  .rk .num{text-align:right;font-size:11.5px;font-weight:800;color:#6B5A4B;line-height:1.35}
+  .rk .num b{font-size:15px;color:#0E7F97}
+  .rk.top .no{color:#E0A100}
+  /* 면책 */
+  .disc{background:#FBF7F1;border:1px solid #EFE3D6;border-radius:12px;padding:11px 12px;font-size:11px;line-height:1.55;color:#7A6757;margin:14px 0 4px}
+  .disc b{color:#7A5A3C}
+  /* 온보딩 */
+  .overlay{position:fixed;inset:0;z-index:100;background:#FFF8F1;overflow-y:auto;padding:20px 16px 40px}
+  .overlay.hide{display:none}
+  .ob-wrap{max-width:470px;margin:0 auto}
+  .ob-hero{text-align:center;padding:10px 0 16px}
+  .ob-hero .big{font-size:40px;line-height:1.1}
+  .ob-hero h1{font-size:21px;font-weight:900;letter-spacing:-.5px;margin-top:6px}
+  .ob-hero p{margin:6px 0 0;font-size:12.5px;color:#8A7A6B;font-weight:600}
+  .ob-step{font-size:11.5px;font-weight:900;color:#0E8FA9;letter-spacing:.4px;margin-bottom:9px}
+  .toggle2{display:flex;background:#F3EFE9;border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+  .toggle2 button{flex:1;border:0;background:none;border-radius:9px;padding:9px 4px;font-size:13px;font-weight:800;color:#8A7A6B}
+  .toggle2 button.on{background:#fff;color:#0E7F97;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .toast{
+    position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    background:#2B2320;color:#fff;font-size:13px;font-weight:700;padding:10px 15px;border-radius:11px;
+    z-index:90;opacity:0;transition:.22s;pointer-events:none;max-width:88%;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .sheet{position:fixed;inset:0;z-index:80;background:rgba(43,35,32,.35);display:none;align-items:flex-end}
+  .sheet.on{display:flex}
+  .sheet-in{background:#fff;width:100%;max-width:520px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .sheet-in h3{font-size:16px;font-weight:900;margin-bottom:10px}
+  .spacer{height:10px}
+  ::-webkit-scrollbar{width:0;height:0}
+</style>
+</head>
+<body>
+
+<!-- ─────────── 온보딩 ─────────── -->
+<div class="overlay" id="onboarding">
+  <div class="ob-wrap">
+    <div class="ob-hero">
+      <div class="big">🐾</div>
+      <h1>멍멍 올인원</h1>
+      <p>먹어도? 판정 · 산책 · 배변 · 가족 랭킹을 한 곳에<br>로그인 없이 바로 쓰는 1차 테스트판</p>
+    </div>
+    <div class="card">
+      <div class="ob-step">STEP 1 / 내 강아지</div>
+      <div class="field">
+        <label for="ob-name">강아지 이름</label>
+        <input type="text" id="ob-name" placeholder="예: 예콩이" autocomplete="off">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field">
+          <label for="ob-weight">체중 (kg)</label>
+          <input type="number" id="ob-weight" inputmode="decimal" step="0.1" min="0.3" max="90" placeholder="2.7">
+        </div>
+        <div class="field">
+          <label for="ob-age">나이 (살)</label>
+          <input type="number" id="ob-age" inputmode="decimal" step="0.5" min="0" max="30" placeholder="3">
+        </div>
+      </div>
+      <div class="ob-step" style="margin-top:4px">STEP 2 / 알레르기 음식 (내 강아지 맞춤 판정용)</div>
+      <div class="chips" id="ob-allergy"></div>
+      <div style="display:flex;gap:7px;margin-top:9px">
+        <input type="text" id="ob-allergy-custom" placeholder="직접 추가 (예: 악어고기)" style="flex:1;border:1.5px solid #EDE0D2;border-radius:11px;padding:10px 12px;background:#FFFDFB" autocomplete="off">
+        <button class="btn soft sm" id="ob-allergy-add" type="button">추가</button>
+      </div>
+      <p class="tiny muted" style="margin:8px 2px 0">검사지가 없으면 비워 두세요. 알레르기는 ‘일반 안전 등급’과 따로 표시됩니다.</p>
+      <div class="ob-step" style="margin-top:14px">STEP 3 / 양육자 (산책·배변 기록·랭킹)</div>
+      <div class="chips" id="ob-guardians"></div>
+      <div style="display:flex;gap:7px;margin-top:9px">
+        <input type="text" id="ob-guardian-new" placeholder="이름 추가 (예: 엄마)" style="flex:1;border:1.5px solid #EDE0D2;border-radius:11px;padding:10px 12px;background:#FFFDFB" autocomplete="off">
+        <button class="btn soft sm" id="ob-guardian-add" type="button">추가</button>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn block" id="ob-start" type="button">시작하기</button>
+      <div class="spacer"></div>
+      <button class="btn block ghost" id="ob-sample" type="button">🐶 예콩이(2.7kg) 샘플로 바로 체험하기</button>
+      <p class="tiny muted" style="margin:9px 2px 0;text-align:center">샘플은 3살 · 2.7kg · 검사지 알레르기 26종이 채워진 상태로 시작합니다.</p>
+    </div>
+    <div class="disc">
+      <b>안내</b> · 이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 개체의 나이·체중·질환·알레르기에 따라 같은 음식도 결과가 다릅니다.
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── 헤더 ─────────── -->
+<header class="app-header">
+  <div class="row">
+    <div class="logo">🐾 멍멍 <span>올인원</span></div>
+    <div class="dogchip" id="dogchip">—</div>
+  </div>
+</header>
+
+<!-- ─────────── 탭1 먹어도? ─────────── -->
+<section class="tabpanel active" id="tab-chat">
+  <div class="chat-wrap">
+    <div class="chat-log" id="chat-log"></div>
+    <div class="qchips" id="qchips"></div>
+    <form class="chat-form" id="chat-form" autocomplete="off">
+      <input type="text" id="chat-input" placeholder="예: 샤인머스캣 줘도 되나요?" aria-label="음식 이름 입력">
+      <button class="btn" type="submit">물어보기</button>
+    </form>
+  </div>
+
+  <div class="disc">
+    <b>참고용 안내</b> · 이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 개체의 나이·체중·질환·알레르기에 따라 같은 음식도 결과가 다릅니다.
+  </div>
+
+  <div class="sec-title">📚 243종 빠른 목록</div>
+  <input class="list-search" id="list-search" type="text" placeholder="이름·별칭으로 찾기 (예: 거봉, 마카다미아)" autocomplete="off">
+  <div class="filterbar" id="filterbar"></div>
+  <div class="list" id="food-list"></div>
+
+  <div class="disc">
+    <b>참고용 안내</b> · 이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 개체의 나이·체중·질환·알레르기에 따라 같은 음식도 결과가 다릅니다.
+  </div>
+</section>
+
+<!-- ─────────── 탭2 산책 & 배변 ─────────── -->
+<section class="tabpanel" id="tab-walk">
+  <div class="card">
+    <div class="sec-title" style="margin-top:0">🦮 산책 타이머</div>
+    <div class="timer">
+      <div class="clock" id="clock">00:00</div>
+      <div class="sub" id="timer-sub">시작을 누르면 기록이 쌓입니다</div>
+    </div>
+    <div class="field" style="margin:12px 0 10px">
+      <label for="walk-guardian">오늘의 양육자</label>
+      <select id="walk-guardian"></select>
+    </div>
+    <button class="btn block" id="walk-toggle" type="button">▶ 산책 시작</button>
+  </div>
+
+  <div class="card">
+    <div class="sec-title" style="margin-top:0">💩 배변 원탭 기록</div>
+    <div class="field" style="margin-bottom:8px">
+      <label>상태 (다음 기록에 적용)</label>
+      <div class="chips" id="potty-state"></div>
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label for="potty-memo">메모 (선택)</label>
+      <input type="text" id="potty-memo" placeholder="예: 산책 중 공원에서" autocomplete="off">
+    </div>
+    <div class="potty-row">
+      <button class="potty-btn" data-potty="pee" type="button"><span class="e">💧</span>소변</button>
+      <button class="potty-btn poop" data-potty="poop" type="button"><span class="e">💩</span>대변</button>
+    </div>
+  </div>
+
+  <div class="sec-title">📊 오늘 요약</div>
+  <div class="stat3" id="today-stats"></div>
+
+  <div class="sec-title">🕒 최근 기록</div>
+  <div class="card" style="padding:6px 13px"><div id="recent-list"></div></div>
+
+  <div class="sec-title">💾 데이터</div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+      <button class="btn soft" id="btn-export" type="button">JSON 내보내기</button>
+      <button class="btn soft" id="btn-import" type="button">JSON 불러오기</button>
+    </div>
+    <input type="file" id="file-import" accept="application/json,.json" style="display:none">
+    <p class="tiny muted" style="margin:9px 2px 0">기록은 이 기기 브라우저(localStorage)에만 저장됩니다. 백업 파일을 다른 기기에서 불러오면 이어서 쓸 수 있어요.</p>
+  </div>
+
+  <div class="disc">
+    <b>참고용 안내</b> · 이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 배변 상태가 평소와 다르면 수의사 상담을 권합니다.
+  </div>
+</section>
+
+<!-- ─────────── 탭3 랭킹 ─────────── -->
+<section class="tabpanel" id="tab-rank">
+  <div class="card" style="background:linear-gradient(135deg,#E9F8FC,#FFF8F1);border-color:#D6EEF4">
+    <div class="sec-title" style="margin-top:0">🏆 이번 주 우리 집 랭킹</div>
+    <div class="tiny" style="color:#5E8A94;font-weight:700" id="rank-range">—</div>
+  </div>
+  <div class="rank" id="rank-list" style="margin-top:12px"></div>
+  <p class="tiny muted" style="margin:10px 4px 0">산책 시간 합계가 많은 순서예요. 횟수·배변 기록도 함께 봅니다.</p>
+
+  <div class="sec-title">👨‍👩‍👧 양육자별 누적</div>
+  <div class="card" id="rank-all"></div>
+
+  <div class="disc">
+    <b>참고용 안내</b> · 이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 개체의 나이·체중·질환·알레르기에 따라 같은 음식도 결과가 다릅니다.
+  </div>
+</section>
+
+<!-- ─────────── 탭4 설정 ─────────── -->
+<section class="tabpanel" id="tab-settings">
+  <div class="card">
+    <div class="sec-title" style="margin-top:0">🐶 강아지 프로필</div>
+    <div class="field">
+      <label for="st-name">이름</label>
+      <input type="text" id="st-name" autocomplete="off">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field"><label for="st-weight">체중 (kg)</label><input type="number" id="st-weight" step="0.1" inputmode="decimal"></div>
+      <div class="field"><label for="st-age">나이 (살)</label><input type="number" id="st-age" step="0.5" inputmode="decimal"></div>
+    </div>
+    <button class="btn block sm" id="st-save" type="button">프로필 저장</button>
+  </div>
+
+  <div class="card">
+    <div class="sec-title" style="margin-top:0">🚨 알레르기 음식</div>
+    <div class="chips" id="st-allergy"></div>
+    <div style="display:flex;gap:7px;margin-top:9px">
+      <input type="text" id="st-allergy-custom" placeholder="직접 추가" style="flex:1;border:1.5px solid #EDE0D2;border-radius:11px;padding:10px 12px;background:#FFFDFB" autocomplete="off">
+      <button class="btn soft sm" id="st-allergy-add" type="button">추가</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title" style="margin-top:0">👨‍👩‍👧 양육자 관리</div>
+    <div class="chips" id="st-guardians"></div>
+    <div style="display:flex;gap:7px;margin-top:9px">
+      <input type="text" id="st-guardian-new" placeholder="이름 추가" style="flex:1;border:1.5px solid #EDE0D2;border-radius:11px;padding:10px 12px;background:#FFFDFB" autocomplete="off">
+      <button class="btn soft sm" id="st-guardian-add" type="button">추가</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title" style="margin-top:0">💾 데이터 백업 / 초기화</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+      <button class="btn soft" id="st-export" type="button">전체 내보내기</button>
+      <button class="btn soft" id="st-import" type="button">불러오기</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn danger block" id="st-reset" type="button">모든 데이터 초기화</button>
+  </div>
+
+  <div class="card">
+    <div class="sec-title" style="margin-top:0">📑 정보·면책 고지</div>
+    <p class="kv" style="margin-top:0"><b>면책</b><br>이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 개체의 나이·체중·질환·알레르기에 따라 같은 음식도 결과가 다릅니다.</p>
+    <p class="kv"><b>위험(D) 등급</b><br>먹었다면 양과 시각을 메모하고 지체 없이 가까운 24시 동물병원에 전화하세요. 증상이 나타날 때까지 기다리지 마세요. 임의로 구토를 시키지 마세요.</p>
+    <p class="kv"><b>검색 결과 없음</b><br>목록에 없는 음식은 ‘확인 불가’입니다. 안전하다는 뜻이 아니므로 급여 전 수의사에게 확인하세요.</p>
+    <p class="kv"><b>알레르기 등급</b><br>‘내 강아지 맞춤’은 이 앱에 등록한 검사 결과·설정일 뿐이며 다른 반려견에게 적용되지 않습니다.</p>
+    <p class="kv"><b>급여량</b><br>체중 기반 간식 상한은 일반 공식(RER×10%)에 따른 추정치이며 처방이 아닙니다.</p>
+    <p class="kv"><b>데이터·개인정보</b><br>강아지 프로필·산책·배변·채팅 기록은 이 기기 브라우저(localStorage)에만 저장되고 외부로 전송되지 않습니다. 서버도 계정도 없습니다. 브라우저 데이터를 지우면 함께 사라지므로 필요하면 JSON으로 백업하세요.</p>
+    <p class="kv"><b>음식 DB</b><br>243종(안전 S 49 · 주의 C 119 · 위험 D 75). 포도·양파·마늘·대파·자일리톨·초콜릿·커피·마카다미아·소금·견과·유제품·뼈·날고기 등은 ASPCA·AKC 원문 대조(Vooy 검수), 나머지 항목은 1차 조사 DB 기준으로 개별 출처 대조 전입니다. 항목별 교차 확인 전에는 참고용으로만 보세요.</p>
+    <p class="kv"><b>버전</b><br>v1.0.0 · 1차 웹 테스트판 (2026-12-08)</p>
+  </div>
+
+  <div class="disc">
+    <b>참고용 안내</b> · 이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 개체의 나이·체중·질환·알레르기에 따라 같은 음식도 결과가 다릅니다.
+  </div>
+</section>
+
+<!-- ─────────── 하단 탭 ─────────── -->
+<nav class="bottom-nav">
+  <button data-tab="chat" class="active" type="button"><span class="ico">💬</span>먹어도?</button>
+  <button data-tab="walk" type="button"><span class="ico">🐾</span>산책·배변</button>
+  <button data-tab="rank" type="button"><span class="ico">🏆</span>랭킹</button>
+  <button data-tab="settings" type="button"><span class="ico">⚙️</span>설정</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 데이터 ================= */
+const FOODS = [{"n":"우유","g":"C","k":"유제품","s":"유제품","r":"유당불내증으로 설사·복통 유발","c":"급여 비권장, 반려견 전용 우유 사용","a":["밀크","milk","저지방우유","우유한잔"]},{"n":"치즈","g":"C","k":"유제품","s":"유제품","r":"소량은 가능하나 염분·지방 과다","c":"무염 저지방 소량, 가공 치즈 금지","a":["슬라이스치즈","모짜렐라","체다","cheddar","치즈조각","가공치즈"]},{"n":"요거트","g":"C","k":"유제품","s":"유제품","r":"플레인 소량은 가능, 유당·당분 주의","c":"무가당 플레인만 소량","a":["요구르트","요플레","그릭요거트","플레인요거트","yogurt","yoghurt"]},{"n":"버터","g":"C","k":"유제품","s":"유제품","r":"지방·염분 과다","c":"급여 비권장","a":["butter","가염버터","무염버터"]},{"n":"생크림","g":"C","k":"유제품","s":"유제품","r":"지방 과다로 설사·췌장 부담","c":"급여 비권장","a":["휘핑크림","크림","생크림"]},{"n":"아이스크림","g":"D","k":"유제품","s":"유제품","r":"당분·유당·자일리톨 위험, 저체온 자극","c":"급여 금지","a":["빙수","젤라또","아이스크림콘","icecream","아이스크림"]},{"n":"크림치즈","g":"C","k":"유제품","s":"유제품","r":"지방·염분","c":"아주 소량, 비권장","a":["creamcheese","크림치즈"]},{"n":"유당제거우유","g":"C","k":"유제품","s":"유제품","r":"유당은 줄었으나 지방·칼로리","c":"소량만","a":["락토프리우유","락토제로","유당제거"]},{"n":"반려견전용우유","g":"C","k":"유제품","s":"유제품","r":"전용 제품은 설계됐으나 과다 시 설사","c":"라벨 용량 준수","a":["펫밀크","강아지우유","반려견우유"]},{"n":"치즈스틱","g":"D","k":"유제품","s":"유제품","r":"염분·인산염·첨가물 과다","c":"급여 금지","a":["스트링치즈","치즈스틱"]},{"n":"마카다미아","g":"D","k":"견과","s":"견과","r":"신경독성으로 근육 떨림·마비","c":"소량도 금지","a":["마카다미아넛","macadamia"],"v":1},{"n":"호두","g":"C","k":"견과","s":"견과","r":"지방 과다, 곰팡이 독소 위험","c":"소량만, 곰팡이 난 것 금지","a":["walnut","호두알","월넛"]},{"n":"아몬드","g":"C","k":"견과","s":"견과","r":"지방 과다·질식·소화 부담","c":"급여 비권장","a":["almond","아몬드우유"]},{"n":"피칸","g":"C","k":"견과","s":"견과","r":"지방 과다","c":"급여 비권장","a":["pecan"]},{"n":"캐슈넛","g":"C","k":"견과","s":"견과","r":"지방·염분(가공품)","c":"급여 비권장","a":["캐슈너트","cashew"]},{"n":"땅콩","g":"C","k":"견과","s":"견과","r":"지방 과다, 땅콩버터는 자일리톨·염분 확인 필수","c":"무첨가 땅콩버터 아주 소량","a":["피넛","peanut","땅콩버터","피넛버터"]},{"n":"피스타치오","g":"C","k":"견과","s":"견과","r":"염분(가공)·껍질 질식","c":"급여 비권장","a":["pistachio","피스타치오넛"]},{"n":"헤이즐넛","g":"C","k":"견과","s":"견과","r":"지방 과다","c":"급여 비권장","a":["hazelnut","개암"]},{"n":"브라질넛","g":"C","k":"견과","s":"견과","r":"셀레늄이 많아 다량 섭취 시 중독 위험","c":"1~2알 이내 아주 소량만, 통째 급여 비권장","a":["brazilnut","브라질너트"]},{"n":"잣","g":"C","k":"견과","s":"견과","r":"지방 과다, 소화 부담","c":"소량만","a":["pinenut","잣알"]},{"n":"해바라기씨","g":"C","k":"견과","s":"견과","r":"껍질 질식·염분","c":"까서 아주 소량","a":["해바라기씨앗","sunflowerseed"]},{"n":"호박씨","g":"C","k":"견과","s":"견과","r":"껍질 질식","c":"까서 아주 소량","a":["펌킨씨","pumpkinseed","호박씨앗"]},{"n":"참깨","g":"C","k":"견과","s":"견과","r":"소량 무난하나 다량 시 소화 부담","c":"아주 소량","a":["sesame","깨","통깨","깨소금"]},{"n":"치아씨드","g":"C","k":"견과","s":"견과","r":"수분 흡수 팽창으로 목 막힘 위험","c":"불려서 아주 소량","a":["치아시드","chia"]},{"n":"아마씨","g":"C","k":"견과","s":"견과","r":"다량 시 설사, 생것은 시안화물 미량","c":"곱게 갈아 소량","a":["flaxseed","아마씨앗"]},{"n":"사과","g":"S","k":"과일","s":"과일","r":"비타민C·식이섬유 풍부, 소량 간식으로 적합","c":"씨·심·꼭지 제거(씨에 시안화물 성분)","a":["애플","apple","사과즙","사과주스","풋사과","사과조각"]},{"n":"배","g":"S","k":"과일","s":"과일","r":"수분·식이섬유 풍부, 소화 무난","c":"씨 제거, 과다 섭취 시 설사","a":["신고배","배즙","배주스","pear","돌배","원황배"]},{"n":"바나나","g":"S","k":"과일","s":"과일","r":"칼륨·섬유질 풍부한 대표 간식","c":"당분 높아 소형견은 조각 1~2개","a":["banana","바나나칩","바나나우유"]},{"n":"수박","g":"S","k":"과일","s":"과일","r":"수분 보충에 좋은 여름 간식","c":"씨·흰 껍질 제거, 차게 과다 급여 시 설사","a":["watermelon","수박씨","수박화채"]},{"n":"참외","g":"S","k":"과일","s":"과일","r":"수분·비타민C 풍부","c":"씨·껍질 제거, 소량만","a":["참외씨","koreanmelon"]},{"n":"멜론","g":"S","k":"과일","s":"과일","r":"수분·비타민A 풍부","c":"씨·껍질 제거","a":["머스크멜론","melons","허니듀","멜론"]},{"n":"딸기","g":"S","k":"과일","s":"과일","r":"비타민C·항산화 성분 풍부","c":"꼭지 제거 2~3알, 잼은 당분 과다로 금지","a":["strawberry","딸기우유"]},{"n":"블루베리","g":"S","k":"과일","s":"과일","r":"안토시아닌 풍부","c":"한 번에 5~10알, 질식 주의","a":["blueberry"]},{"n":"라즈베리","g":"S","k":"과일","s":"과일","r":"섬유질·항산화 성분 풍부","c":"소량만","a":["raspberry","산딸기"]},{"n":"블랙베리","g":"S","k":"과일","s":"과일","r":"항산화 성분 풍부","c":"소량만","a":["blackberry"]},{"n":"크랜베리","g":"C","k":"과일","s":"과일","r":"생과 소량은 무난하나 건조품은 당분 과다","c":"건크랜베리 소량, 요로 건강 목적은 수의사 상담","a":["cranberry","건크랜베리","크랜베리주스"]},{"n":"아사이베리","g":"C","k":"과일","s":"과일","r":"항산화 성분은 좋으나 가공품 당분 과다","c":"생과 소량, 가공품 금지","a":["acai","아사이"]},{"n":"키위","g":"S","k":"과일","s":"과일","r":"비타민C·섬유질 풍부","c":"껍질 제거, 산도 있어 소량","a":["kiwi","그린키위","골드키위"]},{"n":"망고","g":"S","k":"과일","s":"과일","r":"비타민A·C 풍부","c":"씨·껍질 제거(씨 질식 위험), 당분 높아 소량","a":["mango","애플망고","망고주스"]},{"n":"파파야","g":"S","k":"과일","s":"과일","r":"소화효소(파파인)·섬유질 풍부","c":"씨 제거, 소량만","a":["papaya"]},{"n":"파인애플","g":"S","k":"과일","s":"과일","r":"비타민C·소화효소 함유","c":"껍질·심 제거, 산도 높아 소량","a":["pineapple","파인애플주스","파인애플캔"]},{"n":"넥타린","g":"C","k":"과일","s":"과일","r":"과육 소량은 무난하나 씨에 시안화물 성분","c":"씨·잎 제거, 과육만 소량","a":["nectarine","천도복숭아"]},{"n":"복숭아","g":"C","k":"과일","s":"과일","r":"과육은 소량 무난하나 씨·잎에 시안화물 성분","c":"씨·잎·줄기 제거, 과육만 소량","a":["peach","황도","백도","복숭아캔","개복숭아"]},{"n":"자두","g":"C","k":"과일","s":"과일","r":"과육 소량은 무난하나 씨가 독성·장폐색 위험","c":"씨 제거 필수, 건자두는 당분·섬유 과다로 비권장","a":["plum","건자두","푸룬","자두즙"]},{"n":"살구","g":"C","k":"과일","s":"과일","r":"씨(핵)에 아미그달린(시안화물)이 있어 씨는 어떤 형태도 금지","c":"과육만 아주 소량, 씨·잎·줄기 제거 필수","a":["apricot","건살구","살구씨"]},{"n":"체리","g":"C","k":"과일","s":"과일","r":"과육 소량 가능하나 씨·잎·줄기에 시안화물","c":"씨·꼭지 완전 제거 후 과육 1~2알","a":["cherry","체리씨"]},{"n":"앵두","g":"D","k":"과일","s":"과일","r":"씨가 작아 통째 삼키기 쉽고 시안화물 함유","c":"통째 급여 금지","a":["버찌","앵두나무"]},{"n":"매실","g":"D","k":"과일","s":"과일","r":"씨에 아미그달린, 청·절임은 당분·염분 과다","c":"어떤 형태도 금지","a":["매실청","매실주","매실장아찌","우메보시","ume"]},{"n":"포도","g":"D","k":"과일","s":"과일","r":"타르타르산 추정 성분으로 급성 신부전","c":"한 알도 금지, 안전 용량 없음. 먹으면 즉시 병원","a":["샤인머스캣","샤인머스켓","거봉","청포도","적포도","캠벨","머스캣","포도알","포도즙","포도송이","와인","grape","머루"],"v":1},{"n":"건포도","g":"D","k":"과일","s":"과일","r":"포도와 동일 성분, 건조로 농축되어 더 위험","c":"빵·시리얼 속 건포도도 금지","a":["레이즌","raisin","건포도빵"],"v":1},{"n":"석류","g":"C","k":"과일","s":"과일","r":"과육 소량은 가능하나 씨·껍질 소화 부담","c":"씨·껍질 제거, 소량만","a":["pomegranate","석류즙","석류씨"]},{"n":"무화과","g":"C","k":"과일","s":"과일","r":"섬유·당분 높고 건조품은 설사 유발","c":"소량만","a":["fig","건무화과"]},{"n":"감","g":"C","k":"과일","s":"과일","r":"탄닌·점질로 위석(위 결석)·장폐색 위험","c":"씨 제거, 곶감은 질식·폐색 위험 커 소량도 주의","a":["곶감","홍시","단감","persimmon","감말랭이"]},{"n":"모과","g":"C","k":"과일","s":"과일","r":"과육은 소량 가능하나 차·청은 당분 과다","c":"청·차 금지, 생과 소량","a":["모과차","모과청","quince"]},{"n":"귤","g":"C","k":"과일","s":"과일","r":"과육 소량은 무난하나 산도·정유가 위장 자극","c":"껍질·씨 제거, 과육 1~2쪽","a":["한라봉","천혜향","레드향","밀감","오렌지","orange","tangerine","mandarin","감귤","청귤","카라향","귤껍질"]},{"n":"유자","g":"C","k":"과일","s":"과일","r":"강한 산도·정유, 차는 당분 과다","c":"급여 비권장","a":["유자차","유자청","yuja"]},{"n":"레몬","g":"C","k":"과일","s":"과일","r":"강한 산도와 시트러스 정유가 구토·위장 자극","c":"직접 급여 비권장, 껍질 특히 주의","a":["lemon","레몬차","레몬즙"]},{"n":"자몽","g":"C","k":"과일","s":"과일","r":"시트러스 정유·산도 자극","c":"급여 비권장","a":["grapefruit","자몽주스"]},{"n":"아보카도","g":"C","k":"과일","s":"과일","r":"페르신은 씨·껍질·잎에 집중, 과육은 개가 비교적 내성이 있어 소량 가능하나 지방 과다","c":"씨·껍질·잎 절대 금지, 과육도 소량만","a":["avocado","아보카도씨","아보카도과육"]},{"n":"코코넛","g":"C","k":"과일","s":"과일","r":"소량은 무난하나 지방·섬유 과다로 설사","c":"소량만, 워터는 칼륨 과다 주의","a":["coconut","코코넛워터","코코넛오일","코코넛칩"]},{"n":"대추","g":"C","k":"과일","s":"과일","r":"당분 높고 씨·딱딱한 껍질이 소화·질식 위험","c":"씨 제거, 소량만","a":["대추차","건대추","jujube","대추야자"]},{"n":"밤","g":"C","k":"과일","s":"과일","r":"탄수화물 높고 껍질 소화 곤란","c":"껍질 완전 제거, 잘게 소량","a":["알밤","군밤","chestnut","밤알"]},{"n":"도토리","g":"D","k":"과일","s":"과일","r":"탄닌 과다로 신장·소화기 손상","c":"어떤 형태도 금지","a":["도토리묵","acorn","도토리가루"]},{"n":"오디","g":"S","k":"과일","s":"과일","r":"항산화 성분 풍부","c":"소량만, 가지·잎은 금지","a":["뽕나무열매","mulberry"]},{"n":"구기자","g":"C","k":"과일","s":"과일","r":"약리 성분, 차는 당분","c":"소량만, 차 형태 비권장","a":["구기자차","goji"]},{"n":"오미자","g":"C","k":"과일","s":"과일","r":"약리 성분·산도, 청은 당분 과다","c":"급여 비권장","a":["오미자차","오미자청","schisandra"]},{"n":"구아바","g":"S","k":"과일","s":"과일","r":"비타민C·섬유질 풍부","c":"씨 제거, 소량","a":["guava"]},{"n":"리치","g":"C","k":"과일","s":"과일","r":"당분 높고 씨 질식 위험","c":"씨 제거, 1~2알","a":["lychee","litchi","여지"]},{"n":"용과","g":"S","k":"과일","s":"과일","r":"수분·섬유질 풍부, 자극 적음","c":"소량만","a":["dragonfruit","드래곤프룻","피타야"]},{"n":"패션프루트","g":"C","k":"과일","s":"과일","r":"산도·씨 소화 부담","c":"과육 소량만","a":["패션프룻","passionfruit","백향과"]},{"n":"당근","g":"S","k":"채소","s":"채소","r":"베타카로틴·섬유질 풍부, 씹는 즐거움","c":"생당근은 잘게, 대량 시 당분 주의","a":["carrot","홍당근","당근즙","당근스틱"]},{"n":"오이","g":"S","k":"채소","s":"채소","r":"수분 95% 저칼로리 여름 간식","c":"잘게 소량, 피클은 염분·식초로 금지","a":["cucumber","오이피클","피클","오이스틱"]},{"n":"호박","g":"S","k":"채소","s":"채소","r":"섬유질·베타카로틴 풍부, 소화 도움","c":"씨·껍질 제거, 익혀서 소량","a":["단호박","pumpkin","늙은호박"]},{"n":"애호박","g":"S","k":"채소","s":"채소","r":"수분·섬유질 풍부","c":"익혀서 소량, 생것은 소화 부담","a":["zucchini","주키니"]},{"n":"고구마","g":"S","k":"채소","s":"채소","r":"섬유질·베타카로틴 풍부한 인기 간식","c":"반드시 익혀서, 싹·껍질 제거, 대량 시 가스","a":["sweetpotato","군고구마","고구마말랭이","밤고구마","호박고구마"]},{"n":"감자","g":"C","k":"채소","s":"채소","r":"익힌 과육은 소량 무난, 생감자·싹·녹색 부위에 솔라닌","c":"생감자·싹·녹색 부위 금지, 익혀 소량","a":["potato","포테이토","삶은감자","감자전분"]},{"n":"고구마순","g":"C","k":"채소","s":"채소","r":"소량 가능하나 섬유질 질겨 소화 부담","c":"익혀서 아주 소량","a":["고구마줄기"]},{"n":"브로콜리","g":"S","k":"채소","s":"채소","r":"비타민C·섬유질 풍부","c":"익혀서 소량(이소티오시아네이트 과다 시 위장 자극)","a":["broccoli","브로컬리"]},{"n":"콜리플라워","g":"S","k":"채소","s":"채소","r":"비타민C·섬유질 풍부","c":"익혀서 소량, 가스 주의","a":["cauliflower","컬리플라워"]},{"n":"양배추","g":"S","k":"채소","s":"채소","r":"섬유질·비타민K 풍부","c":"익혀서 소량, 대량 시 가스·갑상선 이슈","a":["cabbage","적양배추","보라양배추","양배추잎"]},{"n":"방울양배추","g":"C","k":"채소","s":"채소","r":"가스 유발 성분 많음","c":"익혀서 아주 소량","a":["브뤼셀스프라우트","방울다다기"]},{"n":"상추","g":"S","k":"채소","s":"채소","r":"수분·엽산 풍부, 저칼로리","c":"잘 씻어 소량","a":["lettuce","로메인","청상추","적상추","상추잎"]},{"n":"시금치","g":"C","k":"채소","s":"채소","r":"옥살산이 칼슘 흡수 방해, 요로결석 위험","c":"익혀서 아주 소량, 결석 병력견 금지","a":["spinach","시금치나물"]},{"n":"케일","g":"C","k":"채소","s":"채소","r":"옥살산·이소티오시아네이트 함유","c":"익혀서 소량","a":["kale","케일칩"]},{"n":"근대","g":"C","k":"채소","s":"채소","r":"옥살산 다량","c":"소량만","a":["chard","근대잎"]},{"n":"청경채","g":"S","k":"채소","s":"채소","r":"비타민·섬유질 풍부","c":"익혀서 소량","a":["bokchoy","청경채잎"]},{"n":"깻잎","g":"S","k":"채소","s":"채소","r":"비타민·항산화 성분 풍부","c":"잘 씻어 1~2장","a":["들깻잎","깻잎장아찌"]},{"n":"무","g":"S","k":"채소","s":"채소","r":"수분·비타민C 풍부, 저칼로리","c":"생무 매운맛 성분 있어 익혀 소량","a":["radish","무즙","무말랭이","무생채"]},{"n":"비트","g":"C","k":"채소","s":"채소","r":"옥살산 함유, 주스는 당분","c":"익혀서 아주 소량","a":["beet","비트즙"]},{"n":"우엉","g":"C","k":"채소","s":"채소","r":"섬유질 질겨 소화 부담, 조림은 염분·당분","c":"익혀 아주 소량, 양념된 것 금지","a":["burdock","우엉조림"]},{"n":"연근","g":"C","k":"채소","s":"채소","r":"전분 많고 조림·칩은 양념·기름 과다","c":"익혀 소량, 양념 금지","a":["lotus","연근조림","연근칩"]},{"n":"토마토","g":"S","k":"채소","s":"채소","r":"익은 과육은 라이코펜·비타민C 풍부","c":"잎·줄기·덜 익은 초록 토마토는 금지(솔라닌)","a":["tomato","방울토마토","대추토마토","토마토주스","스테비아토마토"]},{"n":"파프리카","g":"S","k":"채소","s":"채소","r":"비타민C 풍부, 단맛 있어 선호 높음","c":"씨·꼭지 제거, 잘게","a":["paprika","피망","빨간파프리카"]},{"n":"가지","g":"C","k":"채소","s":"채소","r":"솔라닌 계열 성분, 생것은 위장 자극","c":"익혀서 아주 소량, 잎·꼭지 금지","a":["eggplant","가지나물"]},{"n":"오크라","g":"C","k":"채소","s":"채소","r":"점질·섬유질 많아 소화 부담","c":"익혀서 소량","a":["okra"]},{"n":"아스파라거스","g":"S","k":"채소","s":"채소","r":"비타민·섬유질 풍부","c":"익혀 잘게 소량","a":["asparagus"]},{"n":"셀러리","g":"S","k":"채소","s":"채소","r":"저칼로리, 씹는 즐거움","c":"섬유질 질겨 잘게, 대량 시 가스","a":["celery"]},{"n":"완두콩","g":"S","k":"채소","s":"채소","r":"식물성 단백질·섬유질 풍부","c":"익혀 소량, 꼬투리는 질식 주의","a":["pea","완두","스냅피"]},{"n":"옥수수","g":"C","k":"채소","s":"채소","r":"알맹이 소량 가능, 속대·껍질은 장폐색 위험","c":"속대·껍질 금지, 알맹이만 잘게 소량","a":["corn","찐옥수수","옥수수알","초당옥수수","콘"]},{"n":"콩","g":"C","k":"채소","s":"채소","r":"익힌 콩 소량 가능, 생콩은 트립신 저해제","c":"충분히 익혀 소량","a":["대두","soybean","삶은콩","콩알"]},{"n":"두부","g":"S","k":"채소","s":"채소","r":"식물성 단백질원, 소화 무난","c":"양념 없는 것 소량, 과다 시 영양 불균형","a":["tofu","순두부","두부조림"]},{"n":"녹두","g":"C","k":"채소","s":"채소","r":"익힌 것 소량 가능, 생것·다량은 소화 부담","c":"익혀서 소량","a":["mungbean"]},{"n":"양송이버섯","g":"S","k":"채소","s":"채소","r":"익힌 재배 버섯은 비타민·미네랄 공급","c":"반드시 익혀서, 양념 금지","a":["버섯","양송이","머시룸","mushroom","buttonmushroom"]},{"n":"표고버섯","g":"S","k":"채소","s":"채소","r":"익힌 것은 무난, 비타민D 공급","c":"생표고는 소화 부담, 익혀 소량","a":["시타케","shiitake","표고"]},{"n":"야생버섯","g":"D","k":"채소","s":"채소","r":"독버섯은 간·신장 급성 손상, 치명적","c":"산에서 주운 버섯 절대 금지","a":["독버섯","wildmushroom"]},{"n":"죽순","g":"C","k":"채소","s":"채소","r":"생죽순 시안화물 성분, 섬유질 질김","c":"충분히 삶아 아주 소량","a":["bambooshoot"]},{"n":"도라지","g":"C","k":"채소","s":"채소","r":"사포닌 자극, 정과·차는 당분 과다","c":"익혀 아주 소량, 양념·정과 금지","a":["도라지차","도라지정과","balloonflower"]},{"n":"더덕","g":"C","k":"채소","s":"채소","r":"약리 성분·양념 과다","c":"급여 비권장","a":["더덕구이"]},{"n":"인삼","g":"C","k":"채소","s":"채소","r":"자극성 성분, 어린 강아지·심장질환견 위험","c":"급여 비권장, 필요 시 수의사 상담","a":["수삼","홍삼","인삼차","홍삼정","ginseng"]},{"n":"김","g":"C","k":"채소","s":"채소","r":"요오드·염분·기름 과다","c":"조미김 금지, 무염 생김도 아주 소량","a":["김구이","조미김","김자반","laver"]},{"n":"미역","g":"C","k":"채소","s":"채소","r":"요오드 과다로 갑상선 이상 위험","c":"소량만, 국물은 염분·양념으로 금지","a":["미역국","미역줄기","wakame"]},{"n":"다시마","g":"C","k":"채소","s":"채소","r":"요오드 다량, 곤약은 질식 위험","c":"급여 비권장(곤약젤리 특히 위험)","a":["곤약","곤약젤리","kelp"]},{"n":"아티초크","g":"C","k":"채소","s":"채소","r":"섬유질 질김, 가공품은 염분","c":"익힌 심만 아주 소량","a":["artichoke"]},{"n":"고수","g":"C","k":"채소","s":"채소","r":"정유 성분이 일부 견에서 위장 자극","c":"아주 소량","a":["cilantro","고수잎","코리앤더"]},{"n":"연어","g":"S","k":"육류·해산물","s":"해산물","r":"오메가3·단백질 풍부","c":"반드시 익혀서, 훈제는 염분으로 금지","a":["salmon","훈제연어","연어스테이크"]},{"n":"참치","g":"C","k":"육류·해산물","s":"해산물","r":"단백질원이나 수은 축적·염분 우려","c":"주 1회 이하 소량, 사람용 참치캔(염분·기름) 비권장","a":["tuna","참치캔","참다랑어"]},{"n":"고등어","g":"S","k":"육류·해산물","s":"해산물","r":"오메가3 풍부","c":"익혀서, 뼈 제거, 기름 많은 부위 소량","a":["mackerel","고등어구이","고등어캔"]},{"n":"정어리","g":"C","k":"육류·해산물","s":"해산물","r":"영양 좋으나 캔은 염분·기름","c":"생선은 익혀, 캔은 물에 헹궈 소량","a":["sardine","정어리캔"]},{"n":"대구","g":"S","k":"육류·해산물","s":"해산물","r":"저지방 고단백, 소화 좋음","c":"익혀서, 뼈 제거","a":["cod","대구살"]},{"n":"북어","g":"C","k":"육류·해산물","s":"해산물","r":"건조로 염분·단백질 농축, 간식용 건어물은 염분 과다","c":"국물·조미 건어물 금지","a":["황태","건어물","북어국","황태채"]},{"n":"새우","g":"S","k":"육류·해산물","s":"해산물","r":"저지방 고단백","c":"익혀서 껍질·꼬리·머리 제거(질식 위험)","a":["shrimp","대하","새우깡","새우살","건새우"]},{"n":"게","g":"C","k":"육류·해산물","s":"해산물","r":"살은 무난하나 껍질 파편이 위험, 염분","c":"살만 익혀서 소량, 껍질 제거","a":["crab","꽃게","게살","대게","킹크랩"]},{"n":"랍스터","g":"C","k":"육류·해산물","s":"해산물","r":"살은 가능하나 껍질·버터 양념 위험","c":"살만 익혀 소량","a":["lobster","바닷가재"]},{"n":"오징어","g":"C","k":"육류·해산물","s":"해산물","r":"질겨서 소화가 어렵고 가공품은 염분·당분 과다","c":"잘게 익혀 아주 소량, 생것·마른오징어 등 가공품 금지","a":["squid","마른오징어","진미채","오징어채","오징어링"]},{"n":"문어","g":"C","k":"육류·해산물","s":"해산물","r":"질겨 질식·소화 부담","c":"잘게 익혀 아주 소량","a":["octopus","문어숙회","낙지"]},{"n":"조개","g":"C","k":"육류·해산물","s":"해산물","r":"살은 가능하나 껍질·염분·패류 독소 우려","c":"살만 익혀 소량, 국물 금지","a":["clam","바지락","모시조개","조갯살"]},{"n":"굴","g":"C","k":"육류·해산물","s":"해산물","r":"생굴은 세균·노로바이러스 위험","c":"익혀서 아주 소량","a":["oyster","굴전","생굴"]},{"n":"전복","g":"C","k":"육류·해산물","s":"해산물","r":"질기고 소화 부담, 내장 주의","c":"잘게 익혀 아주 소량","a":["abalone","전복내장"]},{"n":"멸치","g":"C","k":"육류·해산물","s":"해산물","r":"칼슘원이지만 건멸치는 염분·질식 위험","c":"무염 멸치를 곱게 갈아 소량, 볶음멸치 금지","a":["건멸치","멸치볶음","anchovy","잔멸치","멸치가루"]},{"n":"어묵","g":"D","k":"육류·해산물","s":"해산물","r":"염분·첨가물·전분 과다","c":"급여 금지","a":["fishcake","오뎅","어묵탕","맛살","게맛살"]},{"n":"젓갈","g":"D","k":"육류·해산물","s":"해산물","r":"염분 극히 높아 나트륨 중독 위험","c":"급여 금지","a":["새우젓","명란","액젓"]},{"n":"캐비어","g":"D","k":"육류·해산물","s":"해산물","r":"염분 과다, 지방 과다","c":"급여 금지","a":["caviar","캐비아"]},{"n":"복어","g":"D","k":"육류·해산물","s":"해산물","r":"테트로도톡신 신경독, 치명적","c":"절대 금지","a":["pufferfish"],"v":1},{"n":"황새치","g":"C","k":"육류·해산물","s":"해산물","r":"수은 축적 우려","c":"급여 비권장","a":["swordfish"]},{"n":"닭가슴살","g":"S","k":"육류·해산물","s":"육류","r":"저지방 고단백 대표 보양식","c":"무염 삶아서, 양념·기름 제거","a":["닭고기","닭","삶은닭가슴살","chickenbreast","치킨가슴살","훈제닭가슴살","닭안심"]},{"n":"소고기살코기","g":"S","k":"육류·해산물","s":"육류","r":"철분·단백질 풍부","c":"기름·뼈·양념 제거, 익혀서 소량","a":["소고기","쇠고기","beef","소","한우","소고기살"]},{"n":"돼지고기살코기","g":"C","k":"육류·해산물","s":"육류","r":"단백질원이나 지방·양념 이슈","c":"기름기 적은 부위만 무염 익혀 소량","a":["돼지고기","돼지","pork","앞다리살","목살","돼지살"]},{"n":"삼겹살","g":"D","k":"육류·해산물","s":"육류","r":"지방·염분·양념 과다, 췌장염 위험","c":"급여 금지","a":["삼겹","오겹살","구이용삼겹살"]},{"n":"베이컨","g":"D","k":"육류·해산물","s":"육류","r":"염분·지방·아질산염 과다","c":"급여 금지","a":["bacon"]},{"n":"햄","g":"D","k":"육류·해산물","s":"육류","r":"염분·아질산염·첨가물 과다","c":"급여 금지","a":["ham","슬라이스햄","소시지","핫도그","비엔나","프랑크"]},{"n":"육포","g":"D","k":"육류·해산물","s":"육류","r":"염분·양념 과다(사람용)","c":"사람용 금지, 반려견 전용만","a":["jerky","쇠고기육포","돼지육포"]},{"n":"닭뼈","g":"D","k":"육류·해산물","s":"육류","r":"쪄서 부서진 뼈 파편이 위·장 천공 유발","c":"모든 닭뼈 금지(날것 포함)","a":["닭날개","닭윙","닭다리뼈","치킨뼈","닭뼈조각"]},{"n":"돼지뼈","g":"D","k":"육류·해산물","s":"육류","r":"파편·질식·장폐색 위험","c":"급여 금지","a":["돼지갈비뼈","등갈비","갈비뼈"]},{"n":"족발","g":"D","k":"육류·해산물","s":"육류","r":"양념·염분·뼈·내장 혼합","c":"급여 금지","a":["jokbal"]},{"n":"계란","g":"S","k":"육류·해산물","s":"육류","r":"완전 조리한 계란은 고급 단백질원","c":"완숙으로, 1주 2~3회 적당","a":["달걀","egg","계란흰자","삶은계란","계란프라이","계란후라이","노른자","계란노른자","달걀노른자","계란찜"]},{"n":"날계란","g":"C","k":"육류·해산물","s":"육류","r":"살모넬라 위험, 흰자의 아비딘 비타민 흡수 방해","c":"급여 비권장, 익혀서","a":["생계란","생달걀","rawegg"],"v":1},{"n":"계란껍질","g":"C","k":"육류·해산물","s":"육류","r":"칼슘원이지만 살모넬라·파편 위험","c":"볶아 곱게 갈아 소량","a":["달걀껍질","계란껍데기"]},{"n":"간","g":"C","k":"육류·해산물","s":"육류","r":"철분·비타민A 풍부하나 과다 시 비타민A 중독","c":"소량, 주 1회 이하","a":["닭간","소간","레바"]},{"n":"생고기","g":"C","k":"육류·해산물","s":"육류","r":"세균(E.coli·살모넬라)·기생충 위험","c":"급여 시 수의사 상담, 냉동·위생 관리 필수","a":["rawmeat","익히지않은고기"]},{"n":"닭발","g":"C","k":"육류·해산물","s":"육류","r":"작은 뼈·질김으로 질식·천공 위험","c":"급여 비권장","a":["닭발뼈"]},{"n":"오리목뼈","g":"D","k":"육류·해산물","s":"육류","r":"작은 뼈 파편 위험","c":"급여 금지","a":["오리뼈"]},{"n":"초콜릿","g":"D","k":"사람음식","s":"사람음식","r":"테오브로민·카페인으로 부정맥·발작","c":"다크·베이킹 초콜릿일수록 위험, 먹으면 즉시 병원","a":["초콜렛","초코","chocolate","다크초콜릿","초코파이","카카오","초코우유"],"v":1},{"n":"코코아가루","g":"D","k":"사람음식","s":"사람음식","r":"메틸잔틴 농도 최고 수준","c":"급여 금지","a":["코코아파우더","cocoapowder"]},{"n":"자일리톨","g":"D","k":"사람음식","s":"사람음식","r":"저혈당·간부전, 소량도 치명 가능","c":"껌·캔디·치약·비타민 젤리 확인 필수","a":["xylitol","자일리톨껌","껌","무설탕껌","치과껌"],"v":1},{"n":"무설탕캔디","g":"D","k":"사람음식","s":"사람음식","r":"자일리톨·에리스리톨 등 감미료 위험","c":"급여 금지","a":["무설탕사탕","에리스리톨","스테비아캔디","설탕없는캔디"]},{"n":"식빵","g":"C","k":"사람음식","s":"사람음식","r":"소량은 무난하나 염분·탄수화물, 반죽은 위험","c":"구운 소량, 생이스트 반죽 금지","a":["빵","bread","토스트","통밀빵"]},{"n":"케이크","g":"D","k":"사람음식","s":"사람음식","r":"당분·버터·초콜릿·건포도 복합 위험","c":"급여 금지","a":["cake","생일케이크","치즈케이크","머핀"]},{"n":"쿠키","g":"D","k":"사람음식","s":"사람음식","r":"당분·버터·초콜릿·자일리톨","c":"급여 금지","a":["cookie","비스킷","과자","크래커","샌드위치쿠키"]},{"n":"도넛","g":"D","k":"사람음식","s":"사람음식","r":"당분·기름 과다","c":"급여 금지","a":["donut","doughnut","도너츠"]},{"n":"피자","g":"D","k":"사람음식","s":"사람음식","r":"치즈·염분·양파·마늘 복합","c":"급여 금지","a":["pizza"]},{"n":"햄버거","g":"D","k":"사람음식","s":"사람음식","r":"염분·양파·소스·기름","c":"급여 금지","a":["hamburger","burger","버거"]},{"n":"치킨","g":"D","k":"사람음식","s":"사람음식","r":"기름·염분·양념, 뼈 파편","c":"급여 금지","a":["friedchicken","후라이드","양념치킨","프라이드치킨","닭튀김"]},{"n":"짜장면","g":"D","k":"사람음식","s":"사람음식","r":"양파 다량·염분·기름","c":"급여 금지","a":["자장면","짜장"]},{"n":"라면","g":"D","k":"사람음식","s":"사람음식","r":"염분·기름·조미료 과다","c":"급여 금지, 국물 특히 금지","a":["ramen","ramyeon","컵라면","라면국물","짬뽕","우동"]},{"n":"김밥","g":"D","k":"사람음식","s":"사람음식","r":"단무지·햄·양념·김 염분","c":"급여 금지","a":["kimbap","김밥"]},{"n":"떡볶이","g":"D","k":"사람음식","s":"사람음식","r":"고추장·염분·당분, 떡은 질식","c":"급여 금지","a":["떡","로제떡볶이","떡국"]},{"n":"튀김","g":"D","k":"사람음식","s":"사람음식","r":"기름 과다로 췌장염 위험","c":"급여 금지","a":["tempura","돈가스","돈까스","까스"]},{"n":"감자튀김","g":"D","k":"사람음식","s":"사람음식","r":"기름·염분","c":"급여 금지","a":["프렌치프라이","fries","해시브라운"]},{"n":"팝콘","g":"C","k":"사람음식","s":"사람음식","r":"염분·버터, 튀긴 옥수수 껍질 질식","c":"무염·무버터도 아주 소량","a":["popcorn"]},{"n":"시리얼","g":"D","k":"사람음식","s":"사람음식","r":"당분·건포도·첨가물","c":"급여 금지","a":["cereal","콘플레이크"]},{"n":"그래놀라","g":"C","k":"사람음식","s":"사람음식","r":"건과일·견과·당분","c":"아주 소량, 건포도 확인","a":["granola"]},{"n":"잼","g":"D","k":"사람음식","s":"사람음식","r":"당분 과다","c":"급여 금지","a":["jam","딸기잼","사과잼","블루베리잼","마말레이드","잼"]},{"n":"젤리","g":"D","k":"사람음식","s":"사람음식","r":"당분·질식·자일리톨","c":"급여 금지","a":["jelly","구미베어","하리보"]},{"n":"사탕","g":"D","k":"사람음식","s":"사람음식","r":"당분·질식·자일리톨","c":"급여 금지","a":["candy","캔디","롤리팝"]},{"n":"마시멜로","g":"D","k":"사람음식","s":"사람음식","r":"당분·질식","c":"급여 금지","a":["marshmallow","마시멜로우"]},{"n":"냉동만두","g":"D","k":"사람음식","s":"사람음식","r":"양파·마늘·염분","c":"급여 금지","a":["만두","mandu","군만두","왕교자"]},{"n":"꿀","g":"C","k":"사람음식","s":"사람음식","r":"당분이 높아 소량만","c":"당뇨·체중 관리 중인 개는 급여 금지, 1세 미만 어린 강아지는 피함","a":["벌꿀","honey","꿀물","아카시아꿀"]},{"n":"커피","g":"D","k":"사람음식","s":"음료","r":"카페인으로 부정맥·발작","c":"급여 금지, 커피찌꺼기 특히 위험","a":["coffee","카페인","아메리카노","라떼","원두","커피콩","에스프레소","커피찌꺼기"],"v":1},{"n":"녹차","g":"C","k":"사람음식","s":"음료","r":"카페인·테아닌 함유","c":"급여 비권장","a":["greentea","녹차","matcha","말차"]},{"n":"홍차","g":"C","k":"사람음식","s":"음료","r":"카페인·탄닌","c":"급여 비권장, 보리차는 소량","a":["blacktea","홍차","얼그레이","실론티"]},{"n":"콜라","g":"D","k":"사람음식","s":"음료","r":"카페인·당분·인산","c":"급여 금지","a":["cola","코카콜라","펩시","콜라캔"]},{"n":"에너지드링크","g":"D","k":"사람음식","s":"음료","r":"카페인·타우린 고농도","c":"급여 금지","a":["energydrink","레드불","몬스터","핫식스"]},{"n":"맥주","g":"D","k":"사람음식","s":"음료","r":"에탄올 중독으로 저체온·호흡곤란","c":"급여 금지, 반죽·발효식품도 주의","a":["beer","수제맥주","생맥주"]},{"n":"포도주스","g":"D","k":"사람음식","s":"음료","r":"포도 성분 포함","c":"급여 금지","a":["grapejuice","포도쥬스","포도음료"]},{"n":"오렌지주스","g":"C","k":"사람음식","s":"음료","r":"당분·산도","c":"급여 비권장","a":["orangejuice","오렌지쥬스","주스"]},{"n":"두유","g":"C","k":"사람음식","s":"음료","r":"무가당 소량은 가능, 첨가물 주의","c":"무가당 소량","a":["soymilk","콩우유"]},{"n":"이온음료","g":"C","k":"사람음식","s":"음료","r":"당분·나트륨, 설사 시 수의사 지시 하에","c":"임의 급여 비권장","a":["포카리스웨트","게토레이","스포츠음료"]},{"n":"탄산수","g":"C","k":"사람음식","s":"음료","r":"가스로 복부 팽만","c":"급여 비권장","a":["sparklingwater","소다수"]},{"n":"물","g":"S","k":"사람음식","s":"음료","r":"필수 음수","c":"항상 깨끗한 물 제공","a":["water","물","생수","정수물","수돗물"]},{"n":"양파","g":"D","k":"사람음식","s":"조미료","r":"유기황화물이 적혈구 파괴(용혈성 빈혈)","c":"가루·육수·국물 형태도 금지, 고양이는 더 민감","a":["onion","양파가루","양파즙","양파분말","적양파"],"v":1},{"n":"마늘","g":"D","k":"사람음식","s":"조미료","r":"티오황산염이 적혈구 파괴","c":"소량도 누적 위험, 가루 형태 특히 주의","a":["garlic","마늘가루","마늘분말","깐마늘","마늘즙","흑마늘"],"v":1},{"n":"대파","g":"D","k":"사람음식","s":"조미료","r":"알리움속 전부 동일 독성","c":"파 종류 전체 금지(국물·양념 포함)","a":["파","쪽파","실파","부추","scallion","chive","leek"],"v":1},{"n":"소금","g":"D","k":"사람음식","s":"조미료","r":"나트륨 중독으로 구토·경련·사망","c":"급여 금지","a":["salt","천일염","꽃소금"],"v":1},{"n":"설탕","g":"C","k":"사람음식","s":"조미료","r":"당분 과다로 비만·치아·혈당 문제","c":"급여 비권장","a":["sugar","백설탕","흑설탕","각설탕"]},{"n":"간장","g":"D","k":"사람음식","s":"조미료","r":"염분 극히 높음","c":"급여 금지","a":["soysauce","국간장","진간장","양조간장"]},{"n":"된장","g":"C","k":"사람음식","s":"조미료","r":"염분 높음, 국물 형태 위험","c":"급여 비권장","a":["미소","된장국"]},{"n":"고추장","g":"D","k":"사람음식","s":"조미료","r":"염분·당분·캡사이신","c":"급여 금지","a":["초고추장","gochujang"]},{"n":"고춧가루","g":"D","k":"사람음식","s":"조미료","r":"캡사이신이 위장·점막 심한 자극","c":"급여 금지","a":["고추가루","청양고추","고추"]},{"n":"후추","g":"C","k":"사람음식","s":"조미료","r":"캡사이신 계열 자극·다량 시 위장 손상","c":"급여 비권장","a":["pepper","후춧가루","블랙페퍼"]},{"n":"케첩","g":"D","k":"사람음식","s":"조미료","r":"당분·염분·양파 성분","c":"급여 금지","a":["ketchup","케찹","토마토소스"]},{"n":"마요네즈","g":"C","k":"사람음식","s":"조미료","r":"기름·염분 과다","c":"급여 비권장","a":["mayonnaise","마요","mayo"]},{"n":"겨자","g":"C","k":"사람음식","s":"조미료","r":"자극성 정유가 위장 점막을 자극","c":"아주 소량만, 겨자소스·양념 형태는 급여 금지","a":["mustard","머스타드","겨자소스"]},{"n":"식초","g":"C","k":"사람음식","s":"조미료","r":"산도 자극","c":"급여 비권장","a":["vinegar","사과식초","발사믹"]},{"n":"계피","g":"C","k":"사람음식","s":"조미료","r":"쿠마린이 간 손상 유발 가능","c":"급여 비권장","a":["cinnamon","시나몬","계피가루"]},{"n":"육수·조미료","g":"D","k":"사람음식","s":"조미료","r":"염분·양파·마늘·알코올 복합","c":"급여 금지","a":["육수","조미료","다시다","미원","부용","코인육수","치킨스톡"]},{"n":"바질","g":"S","k":"사람음식","s":"조미료","r":"향신허브, 소량 무난","c":"잘 씻어 아주 소량","a":["basil"]},{"n":"민트","g":"S","k":"사람음식","s":"조미료","r":"소량 무난","c":"아주 소량, 페퍼민트 오일은 금지","a":["mint","페퍼민트","박하"]},{"n":"오레가노","g":"S","k":"사람음식","s":"조미료","r":"향신허브, 소량 무난","c":"아주 소량","a":["oregano"]},{"n":"로즈메리","g":"C","k":"사람음식","s":"조미료","r":"정유 성분 농축, 다량 시 신경 자극","c":"아주 소량","a":["rosemary"]},{"n":"파슬리","g":"C","k":"사람음식","s":"조미료","r":"옥살산 함유","c":"아주 소량","a":["parsley"]},{"n":"포인세티아","g":"C","k":"식물·생활","s":"식물","r":"유액이 입·위장 자극, 다량 시 구토","c":"접근 차단, 섭취 시 입 헹구고 병원 상담","a":["크리스마스꽃","poinsettia"]},{"n":"백합","g":"C","k":"식물·생활","s":"식물","r":"개는 섭취 시 구토·침흘림 정도(ASPCA는 개에 비독성 분류)","c":"※고양이에게는 치명적 독성이라 고양이와 사는 집은 화분 자체를 두지 말 것","a":["나리","lily","백합꽃"]},{"n":"알로에","g":"C","k":"식물·생활","s":"식물","r":"안트라퀴논이 설사·구토 유발","c":"섭취 차단","a":["aloe","알로에베라"]},{"n":"행운목","g":"D","k":"식물·생활","s":"식물","r":"사포닌으로 구토·침흘림·산동","c":"섭취 차단","a":["드라세나","dracaena"]},{"n":"튤립","g":"D","k":"식물·생활","s":"식물","r":"구근에 독성 알칼로이드, 구토·부정맥","c":"구근 특히 위험, 화분 흙 파헤침 주의","a":["tulip"]},{"n":"수선화","g":"D","k":"식물·생활","s":"식물","r":"리코린으로 구토·설사·경련","c":"섭취 차단","a":["daffodil","나르시스"]},{"n":"히아신스","g":"D","k":"식물·생활","s":"식물","r":"구근 독성","c":"섭취 차단","a":["hyacinth"]},{"n":"진달래","g":"D","k":"식물·생활","s":"식물","r":"그레이아노톡신으로 구토·부정맥·혼수","c":"섭취 금지","a":["철쭉","azalea","rhododendron"]},{"n":"협죽도","g":"D","k":"식물·생활","s":"식물","r":"강심배당체, 소량도 치명적","c":"섭취 금지","a":["유도라","oleander"],"v":1},{"n":"소철","g":"D","k":"식물·생활","s":"식물","r":"사이카신으로 간 손상·경련","c":"섭취 금지","a":["cycad","sago"],"v":1},{"n":"고사리","g":"D","k":"식물·생활","s":"식물","r":"티아민 분해로 신경 증상","c":"섭취 금지","a":["fern","보스턴고사리"]},{"n":"디펜바키아","g":"C","k":"식물·생활","s":"식물","r":"옥살산칼슘 결정이 입·식도 심한 통증","c":"섭취 차단, 물림 시 즉시 병원","a":["dieffenbachia","디펜바키아"]},{"n":"아이비","g":"C","k":"식물·생활","s":"식물","r":"잎·줄기 자극성 성분","c":"섭취 차단","a":["ivy","영국아이비"]},{"n":"시클라멘","g":"C","k":"식물·생활","s":"식물","r":"구근 독성, 구토·경련","c":"섭취 차단","a":["cyclamen"]},{"n":"란타나","g":"D","k":"식물·생활","s":"식물","r":"간 손상·광과민","c":"섭취 금지","a":["lantana"]},{"n":"등나무","g":"C","k":"식물·생활","s":"식물","r":"씨앗·꼬투리 독성","c":"섭취 차단","a":["wisteria"]},{"n":"은행","g":"D","k":"식물·생활","s":"식물","r":"은행독으로 경련·구토","c":"열매·잎 모두 금지","a":["은행잎","은행열매","ginkgo"],"v":1},{"n":"겨우살이","g":"D","k":"식물·생활","s":"식물","r":"독성 단백질로 위장·심장 증상","c":"섭취 금지","a":["mistletoe"]},{"n":"국화","g":"C","k":"식물·생활","s":"식물","r":"피레트린 계열로 접촉성 피부염·구토","c":"섭취 차단","a":["chrysanthemum","국화꽃"]},{"n":"라벤더","g":"C","k":"식물·생활","s":"식물","r":"정유 농축 시 구토","c":"소량 접촉은 무난, 섭취 차단","a":["lavender"]},{"n":"유칼립투스","g":"C","k":"식물·생활","s":"식물","r":"정유 독성, 다량 시 구토·우울","c":"섭취 차단","a":["eucalyptus","유칼리"]},{"n":"사람약","g":"D","k":"식물·생활","s":"생활물질","r":"간·신장 급성 손상, 위 출혈","c":"절대 금지, 수의사 처방만","a":["타이레놀","아스피린","이부프로펜","인간약","진통제","감기약","해열제"]},{"n":"니코틴","g":"D","k":"식물·생활","s":"생활물질","r":"신경독, 소량도 치명적","c":"접근 완전 차단","a":["담배","전자담배","nicotine","담배꽁초"]},{"n":"세제·표백제","g":"D","k":"식물·생활","s":"생활물질","r":"부식성으로 식도 화상","c":"접근 차단, 섭취 시 즉시 병원","a":["세제","표백제","락스","주방세제","세탁세제","섬유유연제"]},{"n":"에센셜오일","g":"C","k":"식물·생활","s":"생활물질","r":"정유 농축·흡입으로 중독 증상","c":"확산기 사용 시 환기, 직접 접촉 금지","a":["아로마오일","티트리오일","essentialoil"]},{"n":"방향제·탈취제","g":"C","k":"식물·생활","s":"생활물질","r":"섭취 시 위장 자극, 과립 흡입 위험","c":"접근 차단","a":["방향제","탈취제","디퓨저","냄새제거제","제습제"]},{"n":"치약","g":"C","k":"식물·생활","s":"생활물질","r":"자일리톨·불소·알코올","c":"사람용 금지, 반려견 전용 사용","a":["구강청결제","불소","가글"]},{"n":"핸드크림·선크림","g":"C","k":"식물·생활","s":"생활물질","r":"산화아연·향료·보습제 섭취 시 위장 자극","c":"닿지 않게, 물림 시 닦아내기","a":["핸드크림","선크림","로션","자외선차단제","선스프레이"]},{"n":"모기기피제","g":"D","k":"식물·생활","s":"생활물질","r":"신경 독성, 흡입·섭취 위험","c":"사용 중 반려견 접근 차단","a":["모기약","기피제","벌레기피제","시트로넬라"]},{"n":"건전지","g":"D","k":"식물·생활","s":"생활물질","r":"부식·중금속 중독, 장 천공","c":"섭취 시 즉시 응급 병원","a":["베터리","배터리","battery"]},{"n":"동전","g":"D","k":"식물·생활","s":"생활물질","r":"아연 중독으로 용혈성 빈혈","c":"섭취 시 즉시 병원","a":["잔돈","coin"]},{"n":"자석","g":"D","k":"식물·생활","s":"생활물질","r":"여러 개 섭취 시 장 벽 압박·천공","c":"섭취 시 즉시 병원","a":["magnet","네오디뮴"]},{"n":"얼음","g":"S","k":"식물·생활","s":"생활물질","r":"소량 씹기는 무난, 수분 보충","c":"대량·단시간 급여는 구토·치아 주의","a":["ice","각얼음"]}];
+
+const GROUPS = ["전체","과일","채소","육류·해산물","유제품","사람음식","견과","식물·생활"];
+const GRADE_TXT = {S:"⭕ 급여 가능", C:"⚠️ 주의", D:"❌ 절대 금지"};
+const GRADE_LBL = {S:"안전", C:"주의", D:"위험"};
+const NOTFOUND = "목록에 없는 음식은 ‘확인 불가’입니다. 안전하다는 뜻이 아니므로 급여 전 수의사에게 확인하세요.";
+const DISC = "이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 개체의 나이·체중·질환·알레르기에 따라 같은 음식도 결과가 다릅니다.";
+const EMERG = "먹었다면 양과 시각을 메모하고 지체 없이 가까운 24시 동물병원에 전화하세요. 증상이 나타날 때까지 기다리지 마세요. 임의로 구토를 시키지 마세요.";
+const PRESET_ALLERGY = ["닭고기","소고기","계란","유제품","밀","사과","돼지고기","생선","양고기","오리"];
+const SAMPLE_ALLERGY = [
+  ["돼지고기","avoid"],["감귤","avoid"],["닭고기","avoid"],["소고기","caution"],["계란","caution"],
+  ["사과","caution"],["브로콜리","caution"],["버섯","caution"],["시금치","caution"],["호두","caution"],
+  ["오리","caution"],["복숭아","caution"],["코코넛","caution"],["수박","caution"],["바나나","caution"],
+  ["꿀","caution"],["토마토","caution"],["상추","caution"],["당근","caution"],["땅콩","caution"],
+  ["게","caution"],["대구","caution"],["고등어","caution"],["참치","caution"],["레몬","caution"],
+  ["가지","caution"],["배","caution"]
+];
+
+/* ================= 상태 ================= */
+const KEY = "petapp_v1";
+const norm = s => (s||"").toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
+let S = { profile:null, walks:[], potty:[], chat:[], running:null, ui:{group:"전체"} };
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      S = Object.assign(S, p);
+      if(!S.ui) S.ui = {group:"전체"};
+      if(!Array.isArray(S.walks)) S.walks = [];
+      if(!Array.isArray(S.potty)) S.potty = [];
+      if(!Array.isArray(S.chat)) S.chat = [];
+    }
+  }catch(e){ console.warn("저장값 불러오기 실패", e); }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ console.warn("저장 실패", e); }
+}
+loadState();
+
+/* ================= 검색 인덱스 ================= */
+const IDX = [];
+FOODS.forEach((f,i)=>{
+  const set = new Set([f.n, ...(f.a||[])]);
+  set.forEach(a=>{ const k = norm(a); if(k) IDX.push([k, i]); });
+});
+IDX.sort((x,y)=> y[0].length - x[0].length);
+
+const VERB_HEAD = /^(먹|먹여|줘|주|마셔|마시|괜찮|되|돼|가능|시|물|줄|얼마|좋|괜|안)/;
+function findFood(query){
+  const q = norm(query);
+  if(!q) return null;
+  let best = null;
+  for(const [alias, i] of IDX){
+    if(!alias) continue;
+    if(alias.length === 1 && !(q === alias || (q.indexOf(alias) === 0 && VERB_HEAD.test(q.slice(1))))) continue;
+    if(q.indexOf(alias) === -1) continue;
+    const nameInQ = norm(FOODS[i].n) && q.indexOf(norm(FOODS[i].n)) !== -1;
+    const score = alias.length * 100 + (nameInQ ? norm(FOODS[i].n).length : 0);
+    if(!best || score > best.score) best = {score, i};
+  }
+  return best ? FOODS[best.i] : null;
+}
+function suggestions(query){
+  const q = norm(query);
+  const out = [];
+  if(q.length >= 2){
+    const head = q.slice(0,2);
+    FOODS.forEach(f=>{ if(norm(f.n).indexOf(head) !== -1) out.push(f); });
+    if(!out.length) FOODS.forEach(f=>{ if((f.a||[]).some(a=>norm(a).indexOf(head) !== -1)) out.push(f); });
+  }
+  return out.slice(0,3);
+}
+/* 알레르기 묶음(대분류) 키워드 — 항목명에 없는 말은 분류로 판정 */
+const ALLERGY_SUB = { "유제품":"유제품", "유당":"유제품", "생선":"해산물", "어류":"해산물", "해산물":"해산물", "갑각류":"해산물", "패류":"해산물" };
+const ALLERGY_NAMES = { "밀":["식빵","라면","쿠키","케이크","도넛","시리얼","그래놀라","냉동만두","어묵","튀김","감자튀김"], "글루텐":["식빵","라면","쿠키","케이크","도넛","시리얼","그래놀라","냉동만두","어묵","튀김","감자튀김"], "닭":["닭가슴살","닭뼈","닭발"] };
+function allergyHit(food, profile){
+  const list = (profile && profile.allergies) || [];
+  const nm = norm(food.n);
+  const tokens = [food.n, ...(food.a || [])].map(norm);
+  for(const al of list){
+    const a = norm(al.name);
+    if(!a) continue;
+    if(ALLERGY_SUB[al.name]){ if(food.s === ALLERGY_SUB[al.name]) return al; continue; }
+    if(ALLERGY_NAMES[al.name]){ if(ALLERGY_NAMES[al.name].includes(food.n)) return al; continue; }
+    if(tokens.includes(a)) return al;
+    if(a.length >= 2 && nm.indexOf(a) !== -1) return al;
+    if(nm.length >= 2 && a.indexOf(nm) !== -1) return al;
+  }
+  return null;
+}
+/* 데이터 키 축약: n=이름 g=등급 k=그룹 s=대분류 r=이유 c=주의 a=별칭 v=출처대조 */
+FOODS.forEach(f=>{ f.name = f.n; });
+
+/* ================= 유틸 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => (s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove("show"), 1900);
+}
+const pad = n => String(n).padStart(2,"0");
+function fmtClock(sec){
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+function fmtDur(sec){
+  const m = Math.round(sec/60);
+  return m >= 60 ? `${Math.floor(m/60)}시간 ${m%60}분` : `${m}분`;
+}
+function fmtTime(ts){
+  const d = new Date(ts);
+  return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function dayKey(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function weekStart(){
+  const d = new Date(); d.setHours(0,0,0,0);
+  const wd = (d.getDay()+6)%7; // 월요일 시작
+  d.setDate(d.getDate()-wd);
+  return d;
+}
+function profile(){
+  return S.profile || {name:"우리 강아지", weight:0, age:0, allergies:[], guardians:["나"]};
+}
+function guardians(){
+  const g = (profile().guardians||[]).filter(Boolean);
+  return g.length ? g : ["나"];
+}
+function treatKcal(w){
+  if(!w || w <= 0) return null;
+  return Math.max(1, Math.round(70 * Math.pow(w, 0.75) * 0.1));
+}
+
+/* ================= 탭 ================= */
+function setTab(name){
+  $$(".tabpanel").forEach(p=> p.classList.toggle("active", p.id === "tab-"+name));
+  $$(".bottom-nav button").forEach(b=> b.classList.toggle("active", b.dataset.tab === name));
+  window.scrollTo({top:0,behavior:"auto"});
+  if(name === "walk") renderWalk();
+  if(name === "rank") renderRank();
+  if(name === "settings") renderSettings();
+}
+$$(".bottom-nav button").forEach(b=> b.addEventListener("click", ()=> setTab(b.dataset.tab)));
+
+/* ================= 온보딩 ================= */
+let obAllergy = [], obGuardians = ["엄마","아빠","나"];
+function renderObChips(){
+  $("#ob-allergy").innerHTML = PRESET_ALLERGY.map(a=>
+    `<button type="button" class="chip ${obAllergy.some(x=>x.name===a)?"on":""}" data-a="${a}">${a}</button>`
+  ).join("") + obAllergy.filter(x=>!PRESET_ALLERGY.includes(x.name)).map(x=>
+    `<button type="button" class="chip on" data-a="${x.name}">${esc(x.name)} ✕</button>`
+  ).join("");
+  $("#ob-guardians").innerHTML = obGuardians.map((g,i)=>
+    `<button type="button" class="chip on" data-g="${i}">${esc(g)} ✕</button>`
+  ).join("");
+}
+$("#ob-allergy").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-a]"); if(!b) return;
+  const a = b.dataset.a;
+  const i = obAllergy.findIndex(x=>x.name===a);
+  if(i >= 0) obAllergy.splice(i,1); else obAllergy.push({name:a, level:"avoid"});
+  renderObChips();
+});
+$("#ob-guardians").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-g]"); if(!b) return;
+  obGuardians.splice(Number(b.dataset.g),1);
+  if(!obGuardians.length) obGuardians = ["나"];
+  renderObChips();
+});
+$("#ob-allergy-add").addEventListener("click", ()=>{
+  const inp = $("#ob-allergy-custom"); const v = inp.value.trim();
+  if(!v) return;
+  if(!obAllergy.some(x=>x.name===v)) obAllergy.push({name:v, level:"avoid"});
+  inp.value = ""; renderObChips();
+});
+$("#ob-allergy-custom").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#ob-allergy-add").click(); }});
+$("#ob-guardian-add").addEventListener("click", ()=>{
+  const inp = $("#ob-guardian-new"); const v = inp.value.trim();
+  if(!v) return;
+  if(!obGuardians.includes(v)) obGuardians.push(v);
+  inp.value = ""; renderObChips();
+});
+$("#ob-guardian-new").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#ob-guardian-add").click(); }});
+
+$("#ob-sample").addEventListener("click", ()=>{
+  S.profile = {
+    name:"예콩이", weight:2.7, age:3,
+    allergies: SAMPLE_ALLERGY.map(([name,level])=>({name, level})),
+    guardians:["엄마","아빠","나"]
+  };
+  S.walks = []; S.potty = []; S.chat = [];
+  S.running = null;
+  save(); finishOnboarding(true);
+});
+$("#ob-start").addEventListener("click", ()=>{
+  const name = $("#ob-name").value.trim() || "우리 강아지";
+  const w = parseFloat($("#ob-weight").value);
+  const age = parseFloat($("#ob-age").value);
+  if(!(w > 0)){ toast("체중을 kg 단위로 입력해 주세요 (예: 2.7)"); $("#ob-weight").focus(); return; }
+  S.profile = {
+    name, weight: Math.round(w*100)/100, age: isNaN(age)? null : age,
+    allergies: obAllergy.map(a=>({name:a.name, level:a.level||"avoid"})),
+    guardians: obGuardians.length ? obGuardians.slice() : ["나"]
+  };
+  save(); finishOnboarding(false);
+});
+function finishOnboarding(isSample){
+  $("#onboarding").classList.add("hide");
+  renderHeader(); renderAll();
+  if(!S.chat.length){
+    pushBot({intro:true});
+  }
+  if(isSample) toast("예콩이 샘플로 시작했어요 · 아래 추천 질문을 눌러 보세요");
+  setTab("chat");
+}
+
+/* ================= 헤더 ================= */
+function renderHeader(){
+  const p = profile();
+  const w = p.weight ? `${p.weight}kg` : "";
+  const a = new Date().getHours();
+  const hi = a < 11 ? "좋은 아침" : a < 18 ? "안녕하세요" : "좋은 저녁";
+  $("#dogchip").innerHTML = `🐶 ${esc(p.name)} <small>${w}</small>`;
+}
+
+/* ================= 채팅 카드 ================= */
+function weightNote(food){
+  const p = profile();
+  const w = p.weight;
+  const tk = treatKcal(w);
+  const who = `${esc(p.name)} ${w}kg`;
+  let base;
+  if(!w) base = "체중을 등록하면 이 음식의 1회 참고량을 함께 알려 드려요.";
+  else if(food.g === "S") base = `${who} 기준 하루 간식 상한은 약 ${tk} kcal(추정)이에요. 이 음식은 그 안에서 나눠 주세요.`;
+  else if(food.g === "C") base = `${who} 기준 소량 기준이 더 작아요. 처음엔 손톱 크기(1~2g)부터, 하루 간식 상한 약 ${tk} kcal 안에서.`;
+  else base = `${who} 기준 위험 용량이 매우 낮습니다. 1알·한 조각도 응급 상황이 될 수 있어요.`;
+  let age = "";
+  if(p.age !== null && p.age !== undefined && p.age !== ""){
+    if(p.age < 1) age = " 1세 미만 어린 강아지는 소화·면역이 약해 C 등급도 수의사 확인 후에 주세요.";
+    else if(p.age >= 8) age = " 노령견은 신장·간 기능을 고려해 더 보수적으로 판단하세요.";
+  }
+  return base + age;
+}
+function answerHTML(food){
+  const hit = allergyHit(food, profile());
+  const personal = hit
+    ? `🚨 등록된 알레르기 음식${hit.level === "avoid" ? " · 절대 금지로 등록" : hit.level === "caution" ? " · 주의로 등록" : ""}`
+    : "✅ 알레르기 설정에 없음";
+  return `
+  <div class="answer">
+    <div class="t">${esc(food.n)} <span class="g-pill g-${food.g}">${food.g} · ${GRADE_LBL[food.g]}</span></div>
+    <div class="badgeline g${food.g}"><span class="lb">[일반 안전]</span><span>${GRADE_TXT[food.g]}</span></div>
+    <div class="badgeline ${hit ? "pYes" : "pNo"}"><span class="lb">[내 강아지 맞춤]</span><span>${personal}</span></div>
+    <div class="kv"><b>이유</b>${esc(food.r)}</div>
+    ${food.c ? `<div class="kv"><b>주의</b>${esc(food.c)}</div>` : ""}
+    <div class="wnote">${weightNote(food)}</div>
+    ${food.g === "D" ? `<div class="emergency"><div class="h">🚑 지금 할 일</div><p>${EMERG}</p></div>` : ""}
+    <div class="srcline">출처 · 243종 DB${food.v ? " · ASPCA 원문 대조 완료" : " · 개별 출처 대조 전"} / 참고용, 수의사 진단 대체 아님</div>
+  </div>`;
+}
+function notFoundHTML(query){
+  const sug = suggestions(query);
+  return `
+  <div class="answer">
+    <div class="t">🤔 ‘${esc(query)}’ <span class="g-pill" style="background:#F1E9E0;color:#7A6757">확인 불가</span></div>
+    <div class="badgeline" style="background:#FBF7F1;color:#6B5A4B"><span class="lb">[일반 안전]</span><span>목록에 없음</span></div>
+    <div class="kv"><b>안내</b>${NOTFOUND}</div>
+    ${sug.length ? `<div class="kv"><b>혹시</b>${sug.map(f=>`<button type="button" class="chip" style="margin:2px 4px 0 0" data-ask="${esc(f.n)}">${esc(f.n)}</button>`).join("")}</div>` : ""}
+    <div class="srcline">출처 · 243종 DB / 참고용, 수의사 진단 대체 아님</div>
+  </div>`;
+}
+function introHTML(){
+  const p = profile();
+  return `
+  <div class="answer">
+    <div class="t">🐶 멍멍봇이에요</div>
+    <div class="kv">${esc(p.name)}(<b>${p.weight || "-"}kg</b>) 이야기를 기억하고 있어요. 먹어도 되는지 궁금한 음식을 그냥 말하듯 적어 주세요.</div>
+    <div class="kv"><b>이렇게 물어보세요</b>“포도 먹어도 돼?” · “샤인머스캣 줘도 되나요” · “양파”</div>
+    <div class="kv muted tiny">별칭도 알아들어요(거봉·청포도 → 포도). 일반 안전 등급과 ${esc(p.name)} 알레르기는 따로 표시합니다.</div>
+  </div>`;
+}
+function bubble(msg){
+  if(msg.role === "user") return `<div class="msg user"><div class="bubble">${esc(msg.text)}</div></div>`;
+  let inner;
+  if(msg.intro) inner = introHTML();
+  else if(msg.food) inner = answerHTML(FOODS.find(f=>f.n===msg.food) || {n:msg.food,g:"C",r:"",c:"",k:"",a:[]});
+  else inner = notFoundHTML(msg.query || "");
+  return `<div class="msg bot"><div class="bubble">${inner}</div></div>`;
+}
+function renderChat(){
+  const log = $("#chat-log");
+  log.innerHTML = S.chat.map(bubble).join("");
+  log.scrollTop = log.scrollHeight;
+}
+function pushUser(text){ S.chat.push({role:"user", text}); if(S.chat.length > 60) S.chat = S.chat.slice(-60); save(); renderChat(); }
+function pushBot(obj){ S.chat.push(Object.assign({role:"bot"}, obj)); if(S.chat.length > 60) S.chat = S.chat.slice(-60); save(); renderChat(); }
+function ask(q){
+  q = (q||"").trim(); if(!q) return;
+  pushUser(q);
+  const f = findFood(q);
+  if(f){
+    pushBot({food:f.n});
+    if(f.g === "D") toast("❌ 절대 금지 · 응급 안내를 확인하세요");
+  } else {
+    pushBot({query:q});
+  }
+  $("#chat-input").value = "";
+}
+$("#chat-form").addEventListener("submit", e=>{ e.preventDefault(); ask($("#chat-input").value); });
+$("#chat-log").addEventListener("click", e=>{
+  const b = e.target.closest("[data-ask]"); if(!b) return;
+  ask(b.dataset.ask);
+});
+const QUICK = ["포도 먹어도 돼?","샤인머스캣 줘도 되나요","닭가슴살","양파","사과","치즈","초콜릿"];
+$("#qchips").innerHTML = QUICK.map(q=>`<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("");
+$("#qchips").addEventListener("click", e=>{
+  const b = e.target.closest("[data-q]"); if(!b) return;
+  ask(b.dataset.q);
+});
+
+/* ================= 목록 ================= */
+function renderFilters(){
+  $("#filterbar").innerHTML = GROUPS.map(g=>
+    `<button type="button" class="chip ${S.ui.group===g?"on":""}" data-g="${g}">${g}</button>`
+  ).join("");
+}
+$("#filterbar").addEventListener("click", e=>{
+  const b = e.target.closest("[data-g]"); if(!b) return;
+  S.ui.group = b.dataset.g; save(); renderFilters(); renderList();
+});
+$("#list-search").addEventListener("input", ()=> renderList());
+function renderList(){
+  const q = norm($("#list-search").value);
+  const g = S.ui.group || "전체";
+  const p = profile();
+  const rows = FOODS.filter(f=>{
+    if(g !== "전체" && f.k !== g) return false;
+    if(!q) return true;
+    if(norm(f.n).indexOf(q) !== -1) return true;
+    return (f.a||[]).some(a=> norm(a).indexOf(q) !== -1);
+  });
+  if(!rows.length){
+    $("#food-list").innerHTML = `<div class="empty">찾는 음식이 목록에 없어요. 채팅창에 그대로 물어보세요.</div>`;
+    return;
+  }
+  $("#food-list").innerHTML = rows.map(f=>{
+    const hit = allergyHit(f, p);
+    return `<button type="button" class="litem" data-ask="${esc(f.n)}">
+      <span class="lhead"><span class="g-pill g-${f.g}">${f.g}</span><span class="nm">${esc(f.n)}</span>${hit ? `<span class="al">🚨</span>` : ""}</span>
+      <span class="lline g${f.g}"><span class="lb">[일반 안전]</span>${GRADE_TXT[f.g]}</span>
+      <span class="lline ${hit ? "pYes" : "pNo"}"><span class="lb">[내 강아지 맞춤]</span>${hit ? "🚨 등록된 알레르기 음식" : "✅ 알레르기 설정에 없음"}</span>
+    </button>`;
+  }).join("");
+}
+
+/* ================= 산책 ================= */
+let tickTimer = null;
+function runningStart(){
+  if(!S.running){
+    S.running = {start: Date.now(), guardian: $("#walk-guardian").value || guardians()[0]};
+    save(); renderWalk(); toast("산책을 시작했어요 🦮");
+  } else {
+    const start = S.running.start;
+    const sec = Math.max(1, Math.round((Date.now()-start)/1000));
+    const guardian = S.running.guardian || guardians()[0];
+    S.walks.push({id:"w"+Date.now(), guardian, start, end:Date.now(), sec});
+    S.running = null; save(); renderWalk(); renderRank();
+    toast(`${guardian} · ${fmtDur(sec)} 산책을 기록했어요`);
+  }
+}
+$("#walk-toggle").addEventListener("click", runningStart);
+function renderWalk(){
+  const p = profile();
+  const gsel = $("#walk-guardian");
+  const keep = gsel.value;
+  gsel.innerHTML = guardians().map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");
+  gsel.value = guardians().includes(keep) ? keep : guardians()[0];
+  if(S.running){
+    gsel.value = S.running.guardian || gsel.value;
+    $("#walk-toggle").textContent = "■ 산책 종료";
+    $("#walk-toggle").style.background = "#F26B6B";
+    $("#timer-sub").textContent = `${S.running.guardian || ""} · 산책 중`;
+  } else {
+    $("#walk-toggle").textContent = "▶ 산책 시작";
+    $("#walk-toggle").style.background = "#14A9C9";
+    $("#timer-sub").textContent = "시작을 누르면 기록이 쌓입니다";
+  }
+  tickClock();
+  // 오늘 요약
+  const today = dayKey(new Date());
+  const tw = S.walks.filter(w=> dayKey(new Date(w.start)) === today);
+  const tp = S.potty.filter(r=> dayKey(new Date(r.ts)) === today);
+  const sec = tw.reduce((a,b)=>a+b.sec,0);
+  $("#today-stats").innerHTML = `
+    <div class="stat"><div class="v">${tw.length}</div><div class="k">산책</div></div>
+    <div class="stat"><div class="v">${sec?fmtDur(sec):"0분"}</div><div class="k">산책 시간</div></div>
+    <div class="stat"><div class="v">${tp.length}</div><div class="k">배변</div></div>`;
+  // 최근 기록
+  const merged = [
+    ...S.walks.map(w=>({type:"walk", ts:w.end||w.start, w})),
+    ...S.potty.map(r=>({type:"potty", ts:r.ts, r}))
+  ].sort((a,b)=> b.ts - a.ts).slice(0,20);
+  if(!merged.length){
+    $("#recent-list").innerHTML = `<div class="empty">아직 기록이 없어요. 산책을 시작하거나 배변을 눌러 보세요.</div>`;
+  } else {
+    $("#recent-list").innerHTML = merged.map((m,i)=>{
+      if(m.type === "walk"){
+        const w = m.w;
+        return `<div class="rec"><span class="ic">🦮</span><span class="tx"><b>${esc(w.guardian)}</b> 산책 ${fmtDur(w.sec)}<div class="m">${fmtTime(w.end||w.start)}</div></span><button type="button" class="x" data-del-walk="${w.id}">✕</button></div>`;
+      }
+      const r = m.r;
+      const ic = r.type === "pee" ? "💧" : "💩";
+      const nm = r.type === "pee" ? "소변" : "대변";
+      return `<div class="rec"><span class="ic">${ic}</span><span class="tx"><b>${esc(r.guardian)}</b> ${nm} ${esc(r.state||"정상")}${r.memo?` · ${esc(r.memo)}`:""}<div class="m">${fmtTime(r.ts)}</div></span><button type="button" class="x" data-del-potty="${r.id}">✕</button></div>`;
+    }).join("");
+  }
+}
+function tickClock(){
+  if(!S.running){ return; }
+  const sec = (Date.now() - S.running.start)/1000;
+  $("#clock").textContent = fmtClock(sec);
+}
+setInterval(()=>{ if(S.running) tickClock(); }, 1000);
+$("#recent-list").addEventListener("click", e=>{
+  const d1 = e.target.closest("[data-del-walk]");
+  const d2 = e.target.closest("[data-del-potty]");
+  if(d1){ S.walks = S.walks.filter(w=> w.id !== d1.dataset.delWalk); save(); renderWalk(); renderRank(); toast("산책 기록을 지웠어요"); }
+  if(d2){ S.potty = S.potty.filter(r=> r.id !== d2.dataset.delPotty); save(); renderWalk(); renderRank(); toast("배변 기록을 지웠어요"); }
+});
+
+/* 배변 */
+const POTTY_STATES = ["정상","무름","딱딱","설사","혈변"];
+let pottyState = "정상";
+$("#potty-state").innerHTML = POTTY_STATES.map(s=>`<button type="button" class="chip ${s===pottyState?"on":""}" data-s="${s}">${s}</button>`).join("");
+$("#potty-state").addEventListener("click", e=>{
+  const b = e.target.closest("[data-s]"); if(!b) return;
+  pottyState = b.dataset.s;
+  $$("#potty-state .chip").forEach(c=> c.classList.toggle("on", c.dataset.s === pottyState));
+});
+$$(".potty-btn").forEach(b=> b.addEventListener("click", ()=>{
+  const type = b.dataset.potty;
+  const guardian = $("#walk-guardian").value || guardians()[0];
+  const memo = $("#potty-memo").value.trim();
+  S.potty.push({id:"p"+Date.now()+Math.random().toString(36).slice(2,5), ts:Date.now(), type, state:pottyState, memo, guardian});
+  $("#potty-memo").value = "";
+  save(); renderWalk(); renderRank();
+  toast(`${type === "pee" ? "💧 소변" : "💩 대변"} · ${guardian} 기록 완료`);
+}));
+
+/* ================= 랭킹 ================= */
+function renderRank(){
+  const ws = weekStart();
+  const now = new Date();
+  $("#rank-range").textContent = `${ws.getMonth()+1}/${ws.getDate()} ~ ${now.getMonth()+1}/${now.getDate()} (월요일 시작)`;
+  const gs = guardians();
+  const agg = gs.map(g=>{
+    const walks = S.walks.filter(w=> w.guardian === g && w.start >= ws.getTime());
+    const sec = walks.reduce((a,b)=>a+b.sec,0);
+    const potty = S.potty.filter(r=> r.guardian === g && r.ts >= ws.getTime());
+    return {g, count:walks.length, sec, potty:potty.length};
+  }).sort((a,b)=> b.sec - a.sec || b.count - a.count || b.potty - a.potty);
+  const maxSec = Math.max(1, ...agg.map(a=>a.sec));
+  const medal = i => ["🥇","🥈","🥉"][i] || String(i+1);
+  if(!agg.length || agg.every(a=> !a.sec && !a.count && !a.potty)){
+    $("#rank-list").innerHTML = `<div class="empty">이번 주 기록이 아직 없어요.<br>산책 탭에서 기록하면 순위가 생깁니다.</div>`;
+  } else {
+    $("#rank-list").innerHTML = agg.map((a,i)=>`
+      <div class="rk ${i===0?"top":""}">
+        <div class="no">${medal(i)}</div>
+        <div class="who"><div class="nm">${esc(a.g)}</div><div class="bar"><i style="width:${Math.round(a.sec/maxSec*100)}%"></i></div></div>
+        <div class="num"><b>${fmtDur(a.sec)}</b><br>산책 ${a.count}회 · 배변 ${a.potty}</div>
+      </div>`).join("");
+  }
+  const all = gs.map(g=>{
+    const walks = S.walks.filter(w=> w.guardian === g);
+    const sec = walks.reduce((a,b)=>a+b.sec,0);
+    const potty = S.potty.filter(r=> r.guardian === g).length;
+    return {g, count:walks.length, sec, potty};
+  });
+  $("#rank-all").innerHTML = all.map(a=>`
+    <div class="rec" style="border-bottom:1px dashed #F3E7DA">
+      <span class="ic">🐾</span>
+      <span class="tx"><b>${esc(a.g)}</b><div class="m">누적 산책 ${a.count}회 · ${fmtDur(a.sec)} · 배변 ${a.potty}회</div></span>
+    </div>`).join("") || `<div class="empty">양육자를 추가해 주세요.</div>`;
+}
+
+/* ================= 설정 ================= */
+function renderSettings(){
+  const p = profile();
+  $("#st-name").value = p.name || "";
+  $("#st-weight").value = p.weight || "";
+  $("#st-age").value = (p.age === null || p.age === undefined) ? "" : p.age;
+  const list = p.allergies || [];
+  $("#st-allergy").innerHTML = PRESET_ALLERGY.map(a=>{
+    const on = list.some(x=> norm(x.name) === norm(a));
+    return `<button type="button" class="chip ${on?"on":""}" data-sa="${a}">${a}</button>`;
+  }).join("") + list.filter(x=> !PRESET_ALLERGY.some(a=> norm(a)===norm(x.name))).map(x=>
+    `<button type="button" class="chip on" data-sd="${esc(x.name)}">${esc(x.name)} ✕</button>`
+  ).join("");
+  $("#st-guardians").innerHTML = guardians().map(g=>
+    `<button type="button" class="chip on" data-sg="${esc(g)}">${esc(g)} ✕</button>`
+  ).join("");
+}
+$("#st-save").addEventListener("click", ()=>{
+  const p = profile();
+  const w = parseFloat($("#st-weight").value);
+  if(!(w > 0)){ toast("체중을 확인해 주세요"); return; }
+  p.name = $("#st-name").value.trim() || p.name;
+  p.weight = Math.round(w*100)/100;
+  const a = parseFloat($("#st-age").value);
+  p.age = isNaN(a) ? null : a;
+  S.profile = p; save(); renderHeader(); renderSettings(); renderList(); renderChat(); renderWalk();
+  toast("프로필을 저장했어요");
+});
+$("#st-allergy").addEventListener("click", e=>{
+  const add = e.target.closest("[data-sa]");
+  const del = e.target.closest("[data-sd]");
+  const p = profile();
+  if(add){
+    const a = add.dataset.sa;
+    const i = p.allergies.findIndex(x=> norm(x.name) === norm(a));
+    if(i >= 0) p.allergies.splice(i,1); else p.allergies.push({name:a, level:"avoid"});
+    S.profile = p; save(); renderSettings(); renderChat(); renderList();
+  }
+  if(del){
+    p.allergies = p.allergies.filter(x=> x.name !== del.dataset.sd);
+    S.profile = p; save(); renderSettings(); renderChat(); renderList();
+  }
+});
+$("#st-allergy-add").addEventListener("click", ()=>{
+  const inp = $("#st-allergy-custom"); const v = inp.value.trim();
+  if(!v) return;
+  const p = profile();
+  if(!p.allergies.some(x=> norm(x.name) === norm(v))) p.allergies.push({name:v, level:"avoid"});
+  inp.value = ""; S.profile = p; save(); renderSettings(); renderChat(); renderList();
+});
+$("#st-allergy-custom").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#st-allergy-add").click(); }});
+$("#st-guardian-add").addEventListener("click", ()=>{
+  const inp = $("#st-guardian-new"); const v = inp.value.trim();
+  if(!v) return;
+  const p = profile();
+  p.guardians = guardians().slice();
+  if(!p.guardians.includes(v)) p.guardians.push(v);
+  inp.value = ""; S.profile = p; save(); renderSettings(); renderWalk();
+  toast(`${v} 님을 양육자로 추가했어요`);
+});
+$("#st-guardian-new").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#st-guardian-add").click(); }});
+$("#st-guardians").addEventListener("click", e=>{
+  const b = e.target.closest("[data-sg]"); if(!b) return;
+  const p = profile();
+  p.guardians = guardians().filter(g=> g !== b.dataset.sg);
+  if(!p.guardians.length) p.guardians = ["나"];
+  S.profile = p; save(); renderSettings(); renderWalk(); renderRank();
+});
+$("#st-reset").addEventListener("click", ()=>{
+  if(!confirm("프로필·산책·배변·채팅 기록을 모두 지우고 처음 화면으로 돌아갑니다. 계속할까요?")) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  S = { profile:null, walks:[], potty:[], chat:[], running:null, ui:{group:"전체"} };
+  $("#onboarding").classList.remove("hide");
+  window.scrollTo({top:0,behavior:"auto"});
+});
+
+/* ================= 백업 ================= */
+function exportJSON(){
+  const data = {app:"멍멍 올인원", version:"1.0.0", exportedAt:new Date().toISOString(),
+                profile:S.profile, walks:S.walks, potty:S.potty};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const d = new Date();
+  a.href = url;
+  a.download = `멍멍올인원_백업_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=> URL.revokeObjectURL(url), 1500);
+  toast("백업 파일을 내보냈어요");
+}
+$("#btn-export").addEventListener("click", exportJSON);
+$("#st-export").addEventListener("click", exportJSON);
+function triggerImport(){ $("#file-import").click(); }
+$("#btn-import").addEventListener("click", triggerImport);
+$("#st-import").addEventListener("click", triggerImport);
+$("#file-import").addEventListener("change", e=>{
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const d = JSON.parse(String(reader.result));
+      if(d.profile) S.profile = d.profile;
+      if(Array.isArray(d.walks)){
+        const ids = new Set(S.walks.map(w=>w.id));
+        d.walks.forEach(w=>{ if(!ids.has(w.id)) S.walks.push(w); });
+      }
+      if(Array.isArray(d.potty)){
+        const ids = new Set(S.potty.map(r=>r.id));
+        d.potty.forEach(r=>{ if(!ids.has(r.id)) S.potty.push(r); });
+      }
+      save(); renderHeader(); renderAll();
+      toast("백업을 불러왔어요");
+    }catch(err){ toast("백업 파일을 읽지 못했어요. JSON 형식을 확인해 주세요."); }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+/* ================= 시작 ================= */
+function renderAll(){
+  renderHeader(); renderChat(); renderFilters(); renderList(); renderWalk(); renderRank(); renderSettings();
+}
+renderObChips();
+if(S.profile){
+  $("#onboarding").classList.add("hide");
+  renderAll();
+  if(!S.chat.length) pushBot({intro:true});
+} else {
+  renderObChips();
+}
+</script>
+</body>
+</html>
