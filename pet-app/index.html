@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF8F1">
-<meta name="description" content="강아지 먹어도? 판정 · GPS 산책 경로·사진 · 3단계 알레르기·챗봇 학습 · 양육자 랭킹을 한 곳에 담은 반려견 올인원 앱">
-<title>🐾 멍멍 올인원 — 먹어도? · 산책 · 내 강아지</title>
+<meta name="description" content="예콩이 AI에게 ‘먹어도 돼?’ 물어보는 대화창 · 243종 음식 DB · GPS 산책 경로·사진 · 3단계 알레르기·챗봇 학습 · 양육자 랭킹을 한 곳에 담은 반려견 올인원 앱">
+<title>🐾 멍멍 올인원 — 먹어도? AI 챗봇 · 산책 · 내 강아지</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -50,7 +50,7 @@
   .bottom-nav button .ico{font-size:18px;line-height:1.15;filter:grayscale(.55);opacity:.75}
   .bottom-nav button.active{color:#0E8FA9}
   .bottom-nav button.active .ico{filter:none;opacity:1}
-  .card{background:#fff;border:1px solid #F0E4D7;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(80,50,20,.04)}
+  .card{background:#fff;border:1px solid #F0E4D7;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(80,50,20,.04);scroll-margin-top:66px}
   .card+.card{margin-top:12px}
   .sec-title{font-size:13px;font-weight:800;color:#8A7360;letter-spacing:.2px;margin:16px 2px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .sec-title:first-child{margin-top:2px}
@@ -87,14 +87,62 @@
   .g-C{background:#FFF4E2;color:#A85B05}
   .g-D{background:#FDE9E9;color:#BE1B1B}
   .pill-learn{font-size:10px;font-weight:900;padding:3px 7px;border-radius:999px;background:#EFE9FF;color:#5B3FA8;border:1px solid #DCD2FF}
-  /* 채팅 */
-  .chat-wrap{background:#fff;border:1px solid #F0E4D7;border-radius:18px;overflow:hidden}
-  .chat-log{padding:14px 12px 6px;max-height:min(52vh,430px);overflow-y:auto;background:linear-gradient(#FFFDFB,#FFF9F3)}
-  .msg{display:flex;margin-bottom:10px}
+  /* 채팅 — 예콩이 AI 대화창 (흐름 안에서 잘리지 않게) */
+  .chat-wrap{background:#fff;border:1px solid #F0E4D7;border-radius:20px;overflow:hidden;box-shadow:0 2px 10px rgba(120,80,40,.05)}
+  .ai-head{display:flex;align-items:center;gap:9px;padding:10px 12px;background:linear-gradient(135deg,#EAF9FC,#FFF6EC 72%);border-bottom:1px solid #F1E6DA}
+  .ai-head .av{width:54px;height:54px;flex:0 0 auto;background:radial-gradient(circle at 50% 28%,#fff,#EDF8FB 68%,#E2F0F4)}
+  .ai-head .tx{flex:1;min-width:0}
+  .ai-head .nm{font-size:14px;font-weight:900;display:flex;align-items:center;gap:5px;letter-spacing:-.2px}
+  .ai-head .nm .badge{font-size:9.5px;font-weight:900;background:#14A9C9;color:#fff;border-radius:999px;padding:2px 6px;letter-spacing:0}
+  .ai-head .hello{font-size:11.5px;font-weight:700;color:#4F7681;margin-top:2px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ai-head .clr{flex:0 0 auto;background:#fff;border:1px solid #E9E0D5;border-radius:999px;font-size:12px;font-weight:800;color:#8A7A6B;padding:5px 8px;line-height:1}
+  .av{display:block;line-height:0;border-radius:50%;overflow:hidden}
+  .av svg{width:100%;height:100%;display:block}
+  .chat-log{padding:12px 10px 3px;background:linear-gradient(#FFFDFB,#FFF9F3)}
+  .msg{display:flex;margin-bottom:9px;animation:msgIn .2s ease-out}
+  @keyframes msgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
   .msg.user{justify-content:flex-end}
+  .msg .av{width:34px;height:34px;margin-right:6px;margin-top:2px;flex:0 0 auto;background:radial-gradient(circle at 50% 28%,#fff,#EDF8FB 68%,#E2F0F4);border:1px solid #E7F1F4}
   .bubble{max-width:86%;border-radius:16px;padding:9px 13px;font-size:14.5px;font-weight:600}
-  .msg.user .bubble{background:#14A9C9;color:#fff;border-bottom-right-radius:6px}
-  .msg.bot .bubble{background:#fff;border:1px solid #F0E4D7;border-bottom-left-radius:6px;max-width:94%;padding:11px 12px}
+  .msg.user .bubble{background:#14A9C9;color:#fff;border-bottom-right-radius:6px;box-shadow:0 1px 3px rgba(20,169,201,.2)}
+  .msg.bot .bubble{flex:1;min-width:0;max-width:none;background:#fff;border:1px solid #F0E4D7;border-bottom-left-radius:6px;padding:10px 11px;box-shadow:0 1px 2px rgba(90,60,30,.045)}
+  .msg .who{font-size:10px;font-weight:800;color:#B3A292;margin:0 2px 5px;display:flex;gap:4px;align-items:center}
+  .msg .who .nm{color:#7E9AA2;font-weight:900}
+  .msg.typing .bubble{display:flex;align-items:center;gap:4px;padding:15px 14px;flex:0 0 auto;max-width:76px;border-radius:16px 16px 16px 6px}
+  .msg.typing i{width:6px;height:6px;border-radius:50%;background:#A9D4DE;display:block;animation:dotPulse 1s infinite}
+  .msg.typing i:nth-child(2){animation-delay:.15s}
+  .msg.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes dotPulse{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  .histbar{display:flex;justify-content:center;background:#FFFDFB}
+  .histbar button{margin-top:9px;background:#F4EFE8;border:0;border-radius:999px;font-size:11.5px;font-weight:800;color:#7B6754;padding:6px 12px}
+  .histbar button[hidden]{display:none}
+  .dog-svg .heart{transform-box:fill-box;transform-origin:center;animation:heartBeat 1.8s infinite}
+  @keyframes heartBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.16)}24%{transform:scale(1)}36%{transform:scale(1.1)}}
+  /* 접이식(폴드) — 243종 목록·추가 요청 */
+  .fold{background:#fff;border:1px solid #F0E4D7;border-radius:16px;overflow:hidden;scroll-margin-top:66px}
+  .fold+.fold{margin-top:10px}
+  .fold-h{width:100%;display:flex;align-items:center;gap:7px;background:none;border:0;padding:13px 14px;font-size:13px;font-weight:900;color:#7B6754;text-align:left;letter-spacing:-.2px}
+  .fold-h .cnt{font-size:10.5px;font-weight:900;color:#0E8FA9;background:#E9F8FC;border-radius:999px;padding:2px 7px;flex:0 0 auto}
+  .fold-h .chev{margin-left:auto;font-size:12px;color:#B3A292;transition:transform .18s}
+  .fold.open .fold-h .chev{transform:rotate(180deg)}
+  .fold-b{padding:11px 12px 13px;border-top:1px dashed #F3E7DA}
+  .fold-b[hidden]{display:none}
+  .reqrow{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px dashed #F3E7DA}
+  .reqrow:last-child{border-bottom:0}
+  .reqrow .bd{flex:1;min-width:0}
+  .reqrow .nm{font-weight:900;font-size:13.5px;word-break:break-all}
+  .reqrow .mt{font-size:11px;color:#A29283;font-weight:700;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .st{font-size:10px;font-weight:900;border-radius:999px;padding:2px 7px;white-space:nowrap}
+  .st.wait{background:#FFF4E2;color:#A85B05}
+  .st.learned{background:#E7F7ED;color:#177A45}
+  .reqrow .ops{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+  .reqrow .ops button{background:#F6F1EB;border:0;border-radius:8px;font-size:11px;font-weight:800;color:#6B5A4B;padding:5px 7px;white-space:nowrap}
+  .reqrow .ops button.d{color:#C62828;background:#FDF0F0}
+  .askreq{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .askreq .btn{font-size:12px;padding:9px 11px}
+  .askreq .done{font-size:11.5px;font-weight:800;color:#177A45;background:#EFF9F2;border:1px dashed #BFE3CD;border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:5px;width:100%;flex-wrap:wrap}
+  .askreq .done button{background:none;border:0;color:#0E7F97;font-weight:900;font-size:11.5px;text-decoration:underline;padding:0}
+  .copyta{width:100%;border:1.5px solid #EDE0D2;border-radius:11px;padding:10px;font-size:12.3px;line-height:1.55;background:#FFFDFB;resize:vertical;min-height:170px}
   .answer .t{display:flex;align-items:center;gap:6px;font-weight:900;font-size:15.5px;margin-bottom:7px;flex-wrap:wrap}
   .badgeline{display:flex;gap:6px;align-items:flex-start;font-size:13px;font-weight:800;padding:6px 9px;border-radius:9px;margin-bottom:6px}
   .badgeline .lb{font-weight:900;color:#6B5A4B;flex:0 0 auto}
@@ -122,7 +170,7 @@
   .chat-form button{flex:0 0 auto;padding:11px 15px;border-radius:12px}
   .qchips{display:flex;gap:6px;overflow-x:auto;padding:9px 10px 3px;background:#fff;border-top:1px dashed #F3E7DA}
   .qchips .chip{white-space:nowrap;font-size:12.5px;padding:6px 11px}
-  .filterbar{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 8px;margin:0 -14px;padding-left:14px;padding-right:14px}
+  .filterbar{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 8px;margin:0 -12px;padding-left:12px;padding-right:12px}
   .filterbar .chip{white-space:nowrap;font-size:12.5px;padding:6px 11px}
   .list-search{width:100%;border:1.5px solid #EDE0D2;border-radius:12px;padding:11px 13px;background:#fff;margin-bottom:8px}
   .list{display:grid;gap:7px}
@@ -242,6 +290,18 @@
 </head>
 <body>
 
+<!-- 예콩이 캐릭터 공통 그라디언트 -->
+<svg width="0" height="0" style="position:absolute;left:-9999px" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="dogFur" cx="38%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#FFF8EC"/><stop offset="55%" stop-color="#F9E7CD"/><stop offset="100%" stop-color="#EBD0AB"/>
+    </radialGradient>
+    <linearGradient id="dogEar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F4DBBC"/><stop offset="100%" stop-color="#E0BE94"/>
+    </linearGradient>
+  </defs>
+</svg>
+
 <!-- ─────────── 온보딩 ─────────── -->
 <div class="overlay" id="onboarding">
   <div class="ob-wrap">
@@ -302,6 +362,15 @@
 <!-- ─────────── 탭1 먹어도? ─────────── -->
 <section class="tabpanel active" id="tab-chat">
   <div class="chat-wrap">
+    <div class="ai-head">
+      <div class="av" id="ai-avatar"></div>
+      <div class="tx">
+        <div class="nm" id="ai-name">예콩이 AI <span class="badge">도우미</span></div>
+        <div class="hello" id="ai-hello">안녕! 궁금한 음식을 편하게 물어봐 멍!</div>
+      </div>
+      <button class="clr" id="chat-clear" type="button" aria-label="대화 지우기">🧹</button>
+    </div>
+    <div class="histbar"><button type="button" id="chat-hist" hidden></button></div>
     <div class="chat-log" id="chat-log"></div>
     <div class="qchips" id="qchips"></div>
     <form class="chat-form" id="chat-form" autocomplete="off">
@@ -314,10 +383,30 @@
     <b>참고용 안내</b> · 이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 개체의 나이·체중·질환·알레르기에 따라 같은 음식도 결과가 다릅니다.
   </div>
 
-  <div class="sec-title">📚 243종 빠른 목록</div>
-  <input class="list-search" id="list-search" type="text" placeholder="이름·별칭으로 찾기 (예: 거봉, 마카다미아)" autocomplete="off">
-  <div class="filterbar" id="filterbar"></div>
-  <div class="list" id="food-list"></div>
+  <!-- 📝 없는 음식 추가 요청 목록 (기본 철힘) -->
+  <div class="fold" id="req-fold">
+    <button class="fold-h" id="req-toggle" type="button" aria-expanded="false" aria-controls="req-body">
+      <span class="fold-tx">📝 음식 추가 요청 목록</span><span class="cnt" id="req-count">0건</span><span class="chev">▾</span>
+    </button>
+    <div class="fold-b" id="req-body" hidden>
+      <p class="tiny muted" style="margin:0 2px 4px">목록에 없던 음식을 담아 두면 나중에 한 번에 검수 요청할 수 있어요. 직접 임시 등록한 항목도 여기 모여 한 번 더 검수합니다.</p>
+      <div id="req-list"></div>
+      <div class="spacer"></div>
+      <button class="btn soft block sm" id="req-copy" type="button">📋 검수 요청용 목록 한 번에 복사</button>
+    </div>
+  </div>
+
+  <!-- 📚 243종 목록 (기본 철힘) -->
+  <div class="fold" id="list-fold" style="margin-top:10px">
+    <button class="fold-h" id="list-toggle" type="button" aria-expanded="false" aria-controls="list-body">
+      <span class="fold-tx" id="list-toggle-tx">📚 243종 전체 목록 보기</span><span class="chev">▾</span>
+    </button>
+    <div class="fold-b" id="list-body" hidden>
+      <input class="list-search" id="list-search" type="text" placeholder="이름·별칭으로 찾기 (예: 거봉, 마카다미아)" autocomplete="off">
+      <div class="filterbar" id="filterbar"></div>
+      <div class="list" id="food-list"></div>
+    </div>
+  </div>
 
   <div class="disc">
     <b>참고용 안내</b> · 이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 개체의 나이·체중·질환·알레르기에 따라 같은 음식도 결과가 다릅니다.
@@ -525,7 +614,7 @@
     <div class="sec-title" style="margin-top:0">📑 정보·면책 고지</div>
     <p class="kv" style="margin-top:0"><b>면책</b><br>이 앱의 음식·독성 정보는 일반 참고용이며 수의사의 진단·처방을 대신하지 않습니다. 개체의 나이·체중·질환·알레르기에 따라 같은 음식도 결과가 다릅니다.</p>
     <p class="kv"><b>위험(D) 등급</b><br>먹었다면 양과 시각을 메모하고 지체 없이 가까운 24시 동물병원에 전화하세요. 증상이 나타날 때까지 기다리지 마세요. 임의로 구토를 시키지 마세요.</p>
-    <p class="kv"><b>검색 결과 없음</b><br>목록에 없는 음식은 ‘확인 불가’입니다. 안전하다는 뜻이 아니므로 급여 전 수의사에게 확인하세요.</p>
+    <p class="kv"><b>검색 결과 없음</b><br>목록에 없는 음식은 ‘확인 불가’입니다. 안전하다는 뜻이 아니므로 급여 전 수의사에게 확인하세요. ‘📝 음식 추가 요청 목록’은 검수 요청용 메모이며, 앱 기본 DB에 바로 반영되지 않습니다.</p>
     <p class="kv"><b>알레르기 등급</b><br>‘내 강아지 맞춤’은 이 앱에 등록한 검사 결과·설정일 뿐이며 다른 반려견에게 적용되지 않습니다. 🔴 금지(고위험)·🟠 주의·🟡 약한반응 3단계는 사용자가 직접 입력한 값입니다.</p>
     <p class="kv"><b>🎓 내가 학습시킨 정보</b><br>직접 등록한 음식·간식 정보는 앱 기본 243종 DB보다 먼저 표시됩니다. 사용자가 쓴 메모이므로 정확성은 사용자 책임이며, 수의사 확인을 대신하지 않습니다.</p>
     <p class="kv"><b>급여량</b><br>체중 기반 간식 상한은 일반 공식(RER×10%)에 따른 추정치이며 처방이 아닙니다.</p>
@@ -533,7 +622,8 @@
     <p class="kv"><b>사진</b><br>사진은 긴 변 640px·JPEG로 압축해 이 기기에만 저장됩니다. 외부 서버로 전송되지 않습니다.</p>
     <p class="kv"><b>데이터·개인정보</b><br>강아지 프로필·산책·배변·채팅·사진·알레르기·학습 기록은 이 기기 브라우저(localStorage)에만 저장되고 외부로 전송되지 않습니다. 서버도 계정도 없습니다. 브라우저 데이터를 지우면 함께 사라지므로 필요하면 JSON으로 백업하세요.</p>
     <p class="kv"><b>음식 DB</b><br>243종(안전 S 49 · 주의 C 119 · 위험 D 75). 포도·양파·마늘·대파·자일리톨·초콜릿·커피·마카다미아·소금·견과·유제품·뼈·날고기 등은 ASPCA·AKC 원문 대조(Vooy 검수), 나머지 항목은 1차 조사 DB 기준으로 개별 출처 대조 전입니다. 항목별 교차 확인 전에는 참고용으로만 보세요.</p>
-    <p class="kv"><b>버전</b><br>v2.0.0 · GPS 경로·사진 · 내 강아지(3단계 알레르기 · 검사지 · 챗봇 학습) (2026-12-08)</p>
+    <p class="kv"><b>📝 음식 추가 요청 목록</b><br>직접 담은 음식·시각·상태(검수 대기 / 직접 임시 등록)는 이 기기에만 저장됩니다. 검수 전에는 기본 DB 답변이 아니므로 참고용으로만 보세요.</p>
+    <p class="kv"><b>버전</b><br>v3.0.0 · 예콩이 AI 대화창(상태별 4표정) · 최근 대화만 보기 · 243종 목록 철기 · 음식 추가 요청 목록 (2026-12-08)</p>
   </div>
 
   <div class="disc">
@@ -562,6 +652,17 @@
   </div>
 </div>
 <div class="sheet-photo" id="sheet-photo"><button class="close" id="photo-close" type="button">✕</button><img id="photo-big" alt="산책 사진"></div>
+<div class="sheet" id="sheet-copy">
+  <div class="sheet-in">
+    <h3>📋 검수 요청용 목록</h3>
+    <textarea class="copyta" id="copy-text" rows="10" readonly></textarea>
+    <div class="spacer"></div>
+    <button class="btn block" id="copy-again" type="button">다시 복사하기</button>
+    <div class="spacer"></div>
+    <button class="btn soft block" id="copy-close" type="button">닫기</button>
+    <p class="tiny muted" style="margin:9px 2px 0">복사가 안 되면 위 글을 길게 눌러 전체 선택 → 복사해 주세요.</p>
+  </div>
+</div>
 
 <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none">
 <input type="file" id="vet-photo-input" accept="image/*" capture="environment" style="display:none">
@@ -604,7 +705,7 @@ const SAMPLE_ALLERGY = [
 /* ================= 상태 ================= */
 const KEY = "petapp_v1";
 const norm = s => (s||"").toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
-let S = { profile:null, walks:[], potty:[], chat:[], running:null, custom:[], vet:[], ui:{group:"전체"} };
+let S = { profile:null, walks:[], potty:[], chat:[], running:null, custom:[], vet:[], requests:[], ui:{group:"전체", chatHistory:false, listOpen:false, reqOpen:false} };
 
 function migrate(p){
   if(!Array.isArray(p.walks)) p.walks = [];
@@ -612,7 +713,15 @@ function migrate(p){
   if(!Array.isArray(p.chat)) p.chat = [];
   if(!Array.isArray(p.custom)) p.custom = [];
   if(!Array.isArray(p.vet)) p.vet = [];
+  if(!Array.isArray(p.requests)) p.requests = [];
+  p.requests = p.requests.filter(r=> r && r.name).map(r=>({
+    id: r.id || uid("q"), name: String(r.name).trim(),
+    ts: r.ts || Date.now(), status: r.status === "learned" ? "learned" : "wait"
+  }));
   if(!p.ui) p.ui = {group:"전체"};
+  if(typeof p.ui.chatHistory !== "boolean") p.ui.chatHistory = false;
+  if(typeof p.ui.listOpen !== "boolean") p.ui.listOpen = false;
+  if(typeof p.ui.reqOpen !== "boolean") p.ui.reqOpen = false;
   if(p.profile){
     if(!Array.isArray(p.profile.allergies)) p.profile.allergies = [];
     p.profile.allergies = p.profile.allergies.map(a=>({name:a.name, level:normLv(a.level)}));
@@ -724,6 +833,76 @@ const esc = s => (s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt
 function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove("show"), 1900);
+}
+
+/* ================= 예콩이 캐릭터 (인라인 SVG · 상태별 4표정) ================= */
+const DOG_MOOD_TXT = {
+  happy: "안녕! 궁금한 음식을 편하게 물어봐 멍!",
+  yay:   "이건 자신 있어! 소량씩만 주면 돼 멍~",
+  tilt:  "음~ 조심해야 해. 아래 답변을 꼭 봐 줘!",
+  warn:  "이건 위험해! 먹었다면 바로 병원에 물어봐!"
+};
+function moodOfGrade(g){ return g === "S" ? "yay" : g === "D" ? "warn" : "tilt"; }
+function dogSVG(mood){
+  mood = ["happy","yay","tilt","warn"].includes(mood) ? mood : "happy";
+  const ears = `<ellipse cx="24" cy="61" rx="13.5" ry="19" fill="url(#dogEar)" transform="rotate(-16 24 61)"/>
+    <ellipse cx="24" cy="63" rx="7.5" ry="12" fill="#F7DFC4" opacity=".7" transform="rotate(-16 24 63)"/>
+    <ellipse cx="96" cy="61" rx="13.5" ry="19" fill="url(#dogEar)" transform="rotate(16 96 61)"/>
+    <ellipse cx="96" cy="63" rx="7.5" ry="12" fill="#F7DFC4" opacity=".7" transform="rotate(16 96 63)"/>`;
+  let eyes = "", mouth = "", extra = "", gT = "";
+  if(mood === "yay"){
+    eyes = `<path d="M38 57 q6 -7.5 12 0" stroke="#3B2B23" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+            <path d="M70 57 q6 -7.5 12 0" stroke="#3B2B23" stroke-width="3.8" stroke-linecap="round" fill="none"/>`;
+    mouth = `<path d="M51 78 q9 3.5 18 0 q-1 10 -9 10 q-8 0 -9 -10z" fill="#4A2B2B"/>
+             <path d="M55.5 82 q4.5 4.6 9 0 q-4.5 4.2 -9 0z" fill="#F4889A"/>`;
+    extra = `<ellipse cx="32" cy="69" rx="7" ry="4" fill="#F79EA6" opacity=".45"/>
+             <ellipse cx="88" cy="69" rx="7" ry="4" fill="#F79EA6" opacity=".45"/>
+             <path class="heart" d="M100 15 c2.7 -4.2 9.2 -3.6 9.2 2.3 0 4.1 -5.1 7.6 -9.2 10.5 -4.1 -2.9 -9.2 -6.4 -9.2 -10.5 0 -5.9 6.5 -6.5 9.2 -2.3z" fill="#FF7E9A"/>
+             <path class="heart" d="M88 6.5 c1.8 -2.8 6.1 -2.4 6.1 1.5 0 2.7 -3.4 5.1 -6.1 7 -2.7 -1.9 -6.1 -4.3 -6.1 -7 0 -3.9 4.3 -4.3 6.1 -1.5z" fill="#FFA6B9"/>`;
+  } else if(mood === "warn"){
+    eyes = `<circle cx="43" cy="57" r="7.6" fill="#fff" stroke="#E7D6C4" stroke-width="1.2"/>
+            <circle cx="43" cy="56.5" r="3.5" fill="#3B2B23"/>
+            <circle cx="77" cy="57" r="7.6" fill="#fff" stroke="#E7D6C4" stroke-width="1.2"/>
+            <circle cx="77" cy="56.5" r="3.5" fill="#3B2B23"/>
+            <path d="M35 43 q8 -4.5 15 -1.2" stroke="#3B2B23" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <path d="M85 43 q-8 -4.5 -15 -1.2" stroke="#3B2B23" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+    mouth = `<ellipse cx="60" cy="81" rx="6.6" ry="7.8" fill="#4A2B2B"/>
+             <ellipse cx="60" cy="84.6" rx="4.2" ry="3.2" fill="#F4889A"/>`;
+    extra = `<path d="M90 38 q5.2 7.4 0 10.4 q-5.2 -3 0 -10.4z" fill="#8FD8E7"/>
+             <path d="M98 24 l0 -7" stroke="#E9A6A6" stroke-width="3.4" stroke-linecap="round"/>`;
+  } else if(mood === "tilt"){
+    gT = ` transform="rotate(-7 60 64)"`;
+    eyes = `<ellipse cx="44" cy="58" rx="4.8" ry="5.6" fill="#3B2B23"/>
+            <ellipse cx="76" cy="58" rx="4.8" ry="5.6" fill="#3B2B23"/>
+            <circle cx="45.7" cy="55.9" r="1.5" fill="#fff"/><circle cx="77.7" cy="55.9" r="1.5" fill="#fff"/>
+            <path d="M67 45 q8 -4 13 0.5" stroke="#3B2B23" stroke-width="2.7" stroke-linecap="round" fill="none"/>`;
+    mouth = `<path d="M52 79 q4 -2.6 7.5 0.6 q3.5 3 7.5 0" stroke="#3B2B23" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
+    extra = `<circle cx="99" cy="25" r="11" fill="#FFF3D9" stroke="#F3DCB6" stroke-width="1.5"/>
+             <text x="99" y="30.5" text-anchor="middle" font-size="14" font-weight="900" fill="#B08A55" font-family="system-ui,sans-serif">?</text>`;
+  } else {
+    eyes = `<ellipse cx="44" cy="58" rx="5" ry="6" fill="#3B2B23"/>
+            <ellipse cx="76" cy="58" rx="5" ry="6" fill="#3B2B23"/>
+            <circle cx="42.2" cy="55.6" r="1.8" fill="#fff"/><circle cx="74.2" cy="55.6" r="1.8" fill="#fff"/>`;
+    mouth = `<path d="M54 79 q6 5 12 0" stroke="#3B2B23" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+             <path d="M60 82.4 q3.6 0 3.6 3.5 q0 3.5 -3.6 3.5 q-3.6 0 -3.6 -3.5 q0 -3.5 3.6 -3.5z" fill="#F4889A"/>`;
+  }
+  return `<svg class="dog-svg mood-${mood}" viewBox="0 0 120 124" role="img" aria-label="예콩이 캐릭터">
+  <g${gT}>
+    ${ears}
+    <circle cx="47" cy="32" r="12" fill="url(#dogFur)"/>
+    <circle cx="73" cy="32" r="12" fill="url(#dogFur)"/>
+    <circle cx="60" cy="24" r="11" fill="url(#dogFur)"/>
+    <ellipse cx="60" cy="61" rx="37" ry="34" fill="url(#dogFur)"/>
+    <ellipse cx="60" cy="77" rx="21" ry="15" fill="#FFF9F1"/>
+    ${eyes}
+    <path d="M55.4 69.2 q4.6 -2.8 9.2 0 q1.7 4.7 -4.6 7 q-6.3 -2.3 -4.6 -7z" fill="#3B2B23"/>
+    <path d="M60 76.4 v2.4" stroke="#3B2B23" stroke-width="1.6" stroke-linecap="round"/>
+    ${mouth}
+    <path d="M36 90 q24 12 48 0" stroke="#14A9C9" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M60 100.4 c1.9 -3 6.7 -2.6 6.7 1.6 0 2.9 -3.8 5.4 -6.7 7.4 -2.9 -2 -6.7 -4.5 -6.7 -7.4 0 -4.2 4.8 -4.6 6.7 -1.6z" fill="#F4889A"/>
+  </g>
+  ${extra}
+</svg>`;
 }
 const pad = n => String(n).padStart(2,"0");
 function fmtClock(sec){
@@ -917,13 +1096,20 @@ function customAnswerHTML(L){
 }
 function notFoundHTML(query){
   const sug = suggestions(query);
+  const inList = !!findRequest(query);
+  const cnt = (S.requests||[]).length;
   return `
   <div class="answer">
     <div class="t">🤔 ‘${esc(query)}’ <span class="g-pill" style="background:#F1E9E0;color:#7A6757">확인 불가</span></div>
     <div class="badgeline" style="background:#FBF7F1;color:#6B5A4B"><span class="lb">[일반 안전]</span><span>목록에 없음</span></div>
     <div class="kvr"><span class="k">안내</span><span class="v">${NOTFOUND}</span></div>
     ${sug.length ? `<div class="kvr"><span class="k">혹시</span><span class="v">${sug.map(f=>`<button type="button" class="chip" style="margin:2px 4px 0 0" data-ask="${esc(f.n)}">${esc(f.n)}</button>`).join("")}</span></div>` : ""}
-    <div class="kvr"><span class="k">Tip</span><span class="v">우리 강아지 전용 간식은 🩺 내 강아지 → 🎓 나만의 챗봇 학습에 등록해 두면 바로 답해 드려요.</span></div>
+    <div class="askreq">
+      ${inList
+        ? `<div class="done">✅ 이미 추가 요청 목록에 담겨 있어요 (${cnt}건) <button type="button" data-open-req="1">목록 보기</button></div>`
+        : `<button type="button" class="btn soft" data-req-add="${esc(query)}">➕ 추가 요청 목록에 담기</button>
+           <button type="button" class="btn ghost" data-req-learn="${esc(query)}">🎓 바로 내 강아지 학습으로 등록</button>`}
+    </div>
     <div class="srcline">출처 · 243종 DB / 참고용, 수의사 진단 대체 아님</div>
   </div>`;
 }
@@ -938,6 +1124,13 @@ function introHTML(){
     <div class="kv muted tiny">별칭도 알아들어요(거봉·청포도 → 포도). 일반 안전 등급 / ${esc(p.name)} 알레르기 3단계 / 🎓 내가 학습시킨 정보를 따로 표시합니다.${n ? ` 지금 학습된 항목 <b>${n}개</b>.` : ""}</div>
   </div>`;
 }
+/* 답변 말풍선(봇) — 등급에 따라 캐릭터 표정이 바뀝니다 */
+function botMood(msg){
+  if(msg.learn) return moodOfGrade(msg.learn.g);
+  if(msg.food){ const f = FOODS.find(x=>x.n === msg.food); return f ? moodOfGrade(f.g) : "tilt"; }
+  if(msg.intro) return "happy";
+  return "tilt";
+}
 function bubble(msg){
   if(msg.role === "user") return `<div class="msg user"><div class="bubble">${esc(msg.text)}</div></div>`;
   let inner;
@@ -945,25 +1138,53 @@ function bubble(msg){
   else if(msg.learn) inner = customAnswerHTML(msg.learn);
   else if(msg.food) inner = answerHTML(FOODS.find(f=>f.n===msg.food) || {n:msg.food,g:"C",r:"",c:"",k:"",a:[]});
   else inner = notFoundHTML(msg.query || "");
-  return `<div class="msg bot"><div class="bubble">${inner}</div></div>`;
+  const who = `<div class="who"><span class="nm">${esc(profile().name)} AI</span>${msg.ts ? `<span>· ${fmtTime(msg.ts)}</span>` : ""}</div>`;
+  return `<div class="msg bot"><div class="av">${dogSVG(botMood(msg))}</div><div class="bubble">${who}${inner}</div></div>`;
+}
+/* 기본은 가장 최근 질문·답변 1건만 — 예전 대화는 토글로 */
+let typing = false, askTimer = null;
+function chatVisible(){
+  const all = S.chat || [];
+  if(S.ui.chatHistory || !all.length) return all;
+  let cut = all.length - 1;
+  for(let i = all.length - 1; i >= 0; i--){ if(all[i].role === "user"){ cut = i; break; } }
+  const tail = all.slice(cut);
+  return tail.length > 2 ? tail.slice(-2) : tail;
 }
 function renderChat(){
   const log = $("#chat-log");
-  log.innerHTML = S.chat.map(bubble).join("");
-  log.scrollTop = log.scrollHeight;
+  const all = S.chat || [];
+  const vis = chatVisible();
+  log.innerHTML = vis.map(bubble).join("")
+    + (typing ? `<div class="msg bot typing"><div class="av">${dogSVG("happy")}</div><div class="bubble"><i></i><i></i><i></i></div></div>` : "");
+  const hidden = all.length - vis.length;
+  const hb = $("#chat-hist");
+  hb.hidden = !(hidden > 0 || (S.ui.chatHistory && all.length > 2));
+  hb.textContent = S.ui.chatHistory ? "🕘 이전 대화 접기" : `🕘 이전 대화 ${hidden}건 보기`;
+  const lastBot = all.slice().reverse().find(m=> m.role === "bot");
+  const mood = typing ? "happy" : (lastBot ? botMood(lastBot) : "happy");
+  $("#ai-avatar").innerHTML = dogSVG(mood);
+  $("#ai-hello").textContent = typing ? "음… 잠깐만, 확인해 볼게 멍!" : DOG_MOOD_TXT[mood];
+  $("#ai-name").innerHTML = `${esc(profile().name)} AI <span class="badge">도우미</span>`;
 }
-function pushUser(text){ S.chat.push({role:"user", text}); if(S.chat.length > 60) S.chat = S.chat.slice(-60); save(); renderChat(); }
-function pushBot(obj){ S.chat.push(Object.assign({role:"bot"}, obj)); if(S.chat.length > 60) S.chat = S.chat.slice(-60); save(); renderChat(); }
-function ask(q){
-  q = (q||"").trim(); if(!q) return;
-  pushUser(q);
+function scrollToLatest(){
+  const msgs = $("#chat-log").querySelectorAll(".msg");
+  if(!msgs.length) return;
+  const target = msgs.length >= 2 ? msgs[msgs.length - 2] : msgs[msgs.length - 1];
+  const head = document.querySelector(".app-header");
+  const off = (head ? head.getBoundingClientRect().height : 0) + 8;
+  const y = target.getBoundingClientRect().top + window.scrollY - off;
+  window.scrollTo({top: Math.max(0, y), behavior: "auto"});
+}
+function pushUser(text){ S.chat.push({role:"user", text, ts:Date.now()}); if(S.chat.length > 60) S.chat = S.chat.slice(-60); save(); renderChat(); }
+function pushBot(obj){ S.chat.push(Object.assign({role:"bot", ts:Date.now()}, obj)); if(S.chat.length > 60) S.chat = S.chat.slice(-60); save(); renderChat(); }
+function resolveAnswer(q){
   const c = customHit(q);
   if(c){
     const hit = allergyHit({n:c.name, a:c.aliases||[], s:null}, profile());
     pushBot({learn:{n:c.name, g:c.grade, note:c.note||"", aliases:(c.aliases||[]).slice(),
                     a: hit ? {name:hit.name, level:normLv(hit.level)} : null}});
     if(c.grade === "D") toast("❌ 내가 금지로 등록한 항목이에요");
-    $("#chat-input").value = "";
     return;
   }
   const f = findFood(q);
@@ -973,10 +1194,41 @@ function ask(q){
   } else {
     pushBot({query:q});
   }
+}
+function ask(q){
+  q = (q||"").trim(); if(!q) return;
   $("#chat-input").value = "";
+  pushUser(q);
+  typing = true; renderChat(); scrollToLatest();
+  clearTimeout(askTimer);
+  askTimer = setTimeout(()=>{ typing = false; resolveAnswer(q); scrollToLatest(); }, 420);
 }
 $("#chat-form").addEventListener("submit", e=>{ e.preventDefault(); ask($("#chat-input").value); });
+$("#chat-hist").addEventListener("click", ()=>{
+  S.ui.chatHistory = !S.ui.chatHistory; save(); renderChat();
+  if(S.ui.chatHistory){ const hist = $("#chat-hist"); if(hist) hist.scrollIntoView({block:"start", behavior:"auto"}); }
+});
+$("#chat-clear").addEventListener("click", ()=>{
+  if(!(S.chat && S.chat.length)){ toast("지울 대화가 없어요"); return; }
+  if(!confirm("지금까지의 대화만 지우고, 강아지 정보·추가 요청 목록은 그대로 둡니다. 계속할까요?")) return;
+  S.chat = []; S.ui.chatHistory = false; save(); pushBot({intro:true}); toast("대화를 지웠어요");
+});
 $("#chat-log").addEventListener("click", e=>{
+  const addBtn = e.target.closest("[data-req-add]");
+  if(addBtn){
+    const r = addRequest(addBtn.dataset.reqAdd);
+    renderChat(); renderRequests();
+    toast(r.added ? `📝 추가 요청 목록에 담았어요 (${r.count}건)` : "이미 추가 요청 목록에 있어요");
+    return;
+  }
+  const learnBtn = e.target.closest("[data-req-learn]");
+  if(learnBtn){
+    const name = learnBtn.dataset.reqLearn;
+    addRequest(name); renderChat(); renderRequests(); prefillLearn(name);
+    return;
+  }
+  const openReq = e.target.closest("[data-open-req]");
+  if(openReq){ openFold("req", true); return; }
   const b = e.target.closest("[data-ask]"); if(!b) return;
   ask(b.dataset.ask);
 });
@@ -986,6 +1238,118 @@ $("#qchips").addEventListener("click", e=>{
   const b = e.target.closest("[data-q]"); if(!b) return;
   ask(b.dataset.q);
 });
+
+/* ================= 📝 음식 추가 요청 목록 ================= */
+function reqStatusLabel(s){ return s === "learned" ? "직접 임시 등록" : "검수 대기"; }
+function findRequest(name){ const n = norm(name); if(!n) return null; return (S.requests||[]).find(r=> norm(r.name) === n) || null; }
+function addRequest(name){
+  name = (name||"").trim();
+  S.requests = S.requests || [];
+  if(!name) return {added:false, count:S.requests.length};
+  if(findRequest(name)) return {added:false, count:S.requests.length};
+  S.requests.unshift({id:uid("q"), name, ts:Date.now(), status:"wait"});
+  save();
+  return {added:true, count:S.requests.length};
+}
+function markRequestLearned(name){
+  const r = findRequest(name);
+  if(!r || r.status === "learned") return false;
+  r.status = "learned"; save(); return true;
+}
+function requestCopyText(){
+  const rows = (S.requests||[]).slice().sort((a,b)=> (b.ts||0) - (a.ts||0));
+  if(!rows.length) return "";
+  const wait = rows.filter(r=> r.status !== "learned").length;
+  const learned = rows.length - wait;
+  return [
+    "[멍멍 올인원 · 음식 DB 추가·검수 요청]",
+    `요청 ${rows.length}건 (검수 대기 ${wait} · 직접 임시 등록 ${learned})`,
+    "",
+    ...rows.map((r,i)=>`${i+1}. ${r.name} — ${reqStatusLabel(r.status)} — ${fmtTime(r.ts)}`),
+    "",
+    "요청 내용: 위 음식들의 강아지 급여 등급(S 안전 / C 주의 / D 금지)과 이유·주의사항을 확인해 243종 DB 형식(표준명 · 별칭 · 등급 · 이유 · 주의)으로 검수해 주세요. 직접 임시 등록한 항목도 한 번 더 교차 검수 부탁드려요."
+  ].join("\n");
+}
+function renderRequests(){
+  const rows = (S.requests||[]).slice().sort((a,b)=> (b.ts||0) - (a.ts||0));
+  const cnt = $("#req-count"); if(cnt) cnt.textContent = rows.length + "건";
+  const el = $("#req-list"); if(!el) return;
+  el.innerHTML = rows.length ? rows.map(r=>`
+    <div class="reqrow">
+      <span class="bd">
+        <span class="nm">${esc(r.name)}</span>
+        <span class="mt"><span class="st ${r.status === "learned" ? "learned" : "wait"}">${reqStatusLabel(r.status)}</span><span>${fmtTime(r.ts)}</span></span>
+      </span>
+      <span class="ops">
+        <button type="button" data-req-learn-row="${esc(r.name)}">🎓 학습 등록</button>
+        <button type="button" class="d" data-req-del="${r.id}" aria-label="${esc(r.name)} 요청 지우기">🗑</button>
+      </span>
+    </div>`).join("") : `<div class="empty">아직 담은 요청이 없어요.<br>목록에 없는 음식을 물으면 답변 아래에<br>[➕ 추가 요청 목록에 담기] 버튼이 떠요.</div>`;
+}
+function applyFold(which){
+  const isList = which === "list";
+  const box = isList ? $("#list-fold") : $("#req-fold");
+  const body = isList ? $("#list-body") : $("#req-body");
+  const btn = isList ? $("#list-toggle") : $("#req-toggle");
+  if(!box || !body || !btn) return;
+  const open = isList ? !!S.ui.listOpen : !!S.ui.reqOpen;
+  box.classList.toggle("open", open);
+  body.hidden = !open;
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  const tx = btn.querySelector(".fold-tx");
+  if(tx && isList) tx.textContent = open ? `📚 ${FOODS.length}종 전체 목록 숨기기` : `📚 ${FOODS.length}종 전체 목록 보기`;
+}
+function openFold(which, open){
+  if(which === "list") S.ui.listOpen = !!open; else S.ui.reqOpen = !!open;
+  save(); applyFold(which);
+  if(open){
+    const el = which === "list" ? $("#list-fold") : $("#req-fold");
+    if(el) el.scrollIntoView({block:"start", behavior:"auto"});
+  }
+}
+function prefillLearn(name){
+  setTab("dog");
+  $("#learn-name").value = name || "";
+  $("#learn-alias").value = "";
+  $("#learn-grade").value = "C";
+  $("#learn-note").value = "";
+  const box = $("#learn-name").closest(".card");
+  if(box) box.scrollIntoView({block:"start", behavior:"auto"});
+  setTimeout(()=>{ try{ $("#learn-name").focus(); }catch(e){} }, 90);
+  toast("이름을 채웠어요 · 등급·메모를 정하고 [등록]을 눌러 주세요");
+}
+$("#list-toggle").addEventListener("click", ()=> openFold("list", !S.ui.listOpen));
+$("#req-toggle").addEventListener("click", ()=> openFold("req", !S.ui.reqOpen));
+$("#req-list").addEventListener("click", e=>{
+  const del = e.target.closest("[data-req-del]");
+  if(del){
+    S.requests = (S.requests||[]).filter(r=> r.id !== del.dataset.reqDel);
+    save(); renderRequests(); renderChat(); toast("요청을 지웠어요");
+    return;
+  }
+  const lr = e.target.closest("[data-req-learn-row]");
+  if(lr){ prefillLearn(lr.dataset.reqLearnRow); }
+});
+function copyText(txt){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt)
+        .then(()=> toast("📋 복사했어요"))
+        .catch(()=> toast("복사가 안 되면 글을 길게 눌러 주세요"));
+    } else { toast("복사가 안 되면 글을 길게 눌러 주세요"); }
+  }catch(e){ toast("복사가 안 되면 글을 길게 눌러 주세요"); }
+}
+$("#req-copy").addEventListener("click", ()=>{
+  const txt = requestCopyText();
+  if(!txt){ toast("담아 둔 요청이 없어요"); return; }
+  $("#copy-text").value = txt;
+  $("#sheet-copy").classList.add("on");
+  copyText(txt);
+  setTimeout(()=>{ try{ const ta = $("#copy-text"); ta.focus(); ta.setSelectionRange(0, ta.value.length); }catch(e){} }, 80);
+});
+$("#copy-again").addEventListener("click", ()=> copyText($("#copy-text").value));
+$("#copy-close").addEventListener("click", ()=> $("#sheet-copy").classList.remove("on"));
+$("#sheet-copy").addEventListener("click", e=>{ if(e.target.id === "sheet-copy") $("#sheet-copy").classList.remove("on"); });
 
 /* ================= 목록 ================= */
 function renderFilters(){
@@ -1697,7 +2061,9 @@ $("#learn-save").addEventListener("click", ()=>{
     if(dup){ dup.aliases = aliases; dup.grade = grade; dup.note = note; dup.ts = Date.now(); toast("같은 이름이 있어 업데이트했어요"); }
     else { S.custom.push({id: uid("c"), name, aliases, grade, note, ts: Date.now()}); toast(`🎓 “${name}” 학습 완료 · 먹어도?에서 먼저 답해요`); }
   }
-  resetLearnForm(); save(); renderLearn(); renderChat();
+  resetLearnForm();
+  if(markRequestLearned(name)) toast(`🎓 “${name}” 학습 등록 · 요청 목록엔 ‘직접 임시 등록’으로 표시`);
+  save(); renderLearn(); renderChat(); renderRequests();
 });
 $("#learn-cancel").addEventListener("click", ()=>{ resetLearnForm(); toast("입력을 비웠어요"); });
 $("#learn-list").addEventListener("click", e=>{
@@ -1761,7 +2127,8 @@ $("#st-guardians").addEventListener("click", e=>{
 $("#st-reset").addEventListener("click", ()=>{
   if(!confirm("프로필·산책·배변·사진·알레르기·학습 기록을 모두 지우고 처음 화면으로 돌아갑니다. 계속할까요?")) return;
   try{ localStorage.removeItem(KEY); }catch(e){}
-  S = { profile:null, walks:[], potty:[], chat:[], running:null, custom:[], vet:[], ui:{group:"전체"} };
+  S = { profile:null, walks:[], potty:[], chat:[], running:null, custom:[], vet:[], requests:[], ui:{group:"전체", chatHistory:false, listOpen:false, reqOpen:false} };
+  typing = false; clearTimeout(askTimer);
   stopGeo();
   if(walkMap && walkLine){ try{ walkLine.setLatLngs([]); }catch(e){} }
   $("#onboarding").classList.remove("hide");
@@ -1770,14 +2137,14 @@ $("#st-reset").addEventListener("click", ()=>{
 
 /* ================= 백업 ================= */
 function exportJSON(){
-  const data = {app:"멍멍 올인원", version:"2.0.0", exportedAt:new Date().toISOString(),
-                profile:S.profile, walks:S.walks, potty:S.potty, custom:S.custom, vet:S.vet};
+  const data = {app:"멍멍 올인원", version:"3.0.0", exportedAt:new Date().toISOString(),
+                profile:S.profile, walks:S.walks, potty:S.potty, custom:S.custom, vet:S.vet, requests:S.requests};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   const d = new Date();
   a.href = url;
-  a.download = `멍멍올인원_백업_v2_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+  a.download = `멍멍올인원_백업_v3_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=> URL.revokeObjectURL(url), 1500);
   toast("백업 파일을 내보냈어요");
@@ -1809,6 +2176,10 @@ $("#file-import").addEventListener("change", e=>{
         const ids = new Set(S.vet.map(v=>v.id));
         d.vet.forEach(v=>{ if(!ids.has(v.id)) S.vet.push(v); });
       }
+      if(Array.isArray(d.requests)){
+        const ids = new Set((S.requests||[]).map(r=>r.id));
+        d.requests.forEach(r=>{ if(r && r.name && !ids.has(r.id)) S.requests.push(r); });
+      }
       S = migrate(S);
       save(); renderHeader(); renderAll();
       toast("백업을 불러왔어요");
@@ -1822,6 +2193,7 @@ $("#file-import").addEventListener("change", e=>{
 function renderAll(){
   renderHeader(); renderChat(); renderFilters(); renderList();
   renderWalk(); renderRank(); renderDog(); renderSettings();
+  renderRequests(); applyFold("list"); applyFold("req");
 }
 renderObChips();
 if(S.profile){
