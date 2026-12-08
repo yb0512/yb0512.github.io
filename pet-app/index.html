@@ -191,6 +191,9 @@
   .tc-presets .chip{padding:8px 10px;font-size:12.3px}
   .tc-custom{display:flex;gap:6px;margin-top:8px}
   .tc-custom input{flex:1;min-width:0;border:1.5px solid #EDE0D2;border-radius:11px;padding:9px 11px;background:#FFFDFB}
+  .tc-who{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .tc-who label{font-size:11.5px;font-weight:800;color:#8A7A6B}
+  .tc-who select{border:1.5px solid #EDE0D2;border-radius:9px;padding:6px 8px;background:#FFFDFB;font-size:12px;font-weight:700;color:#5B4B3E}
   .tc-more{width:100%;background:none;border:0;border-top:1px dashed #F3E7DA;margin-top:10px;padding:9px 0 0;font-size:11.5px;font-weight:800;color:#8A7A6B;text-align:left}
   .tc-detail{margin-top:8px}
   .tc-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:9px 0 2px}
@@ -440,6 +443,7 @@
       <input type="number" id="treat-kcal" inputmode="numeric" min="1" max="500" step="1" placeholder="직접 kcal 입력 (예: 7)">
       <button class="btn soft sm" id="treat-add" type="button">기록</button>
     </div>
+    <div class="tc-who"><label for="treat-by">누가 줬어요</label><select id="treat-by"></select></div>
     <button class="tc-more" id="treat-toggle" type="button" aria-expanded="false" aria-controls="treat-detail">오늘 기록 · 지난 7일 · 목표 수정 ▾</button>
     <div class="tc-detail" id="treat-detail" hidden>
       <div id="treat-today"></div>
@@ -1121,9 +1125,17 @@ function treatsOn(d){
 }
 function treatSumToday(){ return treatsOn().reduce((a,b)=> a + (Number(b.kcal) || 0), 0); }
 function treatBy(){
-  const sel = $("#walk-guardian");
-  const v = sel && sel.value;
-  return v || guardians()[0];
+  const sel = $("#treat-by");
+  if(sel && sel.value) return sel.value;
+  return devicePerson();
+}
+/* 이 폰에서 간식을 주는 사람(기기별 기억) */
+function devicePerson(){
+  const g = guardians();
+  let v = "";
+  try{ v = localStorage.getItem("petapp_by") || ""; }catch(e){ }
+  if(v && g.includes(v)) return v;
+  return g.includes("나") ? "나" : g[0];
 }
 function addTreat(kcal, label, by){
   kcal = Math.round(Number(kcal) || 0);
@@ -1182,6 +1194,13 @@ function renderTreatUI(){
   if(gi && document.activeElement !== gi) gi.value = S.treatGoal > 0 ? S.treatGoal : "";
   const ak = $("#treat-auto-k");
   if(ak){ const a = treatAutoLimit(); ak.textContent = a ? a + "" : "체중 미등록"; }
+  const by = $("#treat-by");
+  if(by){
+    const gs = guardians();
+    const cur = by.value || devicePerson();
+    by.innerHTML = gs.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");
+    by.value = gs.includes(cur) ? cur : devicePerson();
+  }
 }
 $("#treat-presets").addEventListener("click", e=>{
   const b = e.target.closest("[data-treat-k]"); if(!b) return;
@@ -1195,6 +1214,9 @@ $("#treat-add").addEventListener("click", ()=>{
   inp.value = "";
 });
 $("#treat-kcal").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); $("#treat-add").click(); }});
+$("#treat-by").addEventListener("change", ()=>{
+  try{ localStorage.setItem("petapp_by", $("#treat-by").value); }catch(e){ }
+});
 $("#treat-toggle").addEventListener("click", ()=>{
   const open = $("#treat-detail").hidden;
   $("#treat-detail").hidden = !open;
