@@ -6,4 +6,17 @@
   .wrap{display:flex;justify-content:center;padding:0}
   iframe{width:390px;height:844px;border:0;display:block;background:#FFF8F1}
 </style>
-<div class="wrap"><iframe id="f" src="./"></iframe></div>
+<div class="wrap"><iframe id="f"></iframe></div>
+<script>
+(function(){
+  var frame = document.getElementById('f');
+  var hook = '<scr'+'ipt>window.__err=[];' +
+    'window.addEventListener("error",function(e){window.__err.push("ERR "+(e.message||e.type)+" @ "+(e.filename||""));});' +
+    'window.addEventListener("unhandledrejection",function(e){window.__err.push("REJECT "+e.reason);});' +
+    '(function(){var ce=console.error;console.error=function(){window.__err.push("CONSOLE "+Array.prototype.join.call(arguments," "));ce.apply(console,arguments);};})();' +
+    '</scr'+'ipt>';
+  fetch('./index.html').then(function(r){return r.text();}).then(function(html){
+    frame.srcdoc = html.replace('<head>', '<head>' + hook);
+  });
+})();
+</script>
