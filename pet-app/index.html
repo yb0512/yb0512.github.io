@@ -102,7 +102,7 @@
   .msg{display:flex;margin-bottom:9px;animation:msgIn .2s ease-out}
   @keyframes msgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
   .msg.user{justify-content:flex-end}
-  .msg .av{width:34px;height:34px;margin-right:6px;margin-top:2px;flex:0 0 auto;background:radial-gradient(circle at 50% 28%,#fff,#EDF8FB 68%,#E2F0F4);border:1px solid #E7F1F4}
+  .msg .av{width:37px;height:37px;margin-right:6px;margin-top:2px;flex:0 0 auto;background:radial-gradient(circle at 50% 28%,#fff,#EDF8FB 68%,#E2F0F4);border:1px solid #E7F1F4}
   .bubble{max-width:86%;border-radius:16px;padding:9px 13px;font-size:14.5px;font-weight:600}
   .msg.user .bubble{background:#14A9C9;color:#fff;border-bottom-right-radius:6px;box-shadow:0 1px 3px rgba(20,169,201,.2)}
   .msg.bot .bubble{flex:1;min-width:0;max-width:none;background:#fff;border:1px solid #F0E4D7;border-bottom-left-radius:6px;padding:10px 11px;box-shadow:0 1px 2px rgba(90,60,30,.045)}
@@ -294,10 +294,10 @@
 <svg width="0" height="0" style="position:absolute;left:-9999px" aria-hidden="true" focusable="false">
   <defs>
     <radialGradient id="dogFur" cx="38%" cy="28%" r="78%">
-      <stop offset="0%" stop-color="#FFF8EC"/><stop offset="55%" stop-color="#F9E7CD"/><stop offset="100%" stop-color="#EBD0AB"/>
+      <stop offset="0%" stop-color="#FFF9EF"/><stop offset="55%" stop-color="#F7E3C6"/><stop offset="100%" stop-color="#E3C29A"/>
     </radialGradient>
     <linearGradient id="dogEar" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F4DBBC"/><stop offset="100%" stop-color="#E0BE94"/>
+      <stop offset="0%" stop-color="#EFD3AE"/><stop offset="100%" stop-color="#D3A676"/>
     </linearGradient>
   </defs>
 </svg>
@@ -623,7 +623,7 @@
     <p class="kv"><b>데이터·개인정보</b><br>강아지 프로필·산책·배변·채팅·사진·알레르기·학습 기록은 이 기기 브라우저(localStorage)에만 저장되고 외부로 전송되지 않습니다. 서버도 계정도 없습니다. 브라우저 데이터를 지우면 함께 사라지므로 필요하면 JSON으로 백업하세요.</p>
     <p class="kv"><b>음식 DB</b><br>243종(안전 S 49 · 주의 C 119 · 위험 D 75). 포도·양파·마늘·대파·자일리톨·초콜릿·커피·마카다미아·소금·견과·유제품·뼈·날고기 등은 ASPCA·AKC 원문 대조(Vooy 검수), 나머지 항목은 1차 조사 DB 기준으로 개별 출처 대조 전입니다. 항목별 교차 확인 전에는 참고용으로만 보세요.</p>
     <p class="kv"><b>📝 음식 추가 요청 목록</b><br>직접 담은 음식·시각·상태(검수 대기 / 직접 임시 등록)는 이 기기에만 저장됩니다. 검수 전에는 기본 DB 답변이 아니므로 참고용으로만 보세요.</p>
-    <p class="kv"><b>버전</b><br>v3.0.0 · 예콩이 AI 대화창(상태별 4표정) · 최근 대화만 보기 · 243종 목록 철기 · 음식 추가 요청 목록 (2026-12-08)</p>
+    <p class="kv"><b>버전</b><br>v3.0.0 · 예콩이 AI 대화창(상태별 4표정) · 최근 대화만 보기 · 243종 목록 접기 · 음식 추가 요청 목록 (2026-12-08)</p>
   </div>
 
   <div class="disc">
@@ -845,10 +845,10 @@ const DOG_MOOD_TXT = {
 function moodOfGrade(g){ return g === "S" ? "yay" : g === "D" ? "warn" : "tilt"; }
 function dogSVG(mood){
   mood = ["happy","yay","tilt","warn"].includes(mood) ? mood : "happy";
-  const ears = `<ellipse cx="24" cy="61" rx="13.5" ry="19" fill="url(#dogEar)" transform="rotate(-16 24 61)"/>
-    <ellipse cx="24" cy="63" rx="7.5" ry="12" fill="#F7DFC4" opacity=".7" transform="rotate(-16 24 63)"/>
-    <ellipse cx="96" cy="61" rx="13.5" ry="19" fill="url(#dogEar)" transform="rotate(16 96 61)"/>
-    <ellipse cx="96" cy="63" rx="7.5" ry="12" fill="#F7DFC4" opacity=".7" transform="rotate(16 96 63)"/>`;
+  const ears = `<ellipse cx="22" cy="59" rx="14" ry="20" fill="url(#dogEar)" transform="rotate(-18 22 59)"/>
+    <ellipse cx="23" cy="61" rx="7.6" ry="12.6" fill="#F6DDC0" opacity=".65" transform="rotate(-18 23 61)"/>
+    <ellipse cx="98" cy="59" rx="14" ry="20" fill="url(#dogEar)" transform="rotate(18 98 59)"/>
+    <ellipse cx="97" cy="61" rx="7.6" ry="12.6" fill="#F6DDC0" opacity=".65" transform="rotate(18 97 61)"/>`;
   let eyes = "", mouth = "", extra = "", gT = "";
   if(mood === "yay"){
     eyes = `<path d="M38 57 q6 -7.5 12 0" stroke="#3B2B23" stroke-width="3.8" stroke-linecap="round" fill="none"/>
@@ -892,8 +892,8 @@ function dogSVG(mood){
     <circle cx="47" cy="32" r="12" fill="url(#dogFur)"/>
     <circle cx="73" cy="32" r="12" fill="url(#dogFur)"/>
     <circle cx="60" cy="24" r="11" fill="url(#dogFur)"/>
-    <ellipse cx="60" cy="61" rx="37" ry="34" fill="url(#dogFur)"/>
-    <ellipse cx="60" cy="77" rx="21" ry="15" fill="#FFF9F1"/>
+    <ellipse cx="60" cy="61" rx="37" ry="34" fill="url(#dogFur)" stroke="#E7C9A6" stroke-width="1.2"/>
+    <ellipse cx="60" cy="77" rx="21" ry="15" fill="#FFFBF5" stroke="#F2DFC8" stroke-width="1"/>
     ${eyes}
     <path d="M55.4 69.2 q4.6 -2.8 9.2 0 q1.7 4.7 -4.6 7 q-6.3 -2.3 -4.6 -7z" fill="#3B2B23"/>
     <path d="M60 76.4 v2.4" stroke="#3B2B23" stroke-width="1.6" stroke-linecap="round"/>
@@ -1065,17 +1065,20 @@ function personalLine(hit, fallbackNo, foodName){
   const who = hit.name && !same ? ` · ${esc(hit.name)}` : "";
   return `<div class="badgeline ${L.cls}"><span class="lb">[내 강아지 맞춤]</span><span>${L.dot} ${L.label}${hit.level === "high" ? "(고위험)" : ""}${who}</span></div>`;
 }
-function answerHTML(food){
+function answerHTML(food, query){
   const hit = allergyHit(food, profile());
+  const cmp = isCompoundQuery(query, food);
   return `
   <div class="answer">
     <div class="t">${esc(food.n)} <span class="g-pill g-${food.g}">${food.g} · ${GRADE_LBL[food.g]}</span></div>
     <div class="badgeline g${food.g}"><span class="lb">[일반 안전]</span><span>${GRADE_TXT[food.g]}</span></div>
     ${personalLine(hit, null, food.n)}
+    ${cmp ? `<div class="badgeline pNo" style="background:#F7F4FA;color:#5B4B76;border:1px dashed #DDD2EC"><span class="lb">[이름]</span><span>‘${esc(query)}’은(는) 목록에 없어 비슷한 ‘${esc(food.n)}’ 정보로 답해요</span></div>` : ""}
     <div class="kvr"><span class="k">이유</span><span class="v">${esc(food.r)}</span></div>
     ${food.c ? `<div class="kvr"><span class="k">주의</span><span class="v">${esc(food.c)}</span></div>` : ""}
     <div class="wnote">${weightNote(food)}</div>
     ${food.g === "D" ? `<div class="emergency"><div class="h">🚑 지금 할 일</div><p>${EMERG}</p></div>` : ""}
+    ${cmp ? reqButtonsHTML(query, (S.requests||[]).length) : ""}
     <div class="srcline">출처 · 243종 DB${food.v ? " · ASPCA 원문 대조 완료" : " · 개별 출처 대조 전"} / 참고용, 수의사 진단 대체 아님</div>
   </div>`;
 }
@@ -1094,22 +1097,36 @@ function customAnswerHTML(L){
     <div class="srcline">출처 · 내가 직접 등록(🎓) / 참고용, 수의사 진단 대체 아님</div>
   </div>`;
 }
+/* 복합 이름(예: 두바이초콜릿) — DB에 그 이름이 없으면 비슷한 항목으로 답하되 요청 버튼 제공 */
+const QW = ["먹어도되나요","먹어도돼요","먹어도되나","먹으면되나요","괜찮을까요","괜찮아요","먹어도","먹을수","먹으면","먹여도","되나요","괜찮","가능","줘도","주면","조금","소량","강아지","예콩이","애기","우리","나요","먹어","먹여","먹을"];
+const QW_SORTED = QW.slice().sort((a,b)=> b.length - a.length);
+function isCompoundQuery(query, food){
+  if(!query || !food) return false;
+  if([food.n, ...(food.a||[])].some(x=> norm(x) === norm(query))) return false;
+  let s = norm(query);
+  const keys = [food.n, ...(food.a||[])].map(norm).filter(Boolean).sort((a,b)=> b.length - a.length);
+  for(const k of keys) s = s.split(k).join("");
+  for(const w of QW_SORTED) s = s.split(w).join("");
+  return s.length >= 2;
+}
+function reqButtonsHTML(name, cnt){
+  if(findRequest(name)){
+    return `<div class="askreq"><div class="done">✅ 이미 추가 요청 목록에 담겨 있어요 (${cnt || 0}건) <button type="button" data-open-req="1">목록 보기</button></div></div>`;
+  }
+  return `<div class="askreq">
+      <button type="button" class="btn soft" data-req-add="${esc(name)}">➕ 추가 요청 목록에 담기</button>
+      <button type="button" class="btn ghost" data-req-learn="${esc(name)}">🎓 바로 내 강아지 학습으로 등록</button>
+    </div>`;
+}
 function notFoundHTML(query){
   const sug = suggestions(query);
-  const inList = !!findRequest(query);
-  const cnt = (S.requests||[]).length;
   return `
   <div class="answer">
     <div class="t">🤔 ‘${esc(query)}’ <span class="g-pill" style="background:#F1E9E0;color:#7A6757">확인 불가</span></div>
     <div class="badgeline" style="background:#FBF7F1;color:#6B5A4B"><span class="lb">[일반 안전]</span><span>목록에 없음</span></div>
     <div class="kvr"><span class="k">안내</span><span class="v">${NOTFOUND}</span></div>
     ${sug.length ? `<div class="kvr"><span class="k">혹시</span><span class="v">${sug.map(f=>`<button type="button" class="chip" style="margin:2px 4px 0 0" data-ask="${esc(f.n)}">${esc(f.n)}</button>`).join("")}</span></div>` : ""}
-    <div class="askreq">
-      ${inList
-        ? `<div class="done">✅ 이미 추가 요청 목록에 담겨 있어요 (${cnt}건) <button type="button" data-open-req="1">목록 보기</button></div>`
-        : `<button type="button" class="btn soft" data-req-add="${esc(query)}">➕ 추가 요청 목록에 담기</button>
-           <button type="button" class="btn ghost" data-req-learn="${esc(query)}">🎓 바로 내 강아지 학습으로 등록</button>`}
-    </div>
+    ${reqButtonsHTML(query, (S.requests||[]).length)}
     <div class="srcline">출처 · 243종 DB / 참고용, 수의사 진단 대체 아님</div>
   </div>`;
 }
@@ -1136,7 +1153,7 @@ function bubble(msg){
   let inner;
   if(msg.intro) inner = introHTML();
   else if(msg.learn) inner = customAnswerHTML(msg.learn);
-  else if(msg.food) inner = answerHTML(FOODS.find(f=>f.n===msg.food) || {n:msg.food,g:"C",r:"",c:"",k:"",a:[]});
+  else if(msg.food) inner = answerHTML(FOODS.find(f=>f.n===msg.food) || {n:msg.food,g:"C",r:"",c:"",k:"",a:[]}, msg.q);
   else inner = notFoundHTML(msg.query || "");
   const who = `<div class="who"><span class="nm">${esc(profile().name)} AI</span>${msg.ts ? `<span>· ${fmtTime(msg.ts)}</span>` : ""}</div>`;
   return `<div class="msg bot"><div class="av">${dogSVG(botMood(msg))}</div><div class="bubble">${who}${inner}</div></div>`;
@@ -1189,7 +1206,7 @@ function resolveAnswer(q){
   }
   const f = findFood(q);
   if(f){
-    pushBot({food:f.n});
+    pushBot({food:f.n, q});
     if(f.g === "D") toast("❌ 절대 금지 · 응급 안내를 확인하세요");
   } else {
     pushBot({query:q});
