@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>v2 사진 압축 점검 (임시)</title>
+<style>body{font-family:monospace;background:#111;color:#9fe;padding:12px;font-size:13px;white-space:pre-wrap}</style>
+</head>
+<body>
+<div id="out">준비 중…</div>
+<iframe id="fr" width="390" height="700" style="display:none"></iframe>
+<script>
+const out = document.getElementById('out');
+const L = [];
+function log(s){ L.push(s); out.textContent = L.join('\n'); }
+
+const HOOK = '<script>window.__errs=[];window.addEventListener("error",function(e){__errs.push(String(e.message||e.type))});<\/script>';
+
+fetch('./index.html?v=' + Date.now()).then(r => r.text()).then(html => {
+  const fr = document.getElementById('fr');
+  fr.srcdoc = html.replace('<head>', '<head>' + HOOK);
+  fr.onload = () => setTimeout(run, 1500);
+
+  async function run(){
+    const W = fr.contentWindow, D = fr.contentDocument;
+    try {
+      log('앱 로드: ' + (D.querySelector('#onboarding').classList.contains('hide') ? '기존 프로필 사용' : '온보딩'));
+      if (!D.querySelector('#onboarding').classList.contains('hide')) {
+        D.querySelector('#ob-sample').click();
+        await new Promise(r => setTimeout(r, 600));
+      }
+      log('shrinkImage 존재: ' + (typeof W.shrinkImage === 'function'));
+      log('원본 픽셀: ' + W.eval('PHOTO_MAX') + 'px / quality ' + W.eval('PHOTO_Q'));
+
+      /* 1600x1200 가짜 사진 생성 → File */
+      const c = document.createElement('canvas');
+      c.width = 1600; c.height = 1200;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 1600, 1200);
+      grad.addColorStop(0, '#14A9C9'); grad.addColorStop(1, '#FF7043');
+      g.fillStyle = grad; g.fillRect(0, 0, 1600, 1200);
+      g.fillStyle = '#fff'; g.font = 'bold 120px sans-serif'; g.fillText('예콩이 산책', 120, 640);
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.92));
+      log('원본 파일: 1600x1200 · ' + Math.round(blob.size / 1024) + ' KB');
+
+      /* 배변 기록 하나 만들고 사진 붙이기 (앱의 실제 change 핸들러 실행) */
+      D.querySelector('.potty-btn[data-potty=poop]').click();
+      await new Promise(r => setTimeout(r, 300));
+      const id = W.eval('S.potty[S.potty.length-1].id');
+      W.eval('photoTarget = {type:"potty", id:"' + id + '"}');
+      const inp = D.querySelector('#photo-input');
+      const dt = new DataTransfer();
+      dt.items.add(new File([blob], 'test.jpg', { type: 'image/jpeg' }));
+      inp.files = dt.files;
+      inp.dispatchEvent(new W.Event('change', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 1800));
+
+      const photo = W.eval('(S.potty[S.potty.length-1].photo)||""');
+      log('저장 결과: ' + (photo ? 'OK' : '실패'));
+      if (photo) {
+        log('저장 문자열: ' + photo.slice(0, 23) + '… · ' + Math.round(photo.length * 0.75 / 1024) + ' KB');
+        const dim = await new Promise(res => {
+          const im = new Image();
+          im.onload = () => res(im.naturalWidth + 'x' + im.naturalHeight);
+          im.onerror = () => res('load-fail');
+          im.src = photo;
+        });
+        log('저장 픽셀: ' + dim + ' (긴 변 640 이하 = ' + (parseInt(dim.split('x')[0]) <= 640 && parseInt(dim.split('x')[1] || 0) <= 640) + ')');
+      }
+      log('화면 썸네일: ' + D.querySelectorAll('#recent-list img.thumb').length + '개');
+      log('localStorage: ' + Math.round(W.eval('localStorage.getItem("petapp_v1").length') / 1024) + ' KB');
+      log('JS 에러: ' + JSON.stringify(W.__errs));
+      log('--- 점검 끝 ---');
+    } catch (e) {
+      log('EXCEPTION: ' + (e && e.stack || e));
+    }
+  }
+});
+</script>
+</body>
+</html>
