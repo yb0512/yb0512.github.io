@@ -98,6 +98,9 @@
   .badgeline.pYes{background:#FEF2F2;color:#C2185B;border:1px dashed #F5C2CF}
   .badgeline.pNo{background:#F4F7F8;color:#4C6B73}
   .kv{font-size:13.2px;line-height:1.5;margin:5px 0;color:#4A3C30}
+  .kvr{display:flex;gap:7px;font-size:13.2px;line-height:1.5;margin:6px 0;color:#4A3C30}
+  .kvr .k{flex:0 0 28px;font-weight:800;color:#8A6A4A}
+  .kvr .v{flex:1;min-width:0}
   .kv b{color:#8A6A4A;font-weight:800;margin-right:4px}
   .wnote{margin-top:7px;background:#F5FBFC;border-left:3px solid #9BDCE9;border-radius:0 8px 8px 0;padding:7px 9px;font-size:12.4px;color:#256470;font-weight:600}
   .emergency{margin-top:9px;background:#FFF1F1;border:1.5px solid #F6C4C4;border-radius:11px;padding:10px 11px}
@@ -671,8 +674,8 @@ function answerHTML(food){
     <div class="t">${esc(food.n)} <span class="g-pill g-${food.g}">${food.g} · ${GRADE_LBL[food.g]}</span></div>
     <div class="badgeline g${food.g}"><span class="lb">[일반 안전]</span><span>${GRADE_TXT[food.g]}</span></div>
     <div class="badgeline ${hit ? "pYes" : "pNo"}"><span class="lb">[내 강아지 맞춤]</span><span>${personal}</span></div>
-    <div class="kv"><b>이유</b>${esc(food.r)}</div>
-    ${food.c ? `<div class="kv"><b>주의</b>${esc(food.c)}</div>` : ""}
+    <div class="kvr"><span class="k">이유</span><span class="v">${esc(food.r)}</span></div>
+    ${food.c ? `<div class="kvr"><span class="k">주의</span><span class="v">${esc(food.c)}</span></div>` : ""}
     <div class="wnote">${weightNote(food)}</div>
     ${food.g === "D" ? `<div class="emergency"><div class="h">🚑 지금 할 일</div><p>${EMERG}</p></div>` : ""}
     <div class="srcline">출처 · 243종 DB${food.v ? " · ASPCA 원문 대조 완료" : " · 개별 출처 대조 전"} / 참고용, 수의사 진단 대체 아님</div>
@@ -684,8 +687,8 @@ function notFoundHTML(query){
   <div class="answer">
     <div class="t">🤔 ‘${esc(query)}’ <span class="g-pill" style="background:#F1E9E0;color:#7A6757">확인 불가</span></div>
     <div class="badgeline" style="background:#FBF7F1;color:#6B5A4B"><span class="lb">[일반 안전]</span><span>목록에 없음</span></div>
-    <div class="kv"><b>안내</b>${NOTFOUND}</div>
-    ${sug.length ? `<div class="kv"><b>혹시</b>${sug.map(f=>`<button type="button" class="chip" style="margin:2px 4px 0 0" data-ask="${esc(f.n)}">${esc(f.n)}</button>`).join("")}</div>` : ""}
+    <div class="kvr"><span class="k">안내</span><span class="v">${NOTFOUND}</span></div>
+    ${sug.length ? `<div class="kvr"><span class="k">혹시</span><span class="v">${sug.map(f=>`<button type="button" class="chip" style="margin:2px 4px 0 0" data-ask="${esc(f.n)}">${esc(f.n)}</button>`).join("")}</span></div>` : ""}
     <div class="srcline">출처 · 243종 DB / 참고용, 수의사 진단 대체 아님</div>
   </div>`;
 }
