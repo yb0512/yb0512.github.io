@@ -484,7 +484,6 @@ function suggestions(query){
   if(q.length >= 2){
     const head = q.slice(0,2);
     FOODS.forEach(f=>{ if(norm(f.n).indexOf(head) !== -1) out.push(f); });
-    if(!out.length) FOODS.forEach(f=>{ if((f.a||[]).some(a=>norm(a).indexOf(head) !== -1)) out.push(f); });
   }
   return out.slice(0,3);
 }
@@ -524,6 +523,8 @@ function fmtClock(sec){
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 }
 function fmtDur(sec){
+  sec = Math.max(0, Math.round(sec));
+  if(sec < 60) return sec + "초";
   const m = Math.round(sec/60);
   return m >= 60 ? `${Math.floor(m/60)}시간 ${m%60}분` : `${m}분`;
 }
