@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>v2 경로 지도 점검 (임시)</title>
+<style>body{font-family:monospace;background:#111;color:#9fe;padding:12px;font-size:13px;white-space:pre-wrap}</style>
+</head>
+<body>
+<div id="out">준비 중…</div>
+<iframe id="fr" width="390" height="844" style="display:none"></iframe>
+<script>
+const out = document.getElementById('out');
+const L = [];
+function log(s){ L.push(s); out.textContent = L.join('\n'); }
+const HOOK = '<script>window.__errs=[];window.addEventListener("error",function(e){__errs.push(String(e.message||e.type))});<\/script>';
+
+fetch('./index.html?v=' + Date.now()).then(r => r.text()).then(html => {
+  const fr = document.getElementById('fr');
+  fr.srcdoc = html.replace('<head>', '<head>' + HOOK);
+  fr.onload = () => setTimeout(run, 1600);
+
+  async function run(){
+    const W = fr.contentWindow, D = fr.contentDocument;
+    try {
+      if (!D.querySelector('#onboarding').classList.contains('hide')) {
+        D.querySelector('#ob-sample').click();
+        await new Promise(r => setTimeout(r, 600));
+      }
+      /* 좌표 3개짜리 산책 1건 주입 (실제 기록 형식과 동일) */
+      W.eval('S.walks.push({id:"wtest", guardian:"엄마", start:Date.now()-1200000, end:Date.now()-600000,' +
+             'sec:600, coords:[[37.0455,127.0536,1],[37.0465,127.0556,2],[37.0475,127.0576,3]],' +
+             'distanceM:320, photos:[]}); save(); renderWalk();');
+      D.querySelector('button[data-tab=walk]').click();
+      await new Promise(r => setTimeout(r, 700));
+      const btn = D.querySelector('#recent-list [data-route]');
+      log('경로 버튼: ' + (btn ? '있음(disabled=' + btn.disabled + ')' : '없음'));
+      log('기록 줄: ' + (D.querySelector('#recent-list').innerText || '').replace(/\n/g, ' | ').slice(0, 120));
+      btn.click();
+      await new Promise(r => setTimeout(r, 1600));
+      log('시트 열림: ' + D.querySelector('#sheet-route').classList.contains('on'));
+      log('요약: ' + D.querySelector('#route-meta').innerText.replace(/\n/g, ' '));
+      log('지도 오브젝트: ' + W.eval('!!routeMap'));
+      log('선 그려짐(path 수): ' + W.eval('routeMap ? routeMap.getContainer().querySelectorAll("path").length : -1'));
+      log('타일 이미지: ' + W.eval('routeMap ? routeMap.getContainer().querySelectorAll("img.leaflet-tile").length : -1'));
+      W.eval('closeRoute()');
+      await new Promise(r => setTimeout(r, 300));
+      log('시트 닫힘: ' + !D.querySelector('#sheet-route').classList.contains('on'));
+
+      /* 30분 무응답 자동 종료 */
+      W.eval('S.running = {start: Date.now()-1900000, guardian:"나", coords:[[37.0455,127.0536,1],[37.0456,127.0538,2]],' +
+             'distanceM: 25, lastMoveAt: Date.now()-31*60*1000, photos: []}; save(); renderWalk();');
+      const before = W.eval('S.walks.length');
+      await new Promise(r => setTimeout(r, 2600));
+      log('자동 종료: 산책 수 ' + before + ' → ' + W.eval('S.walks.length') +
+          ' · running=' + W.eval('!!S.running') +
+          ' · 토스트="' + (D.querySelector('#toast').textContent || '') + '"');
+      log('JS 에러: ' + JSON.stringify(W.__errs));
+      log('--- 점검 끝 ---');
+    } catch (e) {
+      log('EXCEPTION: ' + (e && e.stack || e));
+    }
+  }
+});
+</script>
+</body>
+</html>
