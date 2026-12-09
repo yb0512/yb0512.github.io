@@ -9,6 +9,9 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -345,6 +348,66 @@
     .bottom-nav button{font-size:9.5px}
     .bottom-nav button .ico{font-size:17px}
   }
+
+  /* ══════════ 크레용 그림일기 테마 ══════════ */
+  :root{
+    --cy-ink:#4A3F39; --cy-ink2:#8A7A6D; --cy-coral:#FF7E5F; --cy-coral2:#FFB39B;
+    --cy-paper:#FBF3E4; --cy-card:#FFFDF6; --cy-line:#E4D6C3;
+  }
+  body{
+    background:var(--cy-paper);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    color:var(--cy-ink);
+  }
+  h1,h2,h3,h4,.logo,.sec-title,.ob-step,.btn,.chip,.g-pill,.bottom-nav button,.dogchip{
+    font-family:'Gaegu',-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  }
+  .app-header{background:rgba(251,243,228,.95);border-bottom:2.5px solid var(--cy-ink)}
+  .logo{font-size:18px;letter-spacing:-.2px}
+  .logo span{color:var(--cy-coral)}
+  .dogchip{background:#fff;border:2px solid var(--cy-ink);font-size:13px}
+  .card{
+    background:var(--cy-card);border:2.5px solid var(--cy-ink);
+    border-radius:24px 28px 22px 26px;
+    box-shadow:3px 4px 0 rgba(74,63,57,.13);
+  }
+  .sec-title{font-size:17px;color:var(--cy-ink);letter-spacing:0;margin:20px 4px 10px}
+  .btn{
+    background:var(--cy-coral);border:2.5px solid var(--cy-ink);
+    border-radius:20px 24px 18px 22px;font-size:16px;
+    box-shadow:2px 3px 0 rgba(74,63,57,.2);
+  }
+  .btn.ghost{background:var(--cy-card);color:var(--cy-ink);border:2.5px solid var(--cy-ink)}
+  .btn.soft{background:#F5E8D7;color:var(--cy-ink);border:2.5px solid var(--cy-ink)}
+  .btn.danger{background:#fff;color:#C0392B;border:2.5px solid #C0392B}
+  .btn.sm{font-size:14px}
+  .field label{color:var(--cy-ink2);font-size:13px;font-weight:800}
+  .field input[type=text],.field input[type=number],.field select,.field textarea{
+    border:2px solid var(--cy-ink);border-radius:16px;background:var(--cy-card);
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--cy-coral);background:#fff}
+  .chip{background:var(--cy-card);border:2px solid var(--cy-ink);color:var(--cy-ink);font-size:14.5px}
+  .chip.on{background:#FFE3D9;border-color:var(--cy-ink);color:#B2492F}
+  .chip.del{background:none;border-style:dashed;color:var(--cy-ink2)}
+  .g-pill{font-size:13px}
+  .bottom-nav{background:rgba(251,243,228,.96);border-top:2.5px solid var(--cy-ink)}
+  .bottom-nav button{font-size:12px;color:#A9998A}
+  .bottom-nav button.active{color:var(--cy-coral)}
+  .bottom-nav button .ico{filter:none;opacity:.9}
+  .chat-wrap{background:var(--cy-card);border:2.5px solid var(--cy-ink);border-radius:26px}
+  .ai-head{background:linear-gradient(135deg,#FFEFE6,#FBF3E4 72%);border-bottom:2px dashed var(--cy-line)}
+  .ai-head .nm{font-family:'Gaegu';font-size:18px}
+  .ai-head .hello{font-size:12.5px}
+  .chat-log{background:linear-gradient(#FFFDF6,#FFF8EC)}
+  .msg.user .bubble{background:var(--cy-coral)}
+  .msg.bot .bubble{border:2px solid var(--cy-ink);background:#fff}
+  .overlay{background:var(--cy-paper)}
+  .ob-hero h1{font-family:'Gaegu';font-size:25px}
+  .ob-hero p{font-size:13.5px;color:var(--cy-ink2)}
+  .ob-step{font-size:13px;color:var(--cy-coral)}
+  .sheet-in{border:2.5px solid var(--cy-ink);border-bottom:0;border-radius:28px 28px 0 0;background:var(--cy-card)}
+  .toast{background:var(--cy-ink);border-radius:16px}
+  .histbar button{background:#F5E8D7;color:var(--cy-ink)}
 </style>
 </head>
 <body>
