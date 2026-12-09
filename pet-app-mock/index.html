@@ -3,191 +3,193 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>멍멍 올인원 — 디자인 시안</title>
+<title>멍멍 올인원 — 그림일기 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#FFFBF7;
-    --card:#FFFFFF;
-    --line:#F1E7DE;
-    --ink:#3A2E2A;
-    --ink-2:#8C7B72;
-    --coral:#FF7A59;
-    --coral-soft:#FFE9E2;
-    --safe:#2FA36B;
-    --warn:#F5A524;
-    --danger:#E5484D;
-    --radius:22px;
-    --shadow:0 8px 24px rgba(58,46,42,.06);
+    --paper:#FBF3E4;
+    --card:#FFFDF6;
+    --ink:#4A3F39;
+    --ink-2:#8A7A6D;
+    --coral:#FF7E5F;
+    --coral-2:#FFB39B;
+    --butter:#FFCF5C;
+    --sage:#9CC49B;
+    --danger:#E05B4E;
+    --warn:#E9A23B;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
-    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    background:var(--paper);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+    color:var(--ink);
+    font-family:'Gaegu',-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+    font-size:19px;line-height:1.45;
   }
   .app{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
-  .screen{display:none;padding:20px 18px 108px;flex:1}
+  .screen{display:none;padding:18px 18px 112px;flex:1}
   .screen.active{display:block}
 
-  /* top bar */
-  .top{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
-  .avatar{width:52px;height:52px;border-radius:18px;background:var(--coral-soft);display:grid;place-items:center;font-size:26px;flex:none}
-  .hello{font-size:13px;color:var(--ink-2);margin:0}
-  .name{font-size:19px;font-weight:800;margin:1px 0 0;letter-spacing:-.3px}
-  .bell{margin-left:auto;width:40px;height:40px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
+  /* ---------- 공통 손그림 요소 ---------- */
+  .card{
+    background:var(--card);
+    border:2.5px solid var(--ink);
+    box-shadow:3px 4px 0 rgba(74,63,57,.14);
+  }
+  .r1{border-radius:26px 30px 24px 28px}
+  .r2{border-radius:30px 24px 28px 26px}
+  .tilt1{transform:rotate(-.5deg)}
+  .tilt2{transform:rotate(.6deg)}
 
-  h2.sec{font-size:14px;font-weight:800;color:var(--ink-2);letter-spacing:-.2px;margin:22px 2px 10px}
+  .title{font-size:28px;font-weight:700;letter-spacing:-.5px;margin:0}
+  .sub{font-size:16px;color:var(--ink-2);margin:2px 0 0}
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  /* ---------- 헤더 ---------- */
+  .top{display:flex;align-items:center;gap:14px;margin:6px 0 16px}
+  .photo{position:relative;width:86px;height:86px;flex:none}
+  .photo img{width:100%;height:100%;object-fit:cover;border:2.5px solid var(--ink);border-radius:22px 26px 20px 24px;background:#fff;transform:rotate(-2deg)}
+  .tape{position:absolute;left:14px;top:-11px;width:58px;height:20px;background:rgba(255,207,92,.72);border:1px solid rgba(74,63,57,.18);transform:rotate(-6deg);border-radius:3px}
+  .who .n{font-size:26px;font-weight:700;margin:0;letter-spacing:-.5px}
+  .who .m{font-size:15px;color:var(--ink-2);margin:0}
 
-  /* calorie ring card */
-  .kcal{padding:22px;display:flex;gap:18px;align-items:center}
-  .ring{width:104px;height:104px;flex:none;position:relative}
-  .ring svg{transform:rotate(-90deg)}
-  .ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-  .ring .big{font-size:26px;font-weight:900;letter-spacing:-1px;line-height:1}
-  .ring .unit{font-size:11px;color:var(--ink-2);font-weight:700;margin-top:3px}
-  .kcal .txt h3{margin:0 0 4px;font-size:16px;font-weight:800;letter-spacing:-.3px}
-  .kcal .txt p{margin:0;font-size:13px;color:var(--ink-2)}
-  .bar{height:8px;border-radius:99px;background:#F6EDE6;margin-top:10px;overflow:hidden}
-  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFB39B,var(--coral));width:62%}
+  /* ---------- 오늘의 한 줄 ---------- */
+  .line-note{padding:16px 18px;margin:6px 0 16px;background:#FFF8E7;border:2.5px dashed #B9A88F;border-radius:24px 20px 26px 22px;font-size:17.5px}
+  .line-note b{background:linear-gradient(transparent 62%, rgba(255,207,92,.7) 62%)}
 
-  /* quick actions */
-  .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-  .qa{border:0;text-align:left;padding:18px;border-radius:var(--radius);background:var(--coral);color:#fff;font:inherit;cursor:pointer;box-shadow:0 10px 20px rgba(255,122,89,.28)}
-  .qa.soft{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
-  .qa .ico{font-size:22px;display:block;margin-bottom:8px}
-  .qa .t{font-weight:800;font-size:16px;letter-spacing:-.3px;display:block}
-  .qa .s{font-size:12px;opacity:.85;display:block;margin-top:2px}
+  /* ---------- 칼로리 ---------- */
+  .kcal{padding:18px 20px;display:flex;align-items:center;gap:16px}
+  .num{font-size:44px;font-weight:700;letter-spacing:-2px;line-height:1}
+  .num small{font-size:17px;font-weight:400;color:var(--ink-2);letter-spacing:0}
+  .gauge{flex:1}
+  .gauge .bar{height:16px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;position:relative}
+  .gauge .bar i{display:block;height:100%;width:62%;background:repeating-linear-gradient(45deg,var(--coral) 0 8px,var(--coral-2) 8px 16px)}
+  .gauge p{margin:8px 0 0;font-size:15px;color:var(--ink-2)}
 
-  /* stats row */
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:center}
-  .stat b{display:block;font-size:20px;font-weight:900;letter-spacing:-.6px}
-  .stat span{font-size:11.5px;color:var(--ink-2);font-weight:700}
+  /* ---------- 큰 버튼 ---------- */
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .qa{font:inherit;text-align:left;padding:16px 18px;cursor:pointer;background:var(--coral);color:#fff;border:2.5px solid var(--ink);border-radius:26px 22px 28px 24px;box-shadow:4px 5px 0 rgba(74,63,57,.22);transform:rotate(-.8deg)}
+  .qa.soft{background:var(--card);color:var(--ink);transform:rotate(.8deg)}
+  .qa .t{display:block;font-size:21px;font-weight:700;letter-spacing:-.4px}
+  .qa .s{display:block;font-size:14px;opacity:.9}
+  .qa .ico{font-size:22px}
 
-  /* list rows */
-  .row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  /* ---------- 오늘 기록 ---------- */
+  .h2{font-size:18px;font-weight:700;margin:22px 4px 10px;color:var(--ink)}
+  .h2 span{background:linear-gradient(transparent 60%, rgba(255,179,155,.65) 60%)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{background:var(--card);border:2.5px solid var(--ink);border-radius:22px 26px 20px 24px;padding:12px 8px;text-align:center;box-shadow:2px 3px 0 rgba(74,63,57,.12)}
+  .stat b{display:block;font-size:24px;font-weight:700;letter-spacing:-.8px}
+  .stat span{font-size:14px;color:var(--ink-2)}
+  .stat:nth-child(2){transform:rotate(.8deg)}
+  .stat:nth-child(3){transform:rotate(-.6deg)}
+
+  /* ---------- 목록 ---------- */
+  .rows{overflow:hidden}
+  .row{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:2px dashed #E4D6C3;font-size:17.5px}
   .row:last-child{border-bottom:0}
-  .dot{width:10px;height:10px;border-radius:50%;flex:none}
-  .row .k{font-size:14.5px;font-weight:700}
-  .row .v{margin-left:auto;font-size:13px;color:var(--ink-2)}
+  .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);flex:none}
+  .row .v{margin-left:auto;font-weight:700}
 
-  /* ---- 먹어도? ---- */
-  .searchbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 16px;box-shadow:var(--shadow)}
-  .searchbar input{border:0;outline:0;font:inherit;flex:1;color:var(--ink);background:transparent}
-  .searchbar input::placeholder{color:#B9A9A0}
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+  /* ---------- 먹어도? ---------- */
+  .search{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--card);border:2.5px solid var(--ink);border-radius:99px;box-shadow:3px 4px 0 rgba(74,63,57,.14)}
+  .search input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:18px;color:var(--ink)}
+  .search input::placeholder{color:#B7A695}
+  .chips{display:flex;gap:9px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 14px;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer}
+  .chip{flex:none;background:var(--card);border:2.5px solid var(--ink);border-radius:99px;padding:7px 14px;font-size:16px;box-shadow:2px 3px 0 rgba(74,63,57,.12)}
+  .chip:nth-child(2n){transform:rotate(-1.4deg)}
+  .chip:nth-child(3n){transform:rotate(1.2deg)}
 
-  .verdict{margin-top:16px;padding:20px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
-  .vhead{display:flex;align-items:center;gap:10px}
-  .vbadge{background:#FDE8E8;color:var(--danger);font-weight:900;font-size:13px;padding:6px 11px;border-radius:99px}
-  .vfood{font-size:20px;font-weight:900;letter-spacing:-.4px}
-  .vmain{margin:14px 0 0;font-size:15px;line-height:1.6;color:var(--ink)}
-  .vmain b{color:var(--danger)}
-  .mine{margin-top:14px;padding:12px 14px;border-radius:14px;background:#FFF6F0;font-size:13.5px;color:#8A5A44;font-weight:700}
+  .verdict{margin-top:14px;padding:20px}
+  .badge{display:inline-block;background:#FBE0DC;border:2.5px solid var(--danger);color:var(--danger);border-radius:99px;padding:3px 14px;font-size:16px;font-weight:700;transform:rotate(-2deg)}
+  .food{font-size:26px;font-weight:700;margin:10px 0 0;letter-spacing:-.6px}
+  .vtext{font-size:17.5px;margin:10px 0 0;line-height:1.55}
+  .vtext b{background:linear-gradient(transparent 62%, #FBD3C9 62%)}
+  .mine{margin-top:14px;padding:10px 14px;border:2px dashed #C9B7A3;border-radius:18px;font-size:15.5px;color:#7C6353}
   .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  .btn{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:14px;font:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer}
-  .btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn{font:inherit;font-size:17px;font-weight:700;padding:13px;cursor:pointer;border:2.5px solid var(--ink);border-radius:22px 26px 20px 24px;background:var(--card);color:var(--ink);box-shadow:2px 3px 0 rgba(74,63,57,.16)}
+  .btn.dark{background:var(--ink);color:#FFFDF6}
+  .note{font-size:14.5px;color:#A2917F;text-align:center;margin:16px 8px 0;line-height:1.6}
 
-  /* ---- 산책 ---- */
-  .map{position:relative;height:240px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);
-    background:
-      radial-gradient(circle at 71% 29%, #EAF3EA 0 26%, transparent 27%),
-      radial-gradient(circle at 22% 76%, #EAF3EA 0 34%, transparent 35%),
-      repeating-linear-gradient(0deg,transparent 0 38px,#F2EDE7 38px 39px),
-      repeating-linear-gradient(90deg,transparent 0 38px,#F2EDE7 38px 39px),
-      #FCFAF6;}
+  /* ---------- 산책 ---------- */
+  .map{position:relative;height:230px;border:2.5px solid var(--ink);border-radius:28px 24px 30px 22px;overflow:hidden;background:#FDF6E6;box-shadow:3px 4px 0 rgba(74,63,57,.14)}
   .map svg{position:absolute;inset:0;width:100%;height:100%}
-  .map .pill{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--ink-2)}
-  .walkinfo{display:flex;align-items:center;gap:16px;padding:20px}
-  .time{font-size:34px;font-weight:900;letter-spacing:-1.4px;font-variant-numeric:tabular-nums}
-  .sub{font-size:13px;color:var(--ink-2);font-weight:700;margin-top:2px}
-  .startbtn{margin-left:auto;width:84px;height:84px;border-radius:50%;border:0;background:var(--coral);color:#fff;font:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 12px 24px rgba(255,122,89,.32)}
-  .logs .row .k{font-weight:700}
+  .map .pill{position:absolute;left:12px;top:12px;background:#FFFDF6;border:2px solid var(--ink);border-radius:99px;padding:4px 12px;font-size:14.5px;font-weight:700;transform:rotate(-1.5deg)}
+  .walk{display:flex;align-items:center;gap:16px;padding:18px 20px;margin-top:14px}
+  .clock{font-size:40px;font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}
+  .walk .s{font-size:15px;color:var(--ink-2);margin-top:4px}
+  .stop{margin-left:auto;width:82px;height:82px;border-radius:50%;border:2.5px solid var(--ink);background:var(--coral);color:#fff;font:inherit;font-size:20px;font-weight:700;cursor:pointer;box-shadow:3px 4px 0 rgba(74,63,57,.22)}
 
-  /* ---- bottom nav ---- */
-  .nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,251,247,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:9}
-  .nav .in{max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
-  .tab{border:0;background:none;font:inherit;display:grid;justify-items:center;gap:3px;padding:8px 0;color:#B4A69E;font-size:11px;font-weight:800;cursor:pointer}
-  .tab .i{font-size:20px;line-height:1}
-  .tab.on{color:var(--coral)}
-
-  .note{font-size:11.5px;color:#A99A91;text-align:center;margin:18px 6px 0;line-height:1.6}
-  .banner{margin-top:12px;padding:12px 14px;border-radius:14px;background:#FFF6F0;border:1px solid #FBE3D6;font-size:12.5px;color:#8A5A44;font-weight:700}
+  /* ---------- 하단 탭 ---------- */
+  .nav{position:fixed;left:0;right:0;bottom:0;background:rgba(251,243,228,.96);border-top:2.5px solid var(--ink);z-index:9}
+  .nav .in{max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tab{border:0;background:none;font:inherit;display:grid;justify-items:center;gap:1px;padding:7px 0;color:#A9998A;font-size:14px;font-weight:700;cursor:pointer}
+  .tab .i{font-size:21px;line-height:1.1}
+  .tab.on{color:var(--ink)}
+  .tab.on .i{transform:translateY(-2px) rotate(-6deg)}
 </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- ============ 홈 ============ -->
+  <!-- ================= 홈 ================= -->
   <section class="screen active" id="s-home">
     <div class="top">
-      <div class="avatar">🐶</div>
-      <div>
-        <p class="hello">오늘도 반가워요</p>
-        <p class="name">예콩이 · 2.7kg</p>
+      <div class="photo"><span class="tape"></span><img src="yekong.webp" alt="예콩이"></div>
+      <div class="who">
+        <p class="n">예콩이</p>
+        <p class="m">2.7kg · 3살 · 말티푸</p>
       </div>
-      <div class="bell">⚙️</div>
     </div>
 
-    <div class="card kcal">
-      <div class="ring">
-        <svg width="104" height="104">
-          <circle cx="52" cy="52" r="44" fill="none" stroke="#F6EDE6" stroke-width="10"/>
-          <circle cx="52" cy="52" r="44" fill="none" stroke="#FF7A59" stroke-width="10" stroke-linecap="round"
-                  stroke-dasharray="276" stroke-dashoffset="105"/>
-        </svg>
-        <div class="mid">
-          <div class="big">15</div>
-          <div class="unit">kcal 남음</div>
-        </div>
+    <div class="line-note tilt1">오늘의 한 줄 — <b>예콩아 오늘도 잘 먹고 잘 걸었니?</b></div>
+
+    <div class="card r1 kcal">
+      <div>
+        <div class="num">15<small> kcal</small></div>
+        <div class="sub" style="font-size:15px">오늘 남은 간식</div>
       </div>
-      <div class="txt">
-        <h3>오늘 간식은 여기까지</h3>
-        <p>하루 권장 열량의 10% 기준이에요</p>
+      <div class="gauge">
         <div class="bar"><i></i></div>
+        <p>하루 열량의 10% 기준이야</p>
       </div>
     </div>
 
     <div class="quick">
-      <button class="qa"><span class="ico">🦮</span><span class="t">산책 시작</span><span class="s">GPS로 경로 기록</span></button>
-      <button class="qa soft"><span class="ico">💩</span><span class="t">배변 기록</span><span class="s">한 번 누르면 끝</span></button>
+      <button class="qa"><span class="ico">🦮</span><span class="t">산책 시작</span><span class="s">경로도 그려줘</span></button>
+      <button class="qa soft"><span class="ico">💩</span><span class="t">배변 기록</span><span class="s">한 번만 누르면 끝</span></button>
     </div>
 
-    <h2 class="sec">오늘의 기록</h2>
+    <h2 class="h2"><span>오늘의 기록</span></h2>
     <div class="stats">
       <div class="stat"><b>45분</b><span>산책</span></div>
       <div class="stat"><b>2.1km</b><span>거리</span></div>
       <div class="stat"><b>2회</b><span>배변</span></div>
     </div>
 
-    <h2 class="sec">최근 확인한 음식</h2>
-    <div class="card">
-      <div class="row"><span class="dot" style="background:var(--danger)"></span><span class="k">🍇 포도</span><span class="v" style="color:var(--danger);font-weight:800">금지</span></div>
-      <div class="row"><span class="dot" style="background:var(--warn)"></span><span class="k">🧀 치즈</span><span class="v" style="color:var(--warn);font-weight:800">주의</span></div>
-      <div class="row"><span class="dot" style="background:var(--safe)"></span><span class="k">🍗 닭가슴살</span><span class="v" style="color:var(--safe);font-weight:800">안전</span></div>
+    <h2 class="h2"><span>최근 확인한 음식</span></h2>
+    <div class="card r2 rows">
+      <div class="row"><span class="dot" style="background:var(--danger)"></span>🍇 포도<span class="v" style="color:var(--danger)">금지</span></div>
+      <div class="row"><span class="dot" style="background:var(--warn)"></span>🧀 치즈<span class="v" style="color:var(--warn)">주의</span></div>
+      <div class="row"><span class="dot" style="background:var(--sage)"></span>🍗 닭가슴살<span class="v" style="color:#5C8A5B">안전</span></div>
     </div>
 
-    <div class="banner">🚑 위험 음식을 먹었다면 시간을 기억하고 바로 24시 동물병원에 전화하세요.</div>
+    <p class="note">위험한 음식을 먹었다면 시간을 기억하고<br>바로 24시 동물병원에 전화해요 🚑</p>
   </section>
 
-  <!-- ============ 먹어도? ============ -->
+  <!-- ================= 먹어도? ================= -->
   <section class="screen" id="s-eat">
-    <div class="top">
-      <div>
-        <p class="hello">예콩이 AI 도우미</p>
-        <p class="name">이거 먹어도 돼?</p>
-      </div>
+    <div style="margin:6px 0 16px">
+      <p class="title">이거 먹어도 돼?</p>
+      <p class="sub">예콩이한테 물어보듯 적어줘</p>
     </div>
 
-    <div class="searchbar">
-      <span>🔍</span>
-      <input placeholder="음식 이름을 적어주세요 (예: 포도)" />
-      <span style="font-size:18px">➜</span>
+    <div class="search">
+      <span style="font-size:19px">✏️</span>
+      <input placeholder="음식 이름 (예: 포도)">
     </div>
 
     <div class="chips">
@@ -198,67 +200,66 @@
       <span class="chip">🍗 닭가슴살</span>
     </div>
 
-    <div class="verdict">
-      <div class="vhead">
-        <span class="vbadge">🔴 금지</span>
-        <span class="vfood">🍇 포도</span>
-      </div>
-      <p class="vmain">포도와 건포도는 <b>신장 손상</b>을 일으킬 수 있어요. 한 알만 먹어도 위험할 수 있으니 절대 급여하지 마세요.</p>
-      <div class="mine">🐶 예콩이 맞춤 · 검사지 등록 항목은 없지만 위험 등급은 그대로예요</div>
+    <div class="card r1 verdict">
+      <span class="badge">🔴 위험</span>
+      <p class="food">🍇 포도</p>
+      <p class="vtext">포도랑 건포도는 <b>신장을 다치게 할 수 있어요.</b> 한 알만 먹어도 위험할 수 있으니 절대 주면 안 돼요.</p>
+      <div class="mine">🐶 예콩이 맞춤 · 등록된 알레르기 항목은 없어요</div>
       <div class="btnrow">
         <button class="btn">📝 증상 메모</button>
         <button class="btn dark">🚑 24시 병원</button>
       </div>
     </div>
 
-    <h2 class="sec">최근 질문</h2>
-    <div class="card">
-      <div class="row"><span class="dot" style="background:var(--safe)"></span><span class="k">🍗 닭가슴살</span><span class="v">안전 · 3분 전</span></div>
-      <div class="row"><span class="dot" style="background:var(--warn)"></span><span class="k">🧀 치즈</span><span class="v">주의 · 1시간 전</span></div>
+    <h2 class="h2"><span>최근 물어본 것</span></h2>
+    <div class="card r2 rows">
+      <div class="row"><span class="dot" style="background:var(--sage)"></span>🍗 닭가슴살<span class="v" style="color:#5C8A5B">안전</span></div>
+      <div class="row"><span class="dot" style="background:var(--warn)"></span>🧀 치즈<span class="v" style="color:var(--warn)">주의</span></div>
     </div>
 
-    <p class="note">일반 참고용이며 수의사의 진단을 대신하지 않아요 · 사전에 없는 음식은 ‘확인 필요’로 안내해요</p>
+    <p class="note">참고용이야. 수의사 선생님 진단을 대신하진 않아요.<br>모르는 음식은 ‘확인 필요’라고 알려줄게.</p>
   </section>
 
-  <!-- ============ 산책 ============ -->
+  <!-- ================= 산책 ================= -->
   <section class="screen" id="s-walk">
-    <div class="top">
-      <div>
-        <p class="hello">오늘의 산책</p>
-        <p class="name">예콩이와 함께</p>
-      </div>
-      <div class="bell">📷</div>
+    <div style="margin:6px 0 16px">
+      <p class="title">오늘의 산책</p>
+      <p class="sub">예콩이랑 같이 걷는 중</p>
     </div>
 
     <div class="map">
-      <span class="pill">📍 매탄동 · 실시간</span>
-      <svg viewBox="0 0 400 240" preserveAspectRatio="none">
-        <path d="M40 190 C 90 170, 110 120, 160 116 S 230 150, 268 108 S 320 66, 356 74"
-              fill="none" stroke="#FF7A59" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="40" cy="190" r="7" fill="#fff" stroke="#FF7A59" stroke-width="4"/>
-        <circle cx="356" cy="74" r="7" fill="#FF7A59"/>
+      <span class="pill">📍 매탄동 · 걷는 중</span>
+      <svg viewBox="0 0 400 230" preserveAspectRatio="none">
+        <circle cx="70" cy="60" r="17" fill="#CFE3C8"/>
+        <circle cx="318" cy="176" r="20" fill="#CFE3C8"/>
+        <circle cx="250" cy="46" r="12" fill="#F6DDA9"/>
+        <path d="M48 186c42-6 58-44 92-52 34-8 46 26 84 24 38-2 48-46 78-62"
+              fill="none" stroke="#4A3F39" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 12"/>
+        <path d="M48 186c42-6 58-44 92-52 34-8 46 26 84 24 38-2 48-46 78-62"
+              fill="none" stroke="#FF7E5F" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>
+        <circle cx="48" cy="186" r="8" fill="#FFFDF6" stroke="#4A3F39" stroke-width="3"/>
+        <circle cx="302" cy="96" r="7" fill="#FF7E5F" stroke="#4A3F39" stroke-width="2.5"/>
       </svg>
     </div>
 
-    <div class="card walkinfo" style="margin-top:12px">
+    <div class="card r2 walk">
       <div>
-        <div class="time">12:34</div>
-        <div class="sub">1.2 km · 32 kcal</div>
+        <div class="clock">12:34</div>
+        <div class="s">1.2km · 32kcal · 배변 1회</div>
       </div>
-      <button class="startbtn">정지</button>
+      <button class="stop">정지</button>
     </div>
 
-    <h2 class="sec">최근 기록</h2>
-    <div class="card logs">
-      <div class="row"><span class="dot" style="background:var(--coral)"></span><span class="k">오늘 오전 · 24분</span><span class="v">1.1km</span></div>
-      <div class="row"><span class="dot" style="background:var(--warn)"></span><span class="k">어제 저녁 · 41분</span><span class="v">2.6km</span></div>
-      <div class="row"><span class="dot" style="background:var(--safe)"></span><span class="k">어제 아침 · 18분</span><span class="v">0.8km</span></div>
+    <h2 class="h2"><span>최근 산책</span></h2>
+    <div class="card r1 rows">
+      <div class="row"><span class="dot" style="background:var(--coral-2)"></span>오늘 오전 · 24분<span class="v">1.1km</span></div>
+      <div class="row"><span class="dot" style="background:var(--butter)"></span>어제 저녁 · 41분<span class="v">2.6km</span></div>
+      <div class="row"><span class="dot" style="background:var(--sage)"></span>어제 아침 · 18분<span class="v">0.8km</span></div>
     </div>
 
-    <p class="note">화면이 꺼지면 그 구간 경로가 비어 있을 수 있어요 · 시간과 배변 기록은 그대로 저장돼요</p>
+    <p class="note">화면이 꺼지면 그 구간은 경로가 비어요.<br>시간이랑 배변 기록은 그대로 남아요.</p>
   </section>
 
-  <!-- ============ nav ============ -->
   <nav class="nav">
     <div class="in">
       <button class="tab on" data-t="home"><span class="i">🏠</span>홈</button>
@@ -268,14 +269,13 @@
     </div>
   </nav>
 </div>
-
 <script>
-  const screens={home:'s-home',eat:'s-eat',walk:'s-walk',more:'s-home'};
+  const map={home:'s-home',eat:'s-eat',walk:'s-walk',more:'s-home'};
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
     b.classList.add('on');
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-    document.getElementById(screens[b.dataset.t]).classList.add('active');
+    document.getElementById(map[b.dataset.t]).classList.add('active');
     window.scrollTo(0,0);
   }));
 </script>
