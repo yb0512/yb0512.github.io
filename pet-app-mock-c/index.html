@@ -70,6 +70,13 @@
   }
   .stamp.blue{color:var(--blue);border-color:var(--blue);transform:rotate(5deg)}
 
+  /* 손그림 꽃 도장 */
+  .flower{display:inline-flex;align-items:center;gap:4px;color:var(--red);transform:rotate(-8deg);opacity:.9}
+  .flower svg{width:54px;height:54px;flex:none}
+  .flower em{font-style:normal;font-weight:700;font-size:16px;letter-spacing:.5px;line-height:1.15;text-align:center}
+  .tri{display:inline-flex;align-items:center;gap:5px;color:#E39B2E;transform:rotate(6deg);font-weight:700;font-size:16px}
+  .tri svg{width:26px;height:24px}
+
   .stickers{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
   .sticker{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px;font-size:16px;box-shadow:2px 3px 0 rgba(63,55,51,.15)}
   .sticker:nth-child(2n){transform:rotate(1.6deg)}
@@ -143,8 +150,18 @@
         <span class="sticker">🍪 간식 오케이</span>
       </div>
 
-      <div style="margin-top:14px">
-        <span class="stamp">잘했어요</span>
+      <div style="margin-top:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <span class="flower">
+          <svg viewBox="0 0 60 60" fill="none" stroke="#E5484D" stroke-width="2.2" stroke-linecap="round">
+            <ellipse cx="30" cy="14" rx="8" ry="10" transform="rotate(0 30 30)"/>
+            <ellipse cx="30" cy="14" rx="8" ry="10" transform="rotate(72 30 30)"/>
+            <ellipse cx="30" cy="14" rx="8" ry="10" transform="rotate(144 30 30)"/>
+            <ellipse cx="30" cy="14" rx="8" ry="10" transform="rotate(216 30 30)"/>
+            <ellipse cx="30" cy="14" rx="8" ry="10" transform="rotate(288 30 30)"/>
+            <circle cx="30" cy="30" r="5.5"/>
+          </svg>
+          <em>참 잘했어요</em>
+        </span>
         <span class="stamp blue">오늘도 건강</span>
       </div>
     </div>
@@ -182,8 +199,9 @@
 
       <div class="bignote">🚑 먹은 시각이랑 양을 적어두세요!</div>
 
-      <div style="margin-top:12px">
+      <div style="margin-top:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
         <span class="stamp">위험!</span>
+        <span class="tri"><svg viewBox="0 0 26 24" fill="none" stroke="#E39B2E" stroke-width="2.2" stroke-linejoin="round"><path d="M13 3 24 21H2z"/><path d="M13 10v5"/><circle cx="13" cy="18" r=".9" fill="#E39B2E"/></svg>조심</span>
         <span class="stamp blue">선생님 확인</span>
       </div>
     </div>
