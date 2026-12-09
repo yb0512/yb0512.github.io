@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>멍멍 올인원 — 수채화 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFCF8;
+    --ink:#5A4F4A;
+    --ink-2:#A2938C;
+    --peach:#FFB59E;
+    --peach-deep:#FF9276;
+    --mint:#B9DFCE;
+    --butter:#FFE1A3;
+    --pink:#FFD3DE;
+    --danger:#E8796B;
+    --warn:#E3A75B;
+    --ok:#7FB79A;
+    --shadow:0 10px 30px rgba(180,150,140,.16);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    color:var(--ink);
+    font-family:"Gowun Dodum",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+    font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(420px 300px at 12% -4%, #FFF0C9 0%, transparent 70%),
+      radial-gradient(440px 340px at 96% 8%, #FFE3DA 0%, transparent 72%),
+      radial-gradient(520px 420px at 6% 62%, #E7F4EC 0%, transparent 70%),
+      radial-gradient(460px 380px at 92% 88%, #FFE7EC 0%, transparent 70%),
+      var(--paper);
+    background-attachment:fixed;
+  }
+  h1,h2,h3,.num,.clock,.qa .t{font-family:'Gaegu',sans-serif;font-weight:700}
+  .app{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+  .screen{display:none;padding:16px 18px 116px;flex:1}
+  .screen.active{display:block}
+
+  .soft{background:rgba(255,255,255,.82);border-radius:30px;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+  .title{font-size:27px;letter-spacing:-.4px;margin:0}
+  .sub{font-size:14.5px;color:var(--ink-2);margin:2px 0 0}
+
+  /* hero */
+  .hero{position:relative;border-radius:34px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+  .hero img{width:100%;height:250px;object-fit:cover;object-position:center 32%;display:block}
+  .hero .cap{position:absolute;left:18px;bottom:16px;background:rgba(255,255,255,.86);border-radius:20px;padding:10px 16px;backdrop-filter:blur(8px)}
+  .hero .cap .n{font-family:'Gaegu';font-weight:700;font-size:23px;line-height:1.1}
+  .hero .cap .m{font-size:13px;color:var(--ink-2)}
+
+  .chipsrow{display:flex;gap:8px;margin:14px 2px 0;flex-wrap:wrap}
+  .tag{font-size:13.5px;background:rgba(255,255,255,.9);border-radius:99px;padding:7px 14px;box-shadow:0 4px 12px rgba(180,150,140,.12);color:var(--ink)}
+
+  .kcal{display:flex;align-items:center;gap:16px;padding:20px 22px;margin-top:14px}
+  .kcal .num{font-size:42px;letter-spacing:-1.6px;line-height:1}
+  .kcal .num small{font-size:16px;font-family:"Gowun Dodum";color:var(--ink-2);letter-spacing:0}
+  .kcal .lbl{font-size:13px;color:var(--ink-2);margin-top:2px}
+  .bar{flex:1;height:14px;border-radius:99px;background:#F4EAE4;overflow:hidden}
+  .bar i{display:block;height:100%;width:62%;border-radius:99px;background:linear-gradient(90deg,var(--butter),var(--peach-deep))}
+  .bar-cap{font-size:12.5px;color:var(--ink-2);margin-top:6px}
+
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .qa{border:0;font:inherit;text-align:left;padding:20px;border-radius:28px;background:linear-gradient(160deg,#FFC3AC,#FF9B80);color:#fff;cursor:pointer;box-shadow:0 12px 26px rgba(255,146,118,.32)}
+  .qa.soft{background:rgba(255,255,255,.9);color:var(--ink);box-shadow:var(--shadow)}
+  .qa .t{display:block;font-size:21px;letter-spacing:-.3px}
+  .qa .s{display:block;font-size:13px;opacity:.85}
+  .qa .ico{width:28px;height:28px;display:block;margin-bottom:8px}
+  .ico-svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+  .h2{font-family:'Gaegu';font-size:19px;font-weight:700;margin:24px 6px 10px;color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{background:rgba(255,255,255,.85);border-radius:24px;padding:14px 8px;text-align:center;box-shadow:0 8px 20px rgba(180,150,140,.12)}
+  .stat b{display:block;font-family:'Gaegu';font-size:23px;font-weight:700;letter-spacing:-.5px}
+  .stat span{font-size:12.5px;color:var(--ink-2)}
+
+  .rows{padding:6px 4px}
+  .row{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:15.5px}
+  .row+.row{border-top:1px solid #F6EEE8}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .row .v{margin-left:auto;font-weight:700;font-size:14px}
+
+  .note{font-size:12.5px;color:#B3A49C;text-align:center;margin:18px 6px 0;line-height:1.7}
+
+  /* 먹어도? */
+  .search{display:flex;align-items:center;gap:10px;padding:16px 20px;margin-top:16px}
+  .search input{flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--ink)}
+  .search input::placeholder{color:#C0B2AA}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;background:rgba(255,255,255,.92);border-radius:99px;padding:9px 15px;font-size:14.5px;box-shadow:0 6px 16px rgba(180,150,140,.13)}
+
+  .verdict{margin-top:14px;padding:24px}
+  .badge{display:inline-block;border-radius:99px;padding:6px 15px;font-size:13.5px;font-weight:700;background:#FDE6E1;color:var(--danger)}
+  .food{font-family:'Gaegu';font-size:25px;margin:12px 0 0}
+  .vtext{font-size:15.5px;margin:8px 0 0}
+  .vtext b{color:var(--danger)}
+  .mine{margin-top:14px;padding:12px 16px;border-radius:20px;background:#FFF5EF;font-size:13.5px;color:#9A6B57}
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .btn{font:inherit;font-size:15px;font-weight:700;padding:15px;border:0;border-radius:22px;background:rgba(255,255,255,.9);color:var(--ink);box-shadow:0 8px 20px rgba(180,150,140,.16);cursor:pointer}
+  .btn.dark{background:linear-gradient(160deg,#6B5D57,#4F443F);color:#fff}
+
+  /* 산책 */
+  .map{position:relative;height:230px;border-radius:32px;overflow:hidden;box-shadow:var(--shadow);background:#FFFDF8}
+  .map svg{position:absolute;inset:0;width:100%;height:100%}
+  .map .pill{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.9);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--ink);backdrop-filter:blur(6px)}
+  .walk{display:flex;align-items:center;gap:16px;padding:22px;margin-top:14px}
+  .clock{font-size:40px;letter-spacing:-1.4px;line-height:1;font-variant-numeric:tabular-nums}
+  .walk .s{font-size:13.5px;color:var(--ink-2);margin-top:4px}
+  .stop{margin-left:auto;width:80px;height:80px;border:0;border-radius:50%;background:linear-gradient(160deg,#FFC3AC,#FF9276);color:#fff;font:inherit;font-family:'Gaegu';font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 12px 26px rgba(255,146,118,.34)}
+
+  /* nav */
+  .nav{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(12px + env(safe-area-inset-bottom));z-index:9;pointer-events:none}
+  .nav .in{pointer-events:auto;max-width:402px;margin:0 auto;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-radius:26px;box-shadow:0 -2px 20px rgba(180,150,140,.18);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px}
+  .tab{border:0;background:none;font:inherit;display:grid;justify-items:center;gap:2px;padding:6px 0;color:#BDADA5;font-size:12px;cursor:pointer}
+  .tab .i{width:25px;height:25px;display:grid;place-items:center;transition:transform .2s}
+  .tab.on{color:var(--ink)}
+  .tab.on .i{transform:translateY(-3px)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 홈 -->
+  <section class="screen active" id="s-home">
+    <div class="hero">
+      <img src="yekong.webp" alt="예콩이">
+      <div class="cap"><div class="n">예콩이</div><div class="m">2.7kg · 3살 · 말티푸</div></div>
+    </div>
+
+    <div class="chipsrow">
+      <span class="tag">오늘 45분 걸었어요</span>
+      <span class="tag">간식 15kcal 남음</span>
+    </div>
+
+    <div class="soft kcal">
+      <div>
+        <div class="num">15<small> kcal</small></div>
+        <div class="lbl">오늘 남은 간식</div>
+      </div>
+      <div style="flex:1">
+        <div class="bar"><i></i></div>
+        <div class="bar-cap">하루 열량의 10% 기준이에요</div>
+      </div>
+    </div>
+
+    <div class="quick">
+      <button class="qa"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="10" cy="6" r="2.2"/><circle cx="17" cy="7.6" r="1.9"/><circle cx="6.2" cy="9.4" r="1.7"/><circle cx="4.6" cy="14" r="1.5"/><path d="M8 20c-2.4-1.6-3-4.4-1.6-6.2 1.2-1.5 3.4-1.8 5-.7 1.3-.9 3.2-.7 4.2.5 1.3 1.6 1.1 4.3-.9 5.6-1.9 1.2-4.7 1.7-6.7.8z"/></svg></span><span class="t">산책 시작</span><span class="s">경로도 그려줄게요</span></button>
+      <button class="qa soft"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M6 6.5h8.5a4 4 0 0 1 0 8H9l-4.5 3.5v-3.5A4 4 0 0 1 6 6.5z"/><path d="M8.5 10.2h4"/></svg></span><span class="t">배변 기록</span><span class="s">한 번만 누르면 끝</span></button>
+    </div>
+
+    <h2 class="h2">오늘의 기록</h2>
+    <div class="stats">
+      <div class="stat"><b>45분</b><span>산책</span></div>
+      <div class="stat"><b>2.1km</b><span>거리</span></div>
+      <div class="stat"><b>2회</b><span>배변</span></div>
+    </div>
+
+    <h2 class="h2">최근 확인한 음식</h2>
+    <div class="soft rows">
+      <div class="row"><span class="dot" style="background:var(--danger)"></span>🍇 포도<span class="v" style="color:var(--danger)">금지</span></div>
+      <div class="row"><span class="dot" style="background:var(--warn)"></span>🧀 치즈<span class="v" style="color:var(--warn)">주의</span></div>
+      <div class="row"><span class="dot" style="background:var(--ok)"></span>🍗 닭가슴살<span class="v" style="color:var(--ok)">안전</span></div>
+    </div>
+
+    <p class="note">위험한 음식을 먹었다면 시간을 기억하고<br>바로 24시 동물병원에 전화해 주세요</p>
+  </section>
+
+  <!-- 먹어도? -->
+  <section class="screen" id="s-eat">
+    <div style="margin:8px 0 0">
+      <p class="title">이거 먹어도 돼?</p>
+      <p class="sub">예콩이한테 물어보듯 적어주세요</p>
+    </div>
+
+    <div class="soft search">
+      <svg class="ico-svg" style="width:22px;height:22px;color:var(--ink-2)" viewBox="0 0 24 24"><path d="M4 20l1.2-4.4 9.6-9.6a2 2 0 0 1 2.8 0l1.4 1.4a2 2 0 0 1 0 2.8L9.4 19.8z"/><path d="M14.6 7.2l2.6 2.6"/></svg>
+      <input placeholder="음식 이름 (예: 포도)">
+    </div>
+
+    <div class="chips">
+      <span class="chip">🍇 포도</span>
+      <span class="chip">🧅 양파</span>
+      <span class="chip">🧀 치즈</span>
+      <span class="chip">🍫 초콜릿</span>
+      <span class="chip">🍗 닭가슴살</span>
+    </div>
+
+    <div class="soft verdict">
+      <span class="badge">🔴 위험</span>
+      <p class="food">🍇 포도</p>
+      <p class="vtext">포도랑 건포도는 <b>신장을 다치게 할 수 있어요.</b> 한 알만 먹어도 위험할 수 있으니 절대 주면 안 돼요.</p>
+      <div class="mine">🐶 예콩이 맞춤 · 등록된 알레르기 항목은 없어요</div>
+      <div class="btnrow">
+        <button class="btn">📝 증상 메모</button>
+        <button class="btn dark">🚑 24시 병원</button>
+      </div>
+    </div>
+
+    <h2 class="h2">최근 물어본 것</h2>
+    <div class="soft rows">
+      <div class="row"><span class="dot" style="background:var(--ok)"></span>🍗 닭가슴살<span class="v" style="color:var(--ok)">안전</span></div>
+      <div class="row"><span class="dot" style="background:var(--warn)"></span>🧀 치즈<span class="v" style="color:var(--warn)">주의</span></div>
+    </div>
+
+    <p class="note">참고용이에요. 수의사 선생님 진단을 대신하진 않아요.<br>모르는 음식은 ‘확인 필요’라고 알려드릴게요.</p>
+  </section>
+
+  <!-- 산책 -->
+  <section class="screen" id="s-walk">
+    <div style="margin:8px 0 14px">
+      <p class="title">오늘의 산책</p>
+      <p class="sub">예콩이랑 같이 걷는 중</p>
+    </div>
+
+    <div class="map">
+      <span class="pill">📍 매탄동 · 걷는 중</span>
+      <svg viewBox="0 0 400 230" preserveAspectRatio="none">
+        <ellipse cx="72" cy="62" rx="52" ry="34" fill="#D8EEE2" opacity=".85"/>
+        <ellipse cx="322" cy="176" rx="58" ry="40" fill="#FFE7EC" opacity=".9"/>
+        <ellipse cx="252" cy="44" rx="38" ry="26" fill="#FFF0C9" opacity=".9"/>
+        <path d="M48 186c42-6 58-44 92-52 34-8 46 26 84 24 38-2 48-46 78-62"
+              fill="none" stroke="#FF9276" stroke-width="4.2" stroke-linecap="round" opacity=".85"/>
+        <circle cx="48" cy="186" r="9" fill="#fff" stroke="#FF9276" stroke-width="3.4"/>
+        <circle cx="302" cy="96" r="8" fill="#FF9276" stroke="#fff" stroke-width="3"/>
+      </svg>
+    </div>
+
+    <div class="soft walk">
+      <div>
+        <div class="clock">12:34</div>
+        <div class="s">1.2km · 32kcal · 배변 1회</div>
+      </div>
+      <button class="stop">정지</button>
+    </div>
+
+    <h2 class="h2">최근 산책</h2>
+    <div class="soft rows">
+      <div class="row"><span class="dot" style="background:var(--peach)"></span>오늘 오전 · 24분<span class="v">1.1km</span></div>
+      <div class="row"><span class="dot" style="background:var(--butter)"></span>어제 저녁 · 41분<span class="v">2.6km</span></div>
+      <div class="row"><span class="dot" style="background:var(--mint)"></span>어제 아침 · 18분<span class="v">0.8km</span></div>
+    </div>
+
+    <p class="note">화면이 꺼지면 그 구간은 경로가 비어요.<br>시간이랑 배변 기록은 그대로 남아요.</p>
+  </section>
+
+  <nav class="nav">
+    <div class="in">
+      <button class="tab on" data-t="home"><span class="i"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 10.8 12 4.4l8 6.4"/><path d="M6.4 9.8V19h11.2V9.8"/><path d="M10.2 19v-4.6h3.6V19"/></svg></span>홈</button>
+      <button class="tab" data-t="eat"><span class="i"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M5.4 5.6h10.4a3.9 3.9 0 0 1 0 7.8h-5.2l-5.2 4v-4a3.9 3.9 0 0 1 0-7.8z"/><path d="M9 9.4h3.4"/></svg></span>먹어도?</button>
+      <button class="tab" data-t="walk"><span class="i"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="10" cy="6" r="2.2"/><circle cx="17" cy="7.6" r="1.9"/><circle cx="6.2" cy="9.4" r="1.7"/><circle cx="4.6" cy="14" r="1.5"/><path d="M8 20c-2.4-1.6-3-4.4-1.6-6.2 1.2-1.5 3.4-1.8 5-.7 1.3-.9 3.2-.7 4.2.5 1.3 1.6 1.1 4.3-.9 5.6-1.9 1.2-4.7 1.7-6.7.8z"/></svg></span>산책</button>
+      <button class="tab" data-t="more"><span class="i"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="2.8"/><circle cx="16.4" cy="10" r="2.2"/><path d="M3.6 19c.4-3 2.7-4.6 5.4-4.6s5 1.6 5.4 4.6"/><path d="M16.2 14.6c2 .1 3.6 1.5 4 4"/></svg></span>가족</button>
+    </div>
+  </nav>
+</div>
+<script>
+  const m={home:'s-home',eat:'s-eat',walk:'s-walk',more:'s-home'};
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(m[b.dataset.t]).classList.add('active');
+    window.scrollTo(0,0);
+  }));
+</script>
+</body>
+</html>
