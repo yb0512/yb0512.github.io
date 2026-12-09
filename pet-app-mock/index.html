@@ -50,7 +50,9 @@
   /* ---------- 헤더 ---------- */
   .top{display:flex;align-items:center;gap:14px;margin:6px 0 16px}
   .photo{position:relative;width:86px;height:86px;flex:none}
-  .photo img{width:100%;height:100%;object-fit:cover;border:2.5px solid var(--ink);border-radius:22px 26px 20px 24px;background:#fff;transform:rotate(-2deg)}
+  .photo img{width:100%;height:100%;object-fit:cover;object-position:center 26%;border:2.5px solid var(--ink);border-radius:22px 26px 20px 24px;background:#fff;transform:rotate(-2deg)}
+  .ico-svg{width:24px;height:24px;display:block;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .qa .ico{display:flex;align-items:center;gap:6px;margin-bottom:6px}
   .tape{position:absolute;left:14px;top:-11px;width:58px;height:20px;background:rgba(255,207,92,.72);border:1px solid rgba(74,63,57,.18);transform:rotate(-6deg);border-radius:3px}
   .who .n{font-size:26px;font-weight:700;margin:0;letter-spacing:-.5px}
   .who .m{font-size:15px;color:var(--ink-2);margin:0}
@@ -159,8 +161,8 @@
     </div>
 
     <div class="quick">
-      <button class="qa"><span class="ico">🦮</span><span class="t">산책 시작</span><span class="s">경로도 그려줘</span></button>
-      <button class="qa soft"><span class="ico">💩</span><span class="t">배변 기록</span><span class="s">한 번만 누르면 끝</span></button>
+      <button class="qa"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="10" cy="6" r="2.2"/><circle cx="17" cy="7.6" r="1.9"/><circle cx="6.2" cy="9.4" r="1.7"/><circle cx="4.6" cy="14" r="1.5"/><path d="M8 20c-2.4-1.6-3-4.4-1.6-6.2 1.2-1.5 3.4-1.8 5-.7 1.3-.9 3.2-.7 4.2.5 1.3 1.6 1.1 4.3-.9 5.6-1.9 1.2-4.7 1.7-6.7.8z"/></svg></span><span class="t">산책 시작</span><span class="s">경로도 그려줘</span></button>
+      <button class="qa soft"><span class="ico"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M6 6.5h8.5a4 4 0 0 1 0 8H9l-4.5 3.5v-3.5A4 4 0 0 1 6 6.5z"/><path d="M8.5 10.2h4"/><path d="M8.5 12.6h2.4"/></svg></span><span class="t">배변 기록</span><span class="s">한 번만 누르면 끝</span></button>
     </div>
 
     <h2 class="h2"><span>오늘의 기록</span></h2>
@@ -188,7 +190,7 @@
     </div>
 
     <div class="search">
-      <span style="font-size:19px">✏️</span>
+      <svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 20l1.2-4.4 9.6-9.6a2 2 0 0 1 2.8 0l1.4 1.4a2 2 0 0 1 0 2.8L9.4 19.8z"/><path d="M14.6 7.2l2.6 2.6"/></svg>
       <input placeholder="음식 이름 (예: 포도)">
     </div>
 
@@ -262,10 +264,10 @@
 
   <nav class="nav">
     <div class="in">
-      <button class="tab on" data-t="home"><span class="i">🏠</span>홈</button>
-      <button class="tab" data-t="eat"><span class="i">💬</span>먹어도?</button>
-      <button class="tab" data-t="walk"><span class="i">🦮</span>산책</button>
-      <button class="tab" data-t="more"><span class="i">👨‍👩‍👧</span>가족</button>
+      <button class="tab on" data-t="home"><span class="i"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M4 10.8 12 4.4l8 6.4"/><path d="M6.4 9.8V19h11.2V9.8"/><path d="M10.2 19v-4.6h3.6V19"/></svg></span>홈</button>
+      <button class="tab" data-t="eat"><span class="i"><svg class="ico-svg" viewBox="0 0 24 24"><path d="M5.4 5.6h10.4a3.9 3.9 0 0 1 0 7.8h-5.2l-5.2 4v-4a3.9 3.9 0 0 1 0-7.8z"/><path d="M9 9.4h3.4"/></svg></span>먹어도?</button>
+      <button class="tab" data-t="walk"><span class="i"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="10" cy="6" r="2.2"/><circle cx="17" cy="7.6" r="1.9"/><circle cx="6.2" cy="9.4" r="1.7"/><circle cx="4.6" cy="14" r="1.5"/><path d="M8 20c-2.4-1.6-3-4.4-1.6-6.2 1.2-1.5 3.4-1.8 5-.7 1.3-.9 3.2-.7 4.2.5 1.3 1.6 1.1 4.3-.9 5.6-1.9 1.2-4.7 1.7-6.7.8z"/></svg></span>산책</button>
+      <button class="tab" data-t="more"><span class="i"><svg class="ico-svg" viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="2.8"/><circle cx="16.4" cy="10" r="2.2"/><path d="M3.6 19c.4-3 2.7-4.6 5.4-4.6s5 1.6 5.4 4.6"/><path d="M16.2 14.6c2 .1 3.6 1.5 4 4"/></svg></span>가족</button>
     </div>
   </nav>
 </div>
