@@ -451,6 +451,12 @@
     .main { height: calc(100vh - 104px); min-height: 540px; position: sticky; top: 76px; }
     .feed { flex: 1 1 auto; overflow-y: auto; }
   }
+  .main > .chathead,
+  .main > .filters,
+  .main > .searchwrap,
+  .main > .composer { flex: 0 0 auto; }
+  .main > .composer { margin-top: auto; }
+  .feed { min-height: 0; }
   .chathead {
     display: flex; align-items: center; gap: 8px;
     padding: 10px 13px 8px; border-bottom: 1px solid var(--line);
@@ -2054,8 +2060,9 @@
 
     /* 넓은 화면은 채팅창 안에서만, 폰은 오피스가 먼저 보이도록 자동 스크롤하지 않습니다. */
     if (desktop && (nearBottom || !state.scrolledOnce)) {
-      scroller.scrollTop = scroller.scrollHeight;
       state.scrolledOnce = true;
+      var sc = scroller;
+      requestAnimationFrame(function () { sc.scrollTop = sc.scrollHeight; });
     } else if (desktop) {
       state.scrolledOnce = true;
     }
