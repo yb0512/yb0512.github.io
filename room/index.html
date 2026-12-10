@@ -143,6 +143,11 @@
     font-size: 17.5px; font-weight: 400; letter-spacing: .2px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .t-short { display: none; }
+  @media (max-width: 560px) {
+    .t-long { display: none; }
+    .t-short { display: inline; }
+  }
   .brand p { margin: 1px 0 0; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .top-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 
@@ -244,9 +249,12 @@
   }
   .office-head h2 {
     margin: 0; font-family: var(--display); font-weight: 400;
-    font-size: 15px; letter-spacing: .2px;
+    font-size: 15px; letter-spacing: .2px; white-space: nowrap;
   }
-  .office-meta { margin-left: auto; font-size: 10.5px; color: var(--ink-3); text-align: right; line-height: 1.3; }
+  .office-meta {
+    margin-left: auto; font-size: 10.5px; color: var(--ink-3); text-align: right; line-height: 1.3;
+    max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
   .office-meta b { color: var(--mint); }
 
   .room { position: relative; }
@@ -700,7 +708,7 @@
       <div class="brand">
         <span class="mark">🏠</span>
         <div style="min-width:0">
-          <h1>예콩이네 미니홈피 · 오피스</h1>
+          <h1><span class="t-long">예콩이네 미니홈피 · 오피스</span><span class="t-short">예콩이네 오피스</span></h1>
           <p>Pickle · Cue · 키링 · Vooy · Muse가 일하는 우리 방</p>
         </div>
       </div>
