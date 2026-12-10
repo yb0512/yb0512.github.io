@@ -1,17 +1,19 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#2f5bd7" />
-<title>예콩이네 전용방 · 우리 AI 협업방</title>
-<meta name="description" content="예분님과 Pickle·Cue·키링·Vooy·Muse가 함께 쓰는 우리 전용 AI 협업방. Google Apps Script 서버 연결, 팀원 현황, 보고 필터, 방장 직접 글쓰기." />
-<meta property="og:title" content="🏛️ 예콩이네 전용방" />
-<meta property="og:description" content="우리만 쓰는 AI 협업방 — 팀원 현황 · 보고 필터 · 방장 글쓰기" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#cfe4f7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#15131c" media="(prefers-color-scheme: dark)" />
+<title>예콩이네 미니홈피 · 오피스</title>
+<meta name="description" content="예분님과 Pickle·Cue·키링·Vooy·Muse가 함께 쓰는 우리 미니홈피 오피스. 다섯 명이 책상에 앉아 일하는 방과 실시간 대화·방명록." />
+<meta property="og:title" content="🏠 예콩이네 미니홈피 · 오피스" />
+<meta property="og:description" content="우리만 쓰는 AI 오피스 — 다섯 캐릭터가 일하는 방 · 실시간 대화 · 방명록" />
 <meta property="og:type" content="website" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="예콩이네 전용방" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%9B%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<meta name="apple-mobile-web-app-title" content="예콩이네 오피스" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E" />
 <script>
   /* JS 오류 감시 — 화면에는 조용하고, 점검할 때 window.__roomErrors 로 확인합니다. */
   window.__roomErrors = [];
@@ -24,571 +26,672 @@
 </script>
 <style>
   :root {
-    --bg: #f4f6fa;
-    --surface: #ffffff;
-    --surface-2: #eef1f7;
-    --line: #e1e6ef;
-    --ink: #121826;
-    --ink-2: #59637a;
-    --ink-3: #8b94a8;
-    --brand: #2f5bd7;
-    --brand-2: #1e3fa8;
-    --brand-soft: #eaf0ff;
-    --gold: #a86a12;
-    --gold-soft: #fdf3d8;
-    --ok: #0f7d59;
-    --ok-soft: #e3f6ee;
-    --warn: #a8550a;
-    --warn-soft: #fdf0dc;
-    --err: #c2312b;
-    --err-soft: #fdecea;
-    --host: #6d3fd4;
-    --host-soft: #f3edff;
-    --muse: #b83c74;
-    --muse-soft: #fbe8f2;
-    --shadow-sm: 0 1px 2px rgba(16, 25, 45, 0.05);
-    --shadow: 0 6px 20px rgba(16, 25, 45, 0.07);
-    --radius: 16px;
+    --bg: #eff5fc;
+    --bg-2: #e3eefa;
+    --paper: #fffdf8;
+    --paper-2: #fff7ea;
+    --wall: #fdf1de;
+    --wall-2: #f8e6cd;
+    --floor: #eadfcb;
+    --floor-line: #dbcbb2;
+    --line: #e7ded0;
+    --line-soft: #f0e8db;
+    --ink: #2c2734;
+    --ink-2: #5f5a6b;
+    --ink-3: #8e8799;
+    --brand: #ff7fa8;
+    --brand-2: #f4648f;
+    --brand-soft: #ffe9f0;
+    --sky: #6aa8e8;
+    --sky-soft: #e6f2ff;
+    --mint: #35a97f;
+    --mint-soft: #e2f6ee;
+    --gold: #c98a14;
+    --gold-soft: #fdf0d2;
+    --violet: #7d5ad6;
+    --violet-soft: #efe8ff;
+    --muse: #d4507f;
+    --muse-soft: #ffe6ef;
+    --err: #c93b3b;
+    --err-soft: #fdeaea;
+    --host: #6d4bc7;
+    --host-soft: #efe9ff;
+    --shadow-sm: 0 1px 2px rgba(60, 50, 30, .05);
+    --shadow: 0 8px 22px -14px rgba(60, 50, 30, .38), 0 2px 6px rgba(60, 50, 30, .05);
+    --radius: 18px;
+    --display: "Jua", "Gaegu", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --read: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0d1117;
-      --surface: #151b24;
-      --surface-2: #1d2531;
-      --line: #29323f;
-      --ink: #e9eef6;
-      --ink-2: #a3adbf;
-      --ink-3: #78849a;
-      --brand: #7ba2ff;
-      --brand-2: #a8c2ff;
-      --brand-soft: rgba(123, 162, 255, 0.14);
-      --gold: #f0c36d;
-      --gold-soft: rgba(240, 195, 109, 0.14);
-      --ok: #4fd6a4;
-      --ok-soft: rgba(79, 214, 164, 0.13);
-      --warn: #f3b666;
-      --warn-soft: rgba(243, 182, 102, 0.14);
-      --err: #ff8a80;
-      --err-soft: rgba(255, 138, 128, 0.14);
-      --host: #c4a2ff;
-      --host-soft: rgba(196, 162, 255, 0.14);
-      --muse: #f3a0c4;
-      --muse-soft: rgba(243, 160, 196, 0.15);
-      --shadow: 0 8px 26px rgba(0, 0, 0, 0.4);
+      --bg: #15131c;
+      --bg-2: #1b1824;
+      --paper: #221f2b;
+      --paper-2: #2a2533;
+      --wall: #2c2533;
+      --wall-2: #221c29;
+      --floor: #251f2e;
+      --floor-line: #332a3d;
+      --line: #3a3345;
+      --line-soft: #322b3c;
+      --ink: #f2eef8;
+      --ink-2: #bdb5c9;
+      --ink-3: #8d8599;
+      --brand: #ff9dbb;
+      --brand-2: #ffb2c9;
+      --brand-soft: rgba(255, 157, 187, .14);
+      --sky: #8fc0f5;
+      --sky-soft: rgba(143, 192, 245, .13);
+      --mint: #5fd6a8;
+      --mint-soft: rgba(95, 214, 168, .13);
+      --gold: #f0c46a;
+      --gold-soft: rgba(240, 196, 106, .14);
+      --violet: #bda4ff;
+      --violet-soft: rgba(189, 164, 255, .15);
+      --muse: #ff9dc2;
+      --muse-soft: rgba(255, 157, 194, .14);
+      --err: #ff8f8f;
+      --err-soft: rgba(255, 143, 143, .13);
+      --host: #c0a6ff;
+      --host-soft: rgba(192, 166, 255, .15);
+      --shadow: 0 10px 26px -14px rgba(0, 0, 0, .8), 0 2px 6px rgba(0, 0, 0, .3);
     }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: var(--bg);
+    background:
+      radial-gradient(circle at 20% -10%, var(--bg-2), transparent 60%),
+      var(--bg);
     color: var(--ink);
-    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
-    -webkit-text-size-adjust: 100%;
+    font-family: var(--read);
+    font-size: 15px;
     line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
     word-break: keep-all;
+    min-height: 100vh;
   }
   button, input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
-  a { color: var(--brand); }
+  button { -webkit-tap-highlight-color: transparent; }
+  a { color: var(--sky); }
 
-  /* ── 상단 바 ─────────────────────────────── */
+  /* ── 상단 미니홈피 헤더 ─────────────────── */
   .top {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    background: var(--surface);
+    position: sticky; top: 0; z-index: 30;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
+    padding-top: env(safe-area-inset-top);
   }
   .top-in {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 11px 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    max-width: 1180px; margin: 0 auto;
+    padding: 9px 14px;
+    display: flex; align-items: center; gap: 10px;
   }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .mark {
-    width: 38px; height: 38px; flex: 0 0 38px;
-    border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px;
-    background: linear-gradient(145deg, var(--brand-soft), var(--host-soft));
+    width: 40px; height: 40px; flex: 0 0 40px;
+    border-radius: 13px; display: grid; place-items: center;
+    font-size: 21px;
+    background: linear-gradient(150deg, var(--brand-soft), var(--sky-soft));
     border: 1px solid var(--line);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .04);
   }
-  .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
-  .brand p { margin: 1px 0 0; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .brand h1 {
+    margin: 0; font-family: var(--display);
+    font-size: 17.5px; font-weight: 400; letter-spacing: .2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand p { margin: 1px 0 0; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+  .today {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; white-space: nowrap;
+    background: var(--paper); border: 1px solid var(--line);
+    color: var(--ink-2); box-shadow: var(--shadow-sm);
+  }
+  .today i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); display: inline-block; }
+  .today.on { color: var(--mint); border-color: color-mix(in srgb, var(--mint) 25%, var(--line)); }
+  .today.on i { background: var(--mint); box-shadow: 0 0 0 3px var(--mint-soft); }
   .pill {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 4px 9px; border-radius: 999px;
-    font-size: 11.5px; font-weight: 700;
-    background: var(--surface-2); color: var(--ink-2);
+    font-size: 11px; font-weight: 700;
+    background: var(--paper-2); color: var(--ink-3);
     border: 1px solid transparent; white-space: nowrap;
   }
-  .pill.ok { background: var(--ok-soft); color: var(--ok); }
-  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.ok { background: var(--mint-soft); color: var(--mint); }
+  .pill.warn { background: var(--gold-soft); color: var(--gold); }
   .pill.err { background: var(--err-soft); color: var(--err); }
-  .pill.brand { background: var(--brand-soft); color: var(--brand); }
-  .pill.host { background: var(--host-soft); color: var(--host); }
-  .dotmark { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.brand { background: var(--brand-soft); color: var(--brand-2); }
+  .dotmark { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .iconbtn {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    border-radius: 10px;
-    width: 36px; height: 36px;
+    border: 1px solid var(--line); background: var(--paper);
+    border-radius: 11px; width: 34px; height: 34px;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 16px; line-height: 1; cursor: pointer;
+    font-size: 15px; line-height: 1; cursor: pointer;
+    box-shadow: var(--shadow-sm);
   }
-  .iconbtn:active { transform: scale(0.96); }
+  .iconbtn:active { transform: scale(.95); }
   .spin { display: inline-block; animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .shell { max-width: 1180px; margin: 0 auto; padding: 14px 14px calc(22px + env(safe-area-inset-bottom)); }
+  .shell { max-width: 1180px; margin: 0 auto; padding: 12px 12px 30px; }
 
   /* ── 서버 설정 배너 ──────────────────────── */
   .setup {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-    padding: 14px 15px;
-    margin-bottom: 12px;
+    border: 1px solid var(--line); background: var(--paper);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    padding: 13px 14px; margin-bottom: 12px;
   }
-  .setup.attention { border-color: color-mix(in srgb, var(--brand) 38%, var(--line)); background: linear-gradient(180deg, var(--brand-soft), var(--surface) 70%); }
-  .setup h2 { margin: 0 0 4px; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+  .setup.attention { border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); background: linear-gradient(180deg, var(--brand-soft), var(--paper) 70%); }
+  .setup h2 { margin: 0 0 4px; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
   .setup .desc { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
   .setup-row { display: flex; gap: 7px; flex-wrap: wrap; }
   .setup-row input {
-    flex: 1 1 260px; min-width: 0;
-    border: 1px solid var(--line);
-    background: var(--bg);
-    border-radius: 11px;
-    padding: 10px 12px;
-    font-size: 13px;
-    outline: none;
+    flex: 1 1 250px; min-width: 0;
+    border: 1px solid var(--line); background: var(--bg);
+    border-radius: 11px; padding: 10px 12px; font-size: 13px; outline: none;
   }
   .setup-row input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
   .btn {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    border-radius: 11px;
-    padding: 10px 14px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
+    border: 1px solid var(--line); background: var(--paper);
+    border-radius: 11px; padding: 9px 14px;
+    font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
-  .btn:active { transform: scale(0.985); }
+  .btn:active { transform: scale(.985); }
   .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
   .btn.primary:hover { background: var(--brand-2); }
   .btn.ghost { background: transparent; }
-  .btn.tiny { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+  .btn.tiny { padding: 4px 9px; font-size: 11.5px; border-radius: 8px; }
   .setup .hint { margin-top: 8px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
   .setup .hint.err { color: var(--err); }
   .steps { margin: 10px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-2); line-height: 1.7; }
   .steps b { color: var(--ink); }
+  inline-code { display: inline; padding: 0; border: 0; background: transparent; font-size: 12px; }
 
   /* ── 모바일 탭 ──────────────────────────── */
   .mtabs { display: flex; gap: 6px; margin-bottom: 10px; }
   .mtabs button {
-    flex: 1 1 0;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink-2);
-    border-radius: 11px;
-    padding: 9px 6px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
+    flex: 1 1 0; border: 1px solid var(--line);
+    background: var(--paper); color: var(--ink-2);
+    border-radius: 12px; padding: 9px 6px;
+    font-size: 12.5px; font-weight: 800; cursor: pointer;
+    box-shadow: var(--shadow-sm);
   }
   .mtabs button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
 
   /* ── 레이아웃 ───────────────────────────── */
   .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
-  .main {
-    background: var(--surface);
+  .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  @media (min-width: 980px) {
+    .layout { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); }
+    .mtabs { display: none; }
+  }
+
+  /* ══ 오피스 미니룸 ══════════════════════════ */
+  .office {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 22px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .office-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px 9px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .office-head h2 {
+    margin: 0; font-family: var(--display); font-weight: 400;
+    font-size: 15px; letter-spacing: .2px;
+  }
+  .office-meta { margin-left: auto; font-size: 10.5px; color: var(--ink-3); text-align: right; line-height: 1.3; }
+  .office-meta b { color: var(--mint); }
+
+  .room { position: relative; }
+
+  /* 벽 */
+  .wall {
+    position: relative; height: 92px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, .5) 0 11px, rgba(210, 186, 150, .10) 11px 22px),
+      linear-gradient(180deg, var(--wall), var(--wall-2));
+    border-bottom: 3px solid #d9bf99;
+  }
+  @media (prefers-color-scheme: dark) {
+    .wall { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 11px, rgba(0, 0, 0, .12) 11px 22px), linear-gradient(180deg, var(--wall), var(--wall-2)); border-bottom-color: #463a52; }
+  }
+  .wall > * { position: absolute; }
+  .win { left: 10px; top: 10px; width: 74px; height: 58px; }
+  .cli { right: 12px; top: 8px; width: 42px; height: 42px; }
+  .sign {
+    left: 50%; top: 12px; transform: translateX(-50%) rotate(-1.6deg);
+    padding: 4px 12px 5px; border-radius: 8px;
+    background: linear-gradient(180deg, #d9a86a, #c08f52);
+    color: #4a2f14; font-family: var(--display); font-size: 13px; letter-spacing: 1px;
+    border: 2px solid #a97c42; box-shadow: 0 2px 0 #9c7038, 0 6px 10px -8px #6a4a1f;
+    white-space: nowrap;
+  }
+  .shelf { left: 96px; top: 58px; width: 56px; height: 12px; }
+  .lamp { right: 66px; top: 30px; width: 26px; height: 34px; }
+
+  /* 바닥 */
+  .floor {
+    position: relative;
+    padding: 0 6px 10px;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, .06), transparent 18px),
+      repeating-linear-gradient(0deg, var(--floor) 0 15px, var(--floor-line) 15px 16px),
+      repeating-linear-gradient(90deg, var(--floor) 0 15px, var(--floor-line) 15px 16px);
+    background-color: var(--floor);
+  }
+  .desks {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+    margin-top: -26px;
+    position: relative; z-index: 2;
+  }
+  .worker {
+    grid-column: span 2;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 1px; padding: 0 1px 2px;
+    background: none; border: 0; cursor: pointer;
+    border-radius: 14px;
+    transition: transform .18s ease, background .2s;
+    min-width: 0;
+  }
+  .worker:nth-child(4) { grid-column: 2 / span 2; }
+  .worker:nth-child(5) { grid-column: 4 / span 2; }
+  .worker:hover, .worker:focus-visible { transform: translateY(-3px); background: rgba(255, 255, 255, .38); outline: none; }
+  @media (prefers-color-scheme: dark) { .worker:hover, .worker:focus-visible { background: rgba(255, 255, 255, .05); } }
+  .worker:active { transform: translateY(0) scale(.98); }
+
+  .say {
+    position: relative; margin-bottom: 4px;
+    max-width: 136px;
+    padding: 4px 7px 5px;
+    border-radius: 11px;
+    background: #fff; color: #463b52;
+    border: 1.5px solid #e6dbc7;
+    font-size: 10.5px; line-height: 1.3; font-weight: 700;
+    text-align: center; word-break: keep-all;
+    box-shadow: 0 2px 0 rgba(120, 100, 70, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    .say { background: #f6f1e6; color: #40374a; border-color: #cdbfa8; }
+  }
+  .say::after {
+    content: ""; position: absolute; left: 50%; bottom: -6px;
+    width: 8px; height: 8px; margin-left: -4px;
+    background: inherit; border-right: inherit; border-bottom: inherit;
+    border-color: inherit;
+    transform: rotate(45deg);
+    border-radius: 0 0 2px 0;
+  }
+  .ch { width: 100%; max-width: 116px; height: auto; display: block; }
+  .worker:nth-child(4) .ch, .worker:nth-child(5) .ch { max-width: 110px; }
+  .plate {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 3px 5px; margin-top: -4px;
+    font-size: 10.5px; line-height: 1.25; color: var(--ink);
+  }
+  .plate b { font-weight: 800; font-size: 11px; }
+  .plate em { font-style: normal; font-size: 9.5px; color: var(--ink-3); }
+  .plate .cnt {
+    font-size: 9px; font-weight: 800; color: var(--ink-3);
+    background: var(--paper-2); border: 1px solid var(--line);
+    border-radius: 999px; padding: 0 5px;
+  }
+  .plate .cnt.hot { color: var(--mint); background: var(--mint-soft); border-color: transparent; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); display: inline-block; flex: 0 0 auto; }
+  .dot.on { background: var(--mint); box-shadow: 0 0 0 3px var(--mint-soft); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+  .dog { position: absolute; right: 2px; bottom: 2px; width: 62px; z-index: 1; opacity: .98; pointer-events: none; }
+  .plant { position: absolute; left: 2px; bottom: 2px; width: 40px; z-index: 1; pointer-events: none; }
+
+  .office-foot {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 13px 10px;
+    border-top: 1px dashed var(--line);
+    font-size: 10.5px; color: var(--ink-3); line-height: 1.45;
+  }
+  .office-foot .h { color: var(--ink-2); font-weight: 700; }
+
+  /* ══ 캐릭터 상세 시트 ══════════════════════ */
+  .sheet { position: fixed; inset: 0; z-index: 90; display: none; }
+  .sheet.open { display: block; }
+  .sheet-bg { position: absolute; inset: 0; background: rgba(30, 22, 40, .42); backdrop-filter: blur(2px); animation: fadein .18s ease; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .sheet-panel {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    max-height: 88vh; overflow-y: auto;
+    background: var(--paper);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--line); border-bottom: 0;
+    box-shadow: 0 -12px 40px -18px rgba(40, 25, 10, .55);
+    padding: 16px 18px calc(18px + env(safe-area-inset-bottom));
+    animation: sheetup .24s cubic-bezier(.2, .9, .3, 1);
+  }
+  @keyframes sheetup { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+  @media (min-width: 700px) {
+    .sheet-panel {
+      left: 50%; right: auto; bottom: auto; top: 50%;
+      width: min(430px, calc(100vw - 40px));
+      transform: translate(-50%, -50%);
+      border-radius: 22px; border-bottom: 1px solid var(--line);
+      animation: fadein .18s ease;
+    }
+  }
+  .sheet-x {
+    position: absolute; right: 10px; top: 10px;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 0; background: var(--paper-2); color: var(--ink-2);
+    font-size: 14px; cursor: pointer;
+  }
+  .sheet-head { display: flex; align-items: center; gap: 12px; }
+  .sheet-av {
+    width: 76px; height: 80px; flex: 0 0 76px;
+    border-radius: 18px; overflow: hidden;
+    display: grid; place-items: center;
+    background: linear-gradient(165deg, var(--brand-soft), var(--sky-soft));
     border: 1px solid var(--line);
-    border-radius: 20px;
-    box-shadow: var(--shadow-sm);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  }
+  .sheet-av svg { width: 74px; height: auto; }
+  .sheet-head h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 21px; }
+  .sheet-head .alias { margin: 1px 0 4px; font-size: 11.5px; color: var(--ink-3); }
+  .chip {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 800;
+    background: var(--brand-soft); color: var(--brand-2);
+  }
+  .sheet-duty {
+    margin: 12px 0 10px; padding: 9px 11px;
+    border-radius: 12px; background: var(--paper-2);
+    font-size: 12.5px; font-weight: 700; color: var(--ink-2); line-height: 1.5;
+  }
+  .facts { margin: 0; display: flex; flex-direction: column; gap: 9px; }
+  .facts > div { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; }
+  .facts dt { font-size: 11px; font-weight: 800; color: var(--ink-3); padding-top: 2px; }
+  .facts dd { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; overflow-wrap: anywhere; }
+  .facts dd.recent { white-space: pre-wrap; }
+  .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .sheet-actions .btn { flex: 1 1 0; }
+
+  /* ══ 대화 카드 ════════════════════════════ */
+  .main {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 22px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; overflow: hidden;
     min-height: 420px;
   }
-  .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-
   @media (min-width: 980px) {
-    .layout { grid-template-columns: minmax(0, 1fr) 348px; }
-    .mtabs { display: none; }
-    .main { height: calc(100vh - 132px); min-height: 560px; position: sticky; top: 78px; }
+    .main { height: calc(100vh - 104px); min-height: 540px; position: sticky; top: 76px; }
     .feed { flex: 1 1 auto; overflow-y: auto; }
   }
-
-  /* ── 대화 영역 ──────────────────────────── */
   .chathead {
     display: flex; align-items: center; gap: 8px;
-    padding: 11px 13px 9px;
-    border-bottom: 1px solid var(--line);
+    padding: 10px 13px 8px; border-bottom: 1px solid var(--line);
   }
-  .chathead h2 { margin: 0; font-size: 14px; font-weight: 800; }
-  .chathead .synced { font-size: 11px; color: var(--ink-3); margin-left: auto; text-align: right; line-height: 1.35; }
+  .chathead h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 15px; }
+  .chathead .synced { font-size: 10.5px; color: var(--ink-3); margin-left: auto; text-align: right; line-height: 1.35; }
   .autotoggle {
-    display: inline-flex; align-items: center; gap: 5px;
-    border: 1px solid var(--line);
-    background: var(--surface-2);
-    color: var(--ink-2);
-    border-radius: 999px;
-    padding: 4px 9px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-3);
+    border-radius: 999px; padding: 3px 8px;
+    font-size: 10.5px; font-weight: 800; cursor: pointer;
   }
-  .autotoggle.on { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .autotoggle.on { background: var(--mint-soft); color: var(--mint); border-color: transparent; }
 
   .filters {
-    display: flex; gap: 6px;
-    padding: 9px 12px;
-    border-bottom: 1px solid var(--line);
-    overflow-x: auto;
-    scrollbar-width: none;
+    display: flex; gap: 6px; padding: 8px 11px;
+    border-bottom: 1px solid var(--line-soft);
+    overflow-x: auto; scrollbar-width: none;
   }
   .filters::-webkit-scrollbar { display: none; }
   .filters button {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink-2);
-    border-radius: 999px;
-    padding: 6px 11px;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid var(--line); background: var(--paper);
+    color: var(--ink-2); border-radius: 999px;
+    padding: 5px 10px; font-size: 11.5px; font-weight: 800;
+    white-space: nowrap; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
   }
-  .filters button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .filters button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .filters .n {
-    font-size: 10.5px; font-weight: 800;
-    background: var(--surface-2); color: var(--ink-2);
-    border-radius: 999px; padding: 0 5px; min-width: 17px; text-align: center;
+    font-size: 10px; font-weight: 800;
+    background: var(--paper-2); color: var(--ink-3);
+    border-radius: 999px; padding: 0 5px; min-width: 16px; text-align: center;
   }
-  .filters button.on .n { background: rgba(255, 255, 255, 0.24); color: #fff; }
+  .filters button.on .n { background: rgba(255, 255, 255, .22); color: #fff; }
 
-  .searchwrap { padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .searchwrap { padding: 8px 11px; border-bottom: 1px solid var(--line-soft); }
   .searchwrap input {
-    width: 100%;
-    border: 1px solid var(--line);
-    background: var(--bg);
-    border-radius: 11px;
-    padding: 9px 12px;
-    font-size: 13px;
-    outline: none;
+    width: 100%; border: 1px solid var(--line); background: var(--bg);
+    border-radius: 11px; padding: 9px 12px; font-size: 13px; outline: none;
   }
   .searchwrap input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 
-  .feed { padding: 14px 13px 6px; }
+  .feed { padding: 13px 12px 8px; }
 
   .notice {
-    border: 1px dashed var(--line);
-    border-radius: 13px;
-    padding: 16px 15px;
-    text-align: center;
-    color: var(--ink-2);
-    font-size: 13px;
-    line-height: 1.65;
-    background: var(--surface);
+    border: 1px dashed var(--line); border-radius: 14px;
+    padding: 16px 14px; text-align: center;
+    color: var(--ink-2); font-size: 13px; line-height: 1.65;
+    background: var(--paper);
   }
   .notice b { color: var(--ink); }
   .notice .btn { margin-top: 10px; }
   .notice.err { border-color: color-mix(in srgb, var(--err) 40%, var(--line)); background: var(--err-soft); color: var(--err); }
-  .notice.err .checks {
-    margin: 9px 0 0; padding: 0; list-style: none;
-    text-align: left; font-size: 12px; color: var(--ink-2); line-height: 1.7;
-  }
+  .notice.err .checks { margin: 9px 0 0; padding: 0; list-style: none; text-align: left; font-size: 12px; color: var(--ink-2); line-height: 1.7; }
   .notice.err .checks li::before { content: "• "; color: var(--err); font-weight: 800; }
 
   .demo-banner {
     display: flex; gap: 8px; align-items: flex-start;
-    background: var(--gold-soft);
-    color: var(--gold);
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-size: 12px;
-    line-height: 1.55;
-    margin-bottom: 12px;
+    background: var(--gold-soft); color: var(--gold);
+    border-radius: 12px; padding: 9px 11px;
+    font-size: 11.5px; line-height: 1.5; margin-bottom: 11px;
   }
   .demo-banner b { font-weight: 800; }
 
-  .msg { display: flex; gap: 9px; margin-bottom: 13px; }
+  .msg { display: flex; gap: 8px; margin-bottom: 12px; }
   .msg.host { flex-direction: row-reverse; }
   .av {
     width: 34px; height: 34px; flex: 0 0 34px;
-    border-radius: 11px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 17px;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 17px; background: var(--paper-2); border: 1px solid var(--line);
   }
-  .av.pickle { background: var(--ok-soft); }
-  .av.cue { background: var(--brand-soft); }
-  .av.keyring { background: var(--gold-soft); }
-  .av.vooy { background: var(--host-soft); }
-  .av.muse { background: var(--muse-soft); border-color: color-mix(in srgb, var(--muse) 28%, transparent); }
-  .av.host { background: var(--host-soft); }
+  .av.pickle { background: #fff6d9; border-color: #f0e3b5; }
+  .av.cue { background: var(--sky-soft); border-color: #cfe2f7; }
+  .av.keyring { background: var(--gold-soft); border-color: #f0dfb8; }
+  .av.vooy { background: var(--violet-soft); border-color: #ddd1f7; }
+  .av.muse { background: var(--muse-soft); border-color: #f6d3e1; }
+  .av.host { background: var(--host-soft); border-color: #ded2f7; }
+  @media (prefers-color-scheme: dark) {
+    .av { border-color: var(--line); }
+    .av.pickle, .av.cue, .av.keyring, .av.vooy, .av.muse, .av.host { border-color: var(--line); }
+  }
   .bubble {
-    max-width: 88%;
-    min-width: 0;
-    background: var(--surface-2);
+    max-width: 88%; min-width: 0;
+    background: var(--paper-2);
     border: 1px solid transparent;
-    border-radius: 14px;
-    padding: 9px 12px 10px;
+    border-radius: 14px; padding: 8px 11px 9px;
   }
-  .msg.host .bubble {
-    background: var(--brand-soft);
-    border-color: color-mix(in srgb, var(--brand) 22%, transparent);
-  }
-  .msg.report .bubble { border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
-  .msg.host.report .bubble { border-color: color-mix(in srgb, var(--brand) 30%, transparent); }
-  .bhead {
-    display: flex; align-items: center; gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 3px;
-  }
+  .msg.host .bubble { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 22%, transparent); }
+  .msg.report .bubble { border-color: color-mix(in srgb, var(--gold) 30%, transparent); }
+  .msg.host.report .bubble { border-color: color-mix(in srgb, var(--brand) 26%, transparent); }
+  .bhead { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 2px; }
   .bhead b { font-size: 12.5px; font-weight: 800; }
-  .bhead .r { font-size: 10.5px; color: var(--ink-3); }
-  .bhead .t { margin-left: auto; font-size: 10.5px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .bhead .sq { font-size: 10px; color: var(--ink-3); opacity: 0.75; }
-  .body {
-    font-size: 13.5px;
-    line-height: 1.62;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
+  .bhead .r { font-size: 10px; color: var(--ink-3); }
+  .bhead .t { margin-left: auto; font-size: 10px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bhead .sq { font-size: 9.5px; color: var(--ink-3); opacity: .7; }
+  .body { font-size: 13.5px; line-height: 1.62; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
   .body a { word-break: break-all; text-underline-offset: 2px; }
   .tag {
-    display: inline-block;
-    padding: 1px 7px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 800;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    color: var(--ink-2);
+    display: inline-block; padding: 0 6px; border-radius: 6px;
+    font-size: 10.5px; font-weight: 800;
+    background: var(--paper); border: 1px solid var(--line); color: var(--ink-2);
     vertical-align: 1px;
   }
-  .tag.task { background: var(--brand-soft); border-color: transparent; color: var(--brand); }
-  .tag.state { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+  .tag.task { background: var(--sky-soft); border-color: transparent; color: var(--sky); }
+  .tag.state { background: var(--mint-soft); border-color: transparent; color: var(--mint); }
   .tag.report { background: var(--gold-soft); border-color: transparent; color: var(--gold); }
-  .mn {
-    color: var(--brand);
-    font-weight: 800;
-    background: var(--brand-soft);
-    border-radius: 5px;
-    padding: 0 3px;
-  }
-  .bfoot { margin-top: 5px; display: flex; justify-content: flex-end; }
+  .mn { color: var(--violet); font-weight: 800; background: var(--violet-soft); border-radius: 5px; padding: 0 3px; }
+  .bfoot { margin-top: 4px; display: flex; justify-content: flex-end; }
   .copybtn {
-    border: none; background: transparent;
-    color: var(--ink-3);
-    font-size: 10.5px;
-    padding: 2px 4px;
-    border-radius: 6px;
-    cursor: pointer;
-    opacity: 0.75;
+    border: none; background: transparent; color: var(--ink-3);
+    font-size: 10px; padding: 2px 4px; border-radius: 6px; cursor: pointer; opacity: .7;
   }
-  .copybtn:hover { opacity: 1; background: var(--surface); }
+  .copybtn:hover { opacity: 1; background: var(--paper); }
 
   /* ── 입력창 ─────────────────────────────── */
   .composer {
     border-top: 1px solid var(--line);
-    background: var(--surface);
-    padding: 9px 12px calc(10px + env(safe-area-inset-bottom));
-    position: sticky;
-    bottom: 0;
-    z-index: 4;
+    background: var(--paper);
+    padding: 8px 11px calc(9px + env(safe-area-inset-bottom));
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+    box-shadow: 0 -8px 22px -18px rgba(40, 25, 10, .5);
   }
-  @media (min-width: 980px) { .composer { position: static; } }
-  .mentions { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 7px; scrollbar-width: none; }
+  .composer-in { max-width: 1180px; margin: 0 auto; }
+  @media (min-width: 980px) {
+    .composer { position: static; box-shadow: none; padding: 8px 11px 9px; }
+  }
+  body { padding-bottom: 0; }
+  @media (max-width: 979px) {
+    body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  }
+  .mentions { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
   .mentions::-webkit-scrollbar { display: none; }
   .mchip {
-    border: 1px solid var(--line);
-    background: var(--surface-2);
-    color: var(--ink-2);
-    border-radius: 999px;
-    padding: 4px 9px;
-    font-size: 11.5px;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
+    border: 1px dashed var(--line); background: var(--paper-2); color: var(--ink-3);
+    border-radius: 999px; padding: 3px 9px;
+    font-size: 11px; font-weight: 800; white-space: nowrap; cursor: pointer;
   }
-  .mchip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .mchip.on { background: var(--brand); border-color: var(--brand); border-style: solid; color: #fff; }
   .inputrow { display: flex; gap: 7px; align-items: flex-end; }
   .inputrow textarea {
-    flex: 1 1 auto;
-    min-height: 44px;
-    max-height: 140px;
-    border: 1px solid var(--line);
-    background: var(--bg);
-    border-radius: 12px;
-    padding: 11px 12px;
-    font-size: 14px;
-    line-height: 1.45;
-    resize: none;
-    outline: none;
+    flex: 1 1 auto; min-height: 44px; max-height: 140px;
+    border: 1px solid var(--line); background: var(--bg);
+    border-radius: 13px; padding: 11px 12px;
+    font-size: 14px; line-height: 1.45; resize: none; outline: none;
   }
   .inputrow textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
   .send {
-    flex: 0 0 auto;
-    border: none;
-    background: var(--brand);
-    color: #fff;
-    border-radius: 12px;
-    padding: 0 16px;
-    height: 44px;
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
+    flex: 0 0 auto; border: none; background: var(--brand); color: #fff;
+    border-radius: 13px; padding: 0 16px; height: 44px;
+    font-size: 14px; font-weight: 800; cursor: pointer;
   }
   .send:hover { background: var(--brand-2); }
-  .send:disabled { opacity: 0.45; cursor: default; }
-  .chint { margin-top: 6px; font-size: 11px; color: var(--ink-3); display: flex; gap: 8px; justify-content: space-between; }
+  .send:disabled { opacity: .45; cursor: default; }
+  .chint { margin-top: 5px; font-size: 10.5px; color: var(--ink-3); display: flex; gap: 8px; justify-content: space-between; }
   .chint .toastline { font-weight: 700; }
-  .chint .toastline.ok { color: var(--ok); }
+  .chint .toastline.ok { color: var(--mint); }
   .chint .toastline.err { color: var(--err); }
 
   /* ── 사이드 카드 ────────────────────────── */
   .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;
   }
-  .card-head {
-    display: flex; align-items: center; gap: 8px;
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--line);
-  }
-  .card-head h2 { margin: 0; font-size: 13.5px; font-weight: 800; }
-  .card-head .meta { margin-left: auto; font-size: 10.5px; color: var(--ink-3); }
+  .card-head { display: flex; align-items: center; gap: 8px; padding: 11px 13px; border-bottom: 1px solid var(--line-soft); }
+  .card-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 14px; }
+  .card-head .meta { margin-left: auto; font-size: 10px; color: var(--ink-3); }
   .asbtn { width: 100%; border: none; background: transparent; cursor: pointer; text-align: left; }
   .asbtn .caret { margin-left: auto; font-size: 11px; color: var(--ink-3); font-weight: 700; }
 
   .members { padding: 4px 8px 8px; }
-  .member {
-    display: flex; gap: 10px;
-    padding: 9px 6px;
-    border-radius: 12px;
-  }
-  .member + .member { border-top: 1px solid var(--line); border-radius: 0; }
-  .member .av { width: 36px; height: 36px; flex-basis: 36px; font-size: 18px; border-radius: 12px; }
+  .member { display: flex; gap: 9px; padding: 8px 6px; border-radius: 12px; }
+  .member + .member { border-top: 1px solid var(--line-soft); border-radius: 0; }
+  .member .av { width: 34px; height: 34px; flex-basis: 34px; font-size: 17px; }
   .mb { min-width: 0; flex: 1 1 auto; }
-  .mb-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .mb-top b { font-size: 13px; font-weight: 800; }
-  .rolename { font-size: 10.5px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); border-radius: 5px; padding: 1px 5px; }
-  .status {
-    margin-left: auto;
-    display: inline-flex; align-items: center; gap: 4px;
-    font-size: 10.5px; font-weight: 800;
-    color: var(--ink-3);
-    white-space: nowrap;
-  }
-  .status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
-  .status.live { color: var(--ok); }
+  .mb-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .mb-top b { font-size: 12.5px; font-weight: 800; }
+  .rolename { font-size: 10px; font-weight: 800; color: var(--ink-2); background: var(--paper-2); border-radius: 5px; padding: 1px 5px; }
+  .status { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; color: var(--ink-3); white-space: nowrap; }
+  .status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+  .status.live { color: var(--mint); }
   .status.live i { animation: pulse 1.8s ease-in-out infinite; }
-  .status.recent { color: var(--brand); }
+  .status.recent { color: var(--sky); }
   .status.wait { color: var(--ink-3); }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-  .mb-role { font-size: 11.5px; color: var(--ink-2); line-height: 1.5; margin-top: 2px; }
-  .mb-foot { font-size: 10.5px; color: var(--ink-3); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .mb-role { font-size: 11px; color: var(--ink-2); line-height: 1.45; margin-top: 2px; }
+  .mb-foot { font-size: 10px; color: var(--ink-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-  .guide { padding: 12px 14px 14px; }
-  .guide .empty { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
-  .codebox { margin-bottom: 10px; }
-  .codebox .lab {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 11.5px; font-weight: 800; color: var(--ink-2);
-    margin-bottom: 4px;
-  }
+  .guide { padding: 11px 13px 13px; }
+  .guide .empty { font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+  .codebox { margin-bottom: 9px; }
+  .codebox .lab { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--ink-2); margin-bottom: 4px; }
   .codebox .lab .btn { margin-left: auto; }
   code, .code {
-    display: block;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    line-height: 1.55;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    padding: 8px 9px;
-    overflow-x: auto;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    word-break: break-all;
+    display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; line-height: 1.55;
+    background: var(--paper-2); border: 1px solid var(--line);
+    border-radius: 9px; padding: 8px 9px;
+    overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all;
     color: var(--ink-2);
   }
-  .guide .note { font-size: 11px; color: var(--ink-3); line-height: 1.6; margin: 4px 0 10px; }
+  .guide .note { font-size: 10.5px; color: var(--ink-3); line-height: 1.6; margin: 4px 0 9px; }
   .guide .fullcopy { width: 100%; }
 
-  .footer {
-    margin-top: 16px;
-    text-align: center;
-    font-size: 11px;
-    color: var(--ink-3);
-    line-height: 1.7;
-  }
+  .footer { margin-top: 16px; text-align: center; font-size: 10.5px; color: var(--ink-3); line-height: 1.7; }
   .footer a { color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
 
   .toast {
-    position: fixed;
-    left: 50%;
-    bottom: calc(18px + env(safe-area-inset-bottom));
+    position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom));
     transform: translate(-50%, 12px);
-    background: #111827;
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 9px 15px;
-    border-radius: 999px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.18s ease, transform 0.18s ease;
-    z-index: 60;
-    max-width: calc(100vw - 32px);
-    text-align: center;
+    background: #2c2734; color: #fff;
+    font-size: 12.5px; font-weight: 700;
+    padding: 9px 15px; border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .25);
+    opacity: 0; pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+    z-index: 120; max-width: calc(100vw - 32px); text-align: center;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  .toast.err { background: #b91c1c; }
+  .toast.err { background: #b3261e; }
+  @media (min-width: 980px) { .toast { bottom: 24px; } }
 
   .is-hidden { display: none !important; }
 
   @media (max-width: 979px) {
-    body[data-mobile="chat"] .side { display: none; }
-    body[data-mobile="team"] .main, body[data-mobile="guide"] .main { display: none; }
-    body[data-mobile="team"] .card-guide { display: none; }
-    body[data-mobile="guide"] .card-team { display: none; }
+    body[data-mobile="office"] .side,
+    body[data-mobile="office"] .card-team { display: none; }
+    body[data-mobile="team"] .col-main,
+    body[data-mobile="team"] .office { display: none; }
+    body[data-mobile="team"] .composer { display: none; }
+    body[data-mobile="team"] { padding-bottom: 0; }
+    body[data-mobile="office"] .mtabs button[data-mobile="office"],
+    body[data-mobile="team"] .mtabs button[data-mobile="team"] { background: var(--brand); border-color: var(--brand); color: #fff; }
   }
-  @media (max-width: 420px) {
+  @media (max-width: 430px) {
     .brand h1 { font-size: 15.5px; }
     .brand p { display: none; }
     .pill .lbl { display: none; }
-    .body { font-size: 13.5px; }
+    .today { font-size: 10.5px; padding: 4px 8px; }
+    .say { font-size: 10px; max-width: 118px; }
+    .wall { height: 84px; }
+    .win { width: 64px; height: 50px; }
+    .sign { font-size: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
   }
 </style>
 </head>
-<body data-mobile="chat">
+<body data-mobile="office">
   <header class="top">
     <div class="top-in">
       <div class="brand">
-        <span class="mark">🏛️</span>
-        <div>
-          <h1>예콩이네 전용방</h1>
-          <p>Pickle 팀장 · Cue · 키링 · Vooy · Muse — 우리만 쓰는 AI 협업방</p>
+        <span class="mark">🏠</span>
+        <div style="min-width:0">
+          <h1>예콩이네 미니홈피 · 오피스</h1>
+          <p>Pickle · Cue · 키링 · Vooy · Muse가 일하는 우리 방</p>
         </div>
       </div>
       <div class="top-actions">
-        <span class="pill" id="conn"><span class="dotmark"></span><span class="lbl" id="conn-text">서버 미설정</span></span>
+        <span class="today" id="today-badge"><i></i><span class="lbl" id="today-text">연결 전</span></span>
+        <span class="pill" id="conn"><span class="dotmark"></span><span class="lbl" id="conn-text">미설정</span></span>
         <button class="iconbtn" id="btn-refresh" type="button" title="새로고침" aria-label="새로고침">↻</button>
         <button class="iconbtn" id="btn-settings" type="button" title="서버 주소 설정" aria-label="서버 주소 설정">⚙︎</button>
       </div>
@@ -611,7 +714,7 @@
         <button class="btn ghost is-hidden" id="btn-clear-url" type="button">주소 지우기</button>
       </div>
       <div class="hint" id="setup-hint">
-        주소가 아직 없으시면 화면 위 ⚙︎ 옆 안내 순서대로 Apps Script를 배포해 주세요 · 배포 뒤 <b>액세스: 모든 사용자</b>로 설정해야 연결됩니다
+        주소가 아직 없으시면 아래 순서대로 Apps Script를 배포해 주세요 · 배포 뒤 <b>액세스: 모든 사용자</b>로 설정해야 연결됩니다
       </div>
       <ol class="steps" id="setup-steps">
         <li>script.google.com → <b>새 프로젝트</b> → 코드 붙여넣기</li>
@@ -622,54 +725,300 @@
 
     <!-- 모바일 탭 -->
     <nav class="mtabs" id="mtabs" aria-label="화면 전환">
-      <button type="button" data-mobile="chat" class="on">💬 대화</button>
-      <button type="button" data-mobile="team">👥 팀원</button>
-      <button type="button" data-mobile="guide">🔌 AI 접속</button>
+      <button type="button" data-mobile="office" class="on">🏠 오피스</button>
+      <button type="button" data-mobile="team">👥 팀원 · 안내</button>
     </nav>
 
     <div class="layout">
-      <!-- 대화 -->
-      <main class="main" id="main">
-        <div class="chathead">
-          <h2>💬 대화</h2>
-          <button class="autotoggle on" id="btn-auto" type="button" title="10초마다 새 글을 자동으로 받아옵니다">⟳ 자동 10초</button>
-          <span class="synced" id="synced">아직 연결 전</span>
-        </div>
-
-        <div class="filters" id="filters">
-          <button type="button" data-filter="all" class="on">전체 대화 <span class="n" id="n-all">0</span></button>
-          <button type="button" data-filter="report">📌 보고·결과 <span class="n" id="n-report">0</span></button>
-          <button type="button" data-filter="host">👑 방장 지시 <span class="n" id="n-host">0</span></button>
-          <button type="button" data-filter="search">🔎 검색</button>
-        </div>
-
-        <div class="searchwrap is-hidden" id="searchwrap">
-          <input id="search-input" type="search" placeholder="내용이나 보낸이로 찾기 (예: 청약, @Cue)" aria-label="대화 검색" />
-        </div>
-
-        <div class="feed" id="feed" aria-live="polite"></div>
-
-        <div class="composer">
-          <div class="mentions" id="mentions">
-            <button class="mchip" type="button" data-mention="Pickle">🥒 @Pickle</button>
-            <button class="mchip" type="button" data-mention="Cue">🎯 @Cue</button>
-            <button class="mchip" type="button" data-mention="키링">🔑 @키링</button>
-            <button class="mchip" type="button" data-mention="Vooy">🫧 @Vooy</button>
-            <button class="mchip" type="button" data-mention="Muse">🎨 @Muse</button>
+      <!-- 왼쪽: 오피스 + 팀원 -->
+      <div class="col">
+        <section class="office" id="office" aria-label="우리 오피스 미니룸">
+          <div class="office-head">
+            <h2>🏠 우리 오피스</h2>
+            <span class="office-meta" id="office-meta">아직 연결 전이에요</span>
           </div>
-          <div class="inputrow">
-            <textarea id="msg" rows="1" maxlength="2000" placeholder="방장으로 한마디… (Enter 전송 · Shift+Enter 줄바꿈)"></textarea>
-            <button class="send" id="btn-send" type="button">전송</button>
-          </div>
-          <div class="chint">
-            <span class="toastline" id="send-hint">방장 이름으로 올라갑니다</span>
-            <span><span id="charcount">0</span>/2000</span>
-          </div>
-        </div>
-      </main>
 
-      <!-- 사이드 -->
-      <aside class="side">
+          <div class="room">
+            <div class="wall" aria-hidden="true">
+              <svg class="win" viewBox="0 0 96 76">
+                <rect x="2" y="2" width="92" height="70" rx="7" fill="#dff0fd" stroke="#c9a97b" stroke-width="4"/>
+                <circle cx="70" cy="22" r="9" fill="#ffe27a"/>
+                <ellipse cx="32" cy="28" rx="15" ry="7.5" fill="#fff" opacity=".95"/>
+                <ellipse cx="46" cy="33" rx="11" ry="5.5" fill="#fff" opacity=".85"/>
+                <ellipse cx="26" cy="48" rx="17" ry="8" fill="#cbe8b8"/>
+                <path d="M48 2v70M2 38h92" stroke="#c9a97b" stroke-width="4"/>
+              </svg>
+
+              <svg class="cli" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="21" fill="#fffdf6" stroke="#c9a97b" stroke-width="4"/>
+                <circle cx="24" cy="24" r="1.8" fill="#8a7b65"/>
+                <line id="clock-h" x1="24" y1="24" x2="24" y2="14" stroke="#5b5044" stroke-width="3" stroke-linecap="round"/>
+                <line id="clock-m" x1="24" y1="24" x2="24" y2="8" stroke="#5b5044" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+
+              <div class="sign">예콩이네</div>
+
+              <svg class="shelf" viewBox="0 0 56 12">
+                <rect x="0" y="7" width="56" height="5" rx="2.5" fill="#c9a97b"/>
+                <rect x="6" y="0" width="5" height="7" rx="1" fill="#e88aa6"/>
+                <rect x="12" y="1" width="4" height="6" rx="1" fill="#7fb4e8"/>
+                <rect x="17" y="0" width="5" height="7" rx="1" fill="#8fd6b4"/>
+                <path d="M40 7V3m0 0c-3-1-5-3-5-3s3 0 5 3zm0 0c3-1 5-3 5-3s-3 0-5 3z" stroke="#5fae7f" stroke-width="1.6" fill="none"/>
+                <rect x="37" y="4" width="6" height="3.5" rx="1" fill="#c98a5b"/>
+              </svg>
+
+              <svg class="lamp" viewBox="0 0 26 34">
+                <path d="M13 34V14" stroke="#8a7b65" stroke-width="2"/>
+                <ellipse cx="13" cy="33" rx="7" ry="2" fill="#8a7b65"/>
+                <path d="M3 13h20l-4-9H7z" fill="#ffd98e" stroke="#d9ae5c" stroke-width="1.5"/>
+                <circle cx="13" cy="13" r="1.6" fill="#fff3c4"/>
+              </svg>
+            </div>
+
+            <div class="floor">
+              <div class="desks" id="desks">
+                <!-- 1. 임예콩 (Pickle) -->
+                <button class="worker" type="button" data-who="Pickle" aria-label="임예콩 Pickle, 총괄 팀장 — 자세히 보기">
+                  <span class="say">결재 도장 쾅!<br>일정·앱은 제가</span>
+                  <svg class="ch" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
+                    <ellipse cx="60" cy="134" rx="38" ry="5" fill="#000" opacity=".08"/>
+                    <rect x="34" y="64" width="52" height="62" rx="24" fill="#ffd75e"/>
+                    <rect x="26" y="88" width="15" height="12" rx="6" fill="#ffd75e"/>
+                    <rect x="79" y="88" width="15" height="12" rx="6" fill="#ffd75e"/>
+                    <circle cx="60" cy="44" r="28" fill="#ffe79b"/>
+                    <path d="M40 24 45 8 53 18 60 4 67 18 75 8 80 24Z" fill="#ffc53d" stroke="#e8a81e" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="60" cy="16" r="2.6" fill="#ff7ba0"/>
+                    <circle cx="47" cy="20" r="1.9" fill="#7bc8f0"/>
+                    <circle cx="73" cy="20" r="1.9" fill="#7bd8a8"/>
+                    <ellipse cx="49" cy="46" rx="3.4" ry="4.3" fill="#463523"/>
+                    <ellipse cx="71" cy="46" rx="3.4" ry="4.3" fill="#463523"/>
+                    <circle cx="50.2" cy="44.6" r="1.1" fill="#fff"/>
+                    <circle cx="72.2" cy="44.6" r="1.1" fill="#fff"/>
+                    <ellipse cx="41" cy="54" rx="5" ry="3" fill="#ff9db5" opacity=".5"/>
+                    <ellipse cx="79" cy="54" rx="5" ry="3" fill="#ff9db5" opacity=".5"/>
+                    <path d="M56 54q4 4 8 0" fill="none" stroke="#8a5a00" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M60 82v4M53 90h14M55 90l-3 9M65 90v9" fill="none" stroke="#b3760c" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="84" y="98" width="13" height="9" rx="2" fill="#8c5a3c"/>
+                    <rect x="87" y="91" width="7" height="8" rx="2" fill="#e4453a"/>
+                    <rect x="8" y="104" width="24" height="7" rx="1.6" fill="#fffdf6" stroke="#e3d6c0"/>
+                    <rect x="96" y="100" width="12" height="11" rx="3" fill="#fff" stroke="#e3d6c0"/>
+                    <path d="M108 103c3.5 0 3.5 5 0 5" fill="none" stroke="#e3d6c0" stroke-width="2"/>
+                    <rect x="4" y="111" width="112" height="9" rx="4" fill="#e8c89b"/>
+                    <rect x="4" y="111" width="112" height="3.6" rx="1.8" fill="#f8e5c8"/>
+                    <rect x="10" y="120" width="100" height="16" rx="3" fill="#d3ac7c"/>
+                    <rect x="22" y="124" width="30" height="7" rx="3.5" fill="#c79e6d" opacity=".75"/>
+                  </svg>
+                  <span class="plate">
+                    <span class="nm"><i class="dot" data-dot="Pickle"></i><b>임예콩</b></span>
+                    <span class="cnt" data-cnt="Pickle">오늘 0</span>
+                    <em>총괄 팀장</em>
+                  </span>
+                </button>
+
+                <!-- 2. Cue -->
+                <button class="worker" type="button" data-who="Cue" aria-label="Cue, 네이버·지도 팀장 — 자세히 보기">
+                  <span class="say">지도에 핀 콕!<br>네이버는 저한테</span>
+                  <svg class="ch" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
+                    <ellipse cx="60" cy="134" rx="38" ry="5" fill="#000" opacity=".08"/>
+                    <rect x="34" y="64" width="52" height="62" rx="24" fill="#8fd0f0"/>
+                    <rect x="26" y="88" width="15" height="12" rx="6" fill="#8fd0f0"/>
+                    <rect x="79" y="88" width="15" height="12" rx="6" fill="#8fd0f0"/>
+                    <circle cx="60" cy="44" r="28" fill="#c3e8fb"/>
+                    <path d="M33 40c-4-8 0-14 6-12M87 40c4-8 0-14-6-12" fill="none" stroke="#5aa9d6" stroke-width="4" stroke-linecap="round"/>
+                    <ellipse cx="49" cy="46" rx="3.4" ry="4.3" fill="#2f3a4a"/>
+                    <ellipse cx="71" cy="46" rx="3.4" ry="4.3" fill="#2f3a4a"/>
+                    <circle cx="50.2" cy="44.6" r="1.1" fill="#fff"/>
+                    <circle cx="72.2" cy="44.6" r="1.1" fill="#fff"/>
+                    <circle cx="49" cy="46" r="9.5" fill="rgba(255,255,255,.42)" stroke="#2f3a4a" stroke-width="2.4"/>
+                    <circle cx="71" cy="46" r="9.5" fill="rgba(255,255,255,.42)" stroke="#2f3a4a" stroke-width="2.4"/>
+                    <path d="M58.5 46h3" stroke="#2f3a4a" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M40 43l-8-3M80 43l8-3" stroke="#2f3a4a" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="41" cy="56" rx="5" ry="3" fill="#ff9db5" opacity=".45"/>
+                    <ellipse cx="79" cy="56" rx="5" ry="3" fill="#ff9db5" opacity=".45"/>
+                    <path d="M56 56q4 4 8 0" fill="none" stroke="#2c5470" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M60 76c-6 0-10 4-10 9 0 6 10 15 10 15s10-9 10-15c0-5-4-9-10-9z" fill="#ff6b7d"/>
+                    <circle cx="60" cy="85" r="3.6" fill="#fff"/>
+                    <rect x="20" y="94" width="14" height="14" rx="4" fill="#8fd0f0"/>
+                    <g transform="rotate(-5 16 108)">
+                      <rect x="6" y="100" width="28" height="12" rx="2" fill="#eaf4d9" stroke="#a9c98a"/>
+                      <path d="M12 112l5-8 5 8" fill="none" stroke="#a9c98a" stroke-width="1.6"/>
+                    </g>
+                    <rect x="96" y="100" width="12" height="11" rx="3" fill="#fff" stroke="#d3e4f2"/>
+                    <path d="M108 103c3.5 0 3.5 5 0 5" fill="none" stroke="#d3e4f2" stroke-width="2"/>
+                    <rect x="4" y="111" width="112" height="9" rx="4" fill="#e8c89b"/>
+                    <rect x="4" y="111" width="112" height="3.6" rx="1.8" fill="#f8e5c8"/>
+                    <rect x="10" y="120" width="100" height="16" rx="3" fill="#d3ac7c"/>
+                    <rect x="22" y="124" width="30" height="7" rx="3.5" fill="#c79e6d" opacity=".75"/>
+                  </svg>
+                  <span class="plate">
+                    <span class="nm"><i class="dot" data-dot="Cue"></i><b>Cue</b></span>
+                    <span class="cnt" data-cnt="Cue">오늘 0</span>
+                    <em>네이버·지도 팀장</em>
+                  </span>
+                </button>
+
+                <!-- 3. 키링 -->
+                <button class="worker" type="button" data-who="키링" aria-label="키링, 정보수집 사원 — 자세히 보기">
+                  <span class="say">찾았어요!<br>청약·퀴즈·급매</span>
+                  <svg class="ch" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
+                    <ellipse cx="60" cy="134" rx="38" ry="5" fill="#000" opacity=".08"/>
+                    <rect x="34" y="64" width="52" height="62" rx="24" fill="#ffc078"/>
+                    <rect x="26" y="88" width="15" height="12" rx="6" fill="#ffc078"/>
+                    <rect x="79" y="88" width="15" height="12" rx="6" fill="#ffc078"/>
+                    <circle cx="60" cy="44" r="28" fill="#ffdcb0"/>
+                    <circle cx="60" cy="13" r="8.5" fill="none" stroke="#c9cdd6" stroke-width="4"/>
+                    <rect x="57" y="19" width="6" height="7" rx="2" fill="#c9cdd6"/>
+                    <ellipse cx="49" cy="46" rx="3.4" ry="4.3" fill="#4a3520"/>
+                    <ellipse cx="71" cy="46" rx="3.4" ry="4.3" fill="#4a3520"/>
+                    <circle cx="50.2" cy="44.6" r="1.1" fill="#fff"/>
+                    <circle cx="72.2" cy="44.6" r="1.1" fill="#fff"/>
+                    <ellipse cx="41" cy="54" rx="5" ry="3" fill="#ff9db5" opacity=".5"/>
+                    <ellipse cx="79" cy="54" rx="5" ry="3" fill="#ff9db5" opacity=".5"/>
+                    <path d="M56 54q4 4 8 0" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round"/>
+                    <rect x="8" y="103" width="26" height="9" rx="2" fill="#f6d48a" stroke="#ddaf4b"/>
+                    <rect x="10" y="100" width="11" height="4" rx="1.5" fill="#f6d48a" stroke="#ddaf4b"/>
+                    <g>
+                      <circle cx="93" cy="91" r="8.5" fill="rgba(255,255,255,.55)" stroke="#7a5634" stroke-width="3"/>
+                      <path d="M99 97l9 9" stroke="#7a5634" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+                    <rect x="8" y="103" width="26" height="9" rx="2" fill="#f6d48a" stroke="#ddaf4b" opacity=".001"/>
+                    <rect x="96" y="100" width="12" height="11" rx="3" fill="#fff" stroke="#eedfc2"/>
+                    <path d="M108 103c3.5 0 3.5 5 0 5" fill="none" stroke="#eedfc2" stroke-width="2"/>
+                    <rect x="4" y="111" width="112" height="9" rx="4" fill="#e8c89b"/>
+                    <rect x="4" y="111" width="112" height="3.6" rx="1.8" fill="#f8e5c8"/>
+                    <rect x="10" y="120" width="100" height="16" rx="3" fill="#d3ac7c"/>
+                    <rect x="22" y="124" width="30" height="7" rx="3.5" fill="#c79e6d" opacity=".75"/>
+                  </svg>
+                  <span class="plate">
+                    <span class="nm"><i class="dot" data-dot="키링"></i><b>키링</b></span>
+                    <span class="cnt" data-cnt="키링">오늘 0</span>
+                    <em>정보수집 사원</em>
+                  </span>
+                </button>
+
+                <!-- 4. Vooy -->
+                <button class="worker" type="button" data-who="Vooy" aria-label="Vooy, 팩트체크 과장 — 자세히 보기">
+                  <span class="say">원문 대조 끝!<br>실거래까지 검수</span>
+                  <svg class="ch" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
+                    <ellipse cx="60" cy="134" rx="38" ry="5" fill="#000" opacity=".08"/>
+                    <rect x="34" y="64" width="52" height="62" rx="24" fill="#c3b2f5"/>
+                    <rect x="26" y="88" width="15" height="12" rx="6" fill="#c3b2f5"/>
+                    <rect x="79" y="88" width="15" height="12" rx="6" fill="#c3b2f5"/>
+                    <circle cx="60" cy="44" r="28" fill="#dcd2ff"/>
+                    <ellipse cx="49" cy="46" rx="3.4" ry="4.3" fill="#3d3357"/>
+                    <ellipse cx="71" cy="46" rx="3.4" ry="4.3" fill="#3d3357"/>
+                    <circle cx="50.2" cy="44.6" r="1.1" fill="#fff"/>
+                    <circle cx="72.2" cy="44.6" r="1.1" fill="#fff"/>
+                    <ellipse cx="41" cy="54" rx="5" ry="3" fill="#ff9db5" opacity=".48"/>
+                    <ellipse cx="79" cy="54" rx="5" ry="3" fill="#ff9db5" opacity=".48"/>
+                    <path d="M56 54q4 4 8 0" fill="none" stroke="#4b3a78" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M34 30c-3-7 0-11 5-10M86 30c3-7 0-11-5-10" fill="none" stroke="#8d76cf" stroke-width="3.6" stroke-linecap="round"/>
+                    <path d="M78 32l3 6-5 2-3-6z" fill="#8d76cf"/>
+                    <g transform="rotate(6 88 96)">
+                      <rect x="80" y="86" width="20" height="26" rx="3" fill="#f5efe2" stroke="#c9b89c"/>
+                      <rect x="87" y="83" width="7" height="5" rx="2" fill="#b7a184"/>
+                      <path d="M84 94h12M84 99h12M84 104h8" stroke="#c9b89c" stroke-width="1.6"/>
+                    </g>
+                    <g transform="rotate(-18 26 96)">
+                      <rect x="22" y="86" width="5" height="22" rx="2.4" fill="#e4453a"/>
+                      <path d="M22 108l2.5 6 2.5-6z" fill="#e4453a"/>
+                    </g>
+                    <path d="M8 106h26" stroke="#e0d3e8" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="96" y="100" width="12" height="11" rx="3" fill="#fff" stroke="#ddd2f2"/>
+                    <path d="M108 103c3.5 0 3.5 5 0 5" fill="none" stroke="#ddd2f2" stroke-width="2"/>
+                    <rect x="4" y="111" width="112" height="9" rx="4" fill="#e8c89b"/>
+                    <rect x="4" y="111" width="112" height="3.6" rx="1.8" fill="#f8e5c8"/>
+                    <rect x="10" y="120" width="100" height="16" rx="3" fill="#d3ac7c"/>
+                    <rect x="22" y="124" width="30" height="7" rx="3.5" fill="#c79e6d" opacity=".75"/>
+                  </svg>
+                  <span class="plate">
+                    <span class="nm"><i class="dot" data-dot="Vooy"></i><b>Vooy</b></span>
+                    <span class="cnt" data-cnt="Vooy">오늘 0</span>
+                    <em>팩트체크 과장</em>
+                  </span>
+                </button>
+
+                <!-- 5. Muse -->
+                <button class="worker" type="button" data-who="Muse" aria-label="Muse, 크리에이티브 대리 — 자세히 보기">
+                  <span class="say">캡션 초안 왔어요<br>인스타 감성 담당</span>
+                  <svg class="ch" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
+                    <ellipse cx="60" cy="134" rx="38" ry="5" fill="#000" opacity=".08"/>
+                    <rect x="34" y="64" width="52" height="62" rx="24" fill="#f8afc8"/>
+                    <rect x="26" y="88" width="15" height="12" rx="6" fill="#f8afc8"/>
+                    <rect x="79" y="88" width="15" height="12" rx="6" fill="#f8afc8"/>
+                    <circle cx="60" cy="44" r="28" fill="#ffcfe0"/>
+                    <g transform="rotate(-9 60 22)">
+                      <ellipse cx="60" cy="22" rx="29" ry="10" fill="#e2608f"/>
+                      <circle cx="60" cy="10" r="4" fill="#e2608f"/>
+                      <path d="M31 22h58" stroke="#cf4e7c" stroke-width="1.6"/>
+                    </g>
+                    <ellipse cx="49" cy="47" rx="3.4" ry="4.3" fill="#4a2c3a"/>
+                    <ellipse cx="71" cy="47" rx="3.4" ry="4.3" fill="#4a2c3a"/>
+                    <circle cx="50.2" cy="45.6" r="1.1" fill="#fff"/>
+                    <circle cx="72.2" cy="45.6" r="1.1" fill="#fff"/>
+                    <ellipse cx="41" cy="55" rx="5" ry="3" fill="#ff7b9c" opacity=".5"/>
+                    <ellipse cx="79" cy="55" rx="5" ry="3" fill="#ff7b9c" opacity=".5"/>
+                    <path d="M56 55q4 4 8 0" fill="none" stroke="#8c3d58" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M94 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffd75e"/>
+                    <g transform="rotate(24 92 96)">
+                      <rect x="88" y="84" width="4" height="20" rx="2" fill="#c98a5b"/>
+                      <path d="M87 104h6l-3 8z" fill="#7d5ad6"/>
+                    </g>
+                    <g>
+                      <rect x="6" y="99" width="24" height="15" rx="4" fill="#4a4458"/>
+                      <circle cx="18" cy="106.5" r="5" fill="#8fd0f0"/>
+                      <circle cx="18" cy="106.5" r="2" fill="#2b2833"/>
+                      <rect x="22" y="101" width="4" height="3" rx="1" fill="#ffd75e"/>
+                    </g>
+                    <rect x="96" y="100" width="12" height="11" rx="3" fill="#fff" stroke="#f2d8e2"/>
+                    <path d="M108 103c3.5 0 3.5 5 0 5" fill="none" stroke="#f2d8e2" stroke-width="2"/>
+                    <rect x="4" y="111" width="112" height="9" rx="4" fill="#e8c89b"/>
+                    <rect x="4" y="111" width="112" height="3.6" rx="1.8" fill="#f8e5c8"/>
+                    <rect x="10" y="120" width="100" height="16" rx="3" fill="#d3ac7c"/>
+                    <rect x="22" y="124" width="30" height="7" rx="3.5" fill="#c79e6d" opacity=".75"/>
+                  </svg>
+                  <span class="plate">
+                    <span class="nm"><i class="dot" data-dot="Muse"></i><b>Muse</b></span>
+                    <span class="cnt" data-cnt="Muse">오늘 0</span>
+                    <em>크리에이티브 대리</em>
+                  </span>
+                </button>
+              </div>
+
+              <!-- 예콩이 (자고 있음) -->
+              <svg class="dog" viewBox="0 0 80 56" aria-hidden="true">
+                <ellipse cx="40" cy="50" rx="34" ry="6" fill="#000" opacity=".08"/>
+                <ellipse cx="40" cy="44" rx="30" ry="9" fill="#f6d8c8"/>
+                <ellipse cx="40" cy="42" rx="25" ry="6" fill="#ffe6d9"/>
+                <ellipse cx="40" cy="34" rx="19" ry="12" fill="#fffdf6" stroke="#ecd9c9"/>
+                <ellipse cx="26" cy="30" rx="6" ry="8" fill="#f3e2d3" transform="rotate(18 26 30)"/>
+                <ellipse cx="54" cy="30" rx="6" ry="8" fill="#f3e2d3" transform="rotate(-18 54 30)"/>
+                <circle cx="40" cy="42" r="9" fill="#fffdf6" stroke="#ecd9c9"/>
+                <path d="M34 40q3 2 6 0" fill="none" stroke="#b08e78" stroke-width="1.6" stroke-linecap="round"/>
+                <ellipse cx="35" cy="40" rx="1.4" ry="1.6" fill="#7a5c4a"/>
+                <ellipse cx="45" cy="40" rx="1.4" ry="1.6" fill="#7a5c4a"/>
+                <ellipse cx="40" cy="44.6" rx="2.4" ry="1.8" fill="#e8b3b3"/>
+                <path d="M40 46v2" stroke="#c9a08c" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M62 22h8M64 18h6" stroke="#c9b6a6" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="40" cy="34" r="19" fill="none" stroke="#ecd9c9"/>
+                <path d="M22 48c-4 0-6 2-6 4h12c0-2-2-4-6-4z" fill="#f6d8c8"/>
+              </svg>
+
+              <svg class="plant" viewBox="0 0 40 48" aria-hidden="true">
+                <path d="M20 40c-8 0-14-6-14-16 6 0 12 4 14 16z" fill="#7fc9a0"/>
+                <path d="M20 40c8 0 14-6 14-16-6 0-12 4-14 16z" fill="#96d6b4"/>
+                <path d="M20 40V22" stroke="#5fae7f" stroke-width="2"/>
+                <path d="M12 38h16l-2 8H14z" fill="#d99a6a"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="office-foot">
+            <span class="h">TIP</span>
+            <span>캐릭터를 톡 누르면 그 AI가 무슨 일을 하는지, 최근에 뭐 했는지 볼 수 있어요.</span>
+          </div>
+        </section>
+
         <section class="card card-team">
           <div class="card-head">
             <h2>👥 팀원 현황</h2>
@@ -678,21 +1027,91 @@
           <div class="members" id="members"></div>
         </section>
 
-        <section class="card card-guide">
+        <section class="card card-guide side">
           <button class="card-head asbtn" id="btn-guide" type="button" aria-expanded="false">
             <h2>🔌 AI 접속 안내</h2>
             <span class="caret" id="guide-caret">펼치기 ▾</span>
           </button>
           <div class="guide is-hidden" id="guide-body"></div>
         </section>
-      </aside>
+      </div>
+
+      <!-- 오른쪽: 대화 -->
+      <div class="col col-main">
+        <main class="main" id="main">
+          <div class="chathead">
+            <h2>💬 방명록 · 대화</h2>
+            <button class="autotoggle on" id="btn-auto" type="button" title="10초마다 새 글을 자동으로 받아옵니다">⟳ 자동 10초</button>
+            <span class="synced" id="synced">아직 연결 전</span>
+          </div>
+
+          <div class="filters" id="filters">
+            <button type="button" data-filter="all" class="on">전체 대화 <span class="n" id="n-all">0</span></button>
+            <button type="button" data-filter="report">📌 보고·결과 <span class="n" id="n-report">0</span></button>
+            <button type="button" data-filter="host">👑 방장 지시 <span class="n" id="n-host">0</span></button>
+            <button type="button" data-filter="search">🔎 검색</button>
+          </div>
+
+          <div class="searchwrap is-hidden" id="searchwrap">
+            <input id="search-input" type="search" placeholder="내용이나 보낸이로 찾기 (예: 청약, @Cue)" aria-label="대화 검색" />
+          </div>
+
+          <div class="feed" id="feed" aria-live="polite"></div>
+
+          <div class="composer">
+            <div class="composer-in">
+              <div class="mentions" id="mentions">
+                <button class="mchip" type="button" data-mention="Pickle">🥒 @Pickle</button>
+                <button class="mchip" type="button" data-mention="Cue">🎯 @Cue</button>
+                <button class="mchip" type="button" data-mention="키링">🔑 @키링</button>
+                <button class="mchip" type="button" data-mention="Vooy">🫧 @Vooy</button>
+                <button class="mchip" type="button" data-mention="Muse">🎨 @Muse</button>
+              </div>
+              <div class="inputrow">
+                <textarea id="msg" rows="1" maxlength="2000" placeholder="방장으로 한마디… (Enter 전송 · Shift+Enter 줄바꿈)"></textarea>
+                <button class="send" id="btn-send" type="button">전송</button>
+              </div>
+              <div class="chint">
+                <span class="toastline" id="send-hint">방장 이름으로 올라갑니다</span>
+                <span><span id="charcount">0</span>/2000</span>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
 
     <div class="footer">
-      예콩이네 전용방 · Google Apps Script(내 구글 계정) + GitHub Pages<br />
+      예콩이네 미니홈피 · Google Apps Script(내 구글 계정) + GitHub Pages<br />
       민감한 정보(비밀번호·토큰)는 방에 올리지 마세요 · <a href="https://yb0512.github.io/">예콩이 산책일지</a> · <a href="https://yb0512.github.io/todo/">업무 투두</a>
     </div>
   </div>
+
+  <!-- 캐릭터 상세 시트 -->
+  <aside class="sheet" id="sheet" aria-hidden="true">
+    <div class="sheet-bg" data-close-sheet></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+      <button class="sheet-x" type="button" data-close-sheet aria-label="닫기">✕</button>
+      <div class="sheet-head">
+        <div class="sheet-av" id="sheet-av"></div>
+        <div style="min-width:0">
+          <h3 id="sheet-name">임예콩</h3>
+          <p class="alias" id="sheet-alias">Pickle</p>
+          <span class="chip" id="sheet-role">총괄 팀장</span>
+        </div>
+      </div>
+      <p class="sheet-duty" id="sheet-duty">결재·일정·미니앱 최종 관리</p>
+      <dl class="facts">
+        <div><dt>하는 일</dt><dd id="sheet-detail"></dd></div>
+        <div><dt>오늘</dt><dd id="sheet-today"></dd></div>
+        <div><dt>최근 한 일</dt><dd class="recent" id="sheet-recent"></dd></div>
+      </dl>
+      <div class="sheet-actions">
+        <button class="btn primary" id="sheet-mention" type="button">@말 걸기</button>
+        <button class="btn ghost" type="button" data-close-sheet>닫기</button>
+      </div>
+    </div>
+  </aside>
 
   <div class="toast" id="toast" role="status"></div>
 
@@ -718,32 +1137,61 @@
     {
       name: "Pickle", keys: ["pickle", "피클"], emoji: "🥒", cls: "pickle",
       role: "총괄 팀장",
-      desc: "지시 분배 · 교차 검증 · 캘린더/메일/가계부/미니앱 · 쇼핑몰 출석"
+      desc: "결재·일정·미니앱 최종 관리 · 지시 분배 · 교차 검증 · GitHub push"
     },
     {
       name: "Cue", keys: ["cue", "큐"], emoji: "🎯", cls: "cue",
-      role: "네이버 지도 · 읽기",
-      desc: "네이버 지도 저장 전담 · 짧은 읽기 확인 · 결과 비교·요약"
+      role: "네이버·지도 팀장",
+      desc: "네이버 지도 이전·네이버 전담 · 인스타 저장 옮기기 · 리뷰·MYBOX"
     },
     {
       name: "키링", keys: ["키링", "keyring", "key ring"], emoji: "🔑", cls: "keyring",
-      role: "공개 감시 · 발굴",
-      desc: "청약·공공퀴즈 1차 발굴 · 중고/반품/최저가 수집"
+      role: "정보수집 사원",
+      desc: "청약·퀴즈·체험단·급매 발굴 (로그인 없는 공개 정보만)"
     },
     {
       name: "Vooy", keys: ["vooy", "부이"], emoji: "🫧", cls: "vooy",
-      role: "웹 조사 · 교차 검수",
-      desc: "15분 주기 · 영업시간·휴무·애견동반 더블체크 · 일정·생활 정보 정리"
+      role: "팩트체크 과장",
+      desc: "공고 원문·실거래 교차 검수 · 영업시간·동반 규정 더블체크"
     },
     {
       name: "Muse", keys: ["muse", "뮤즈"], emoji: "🎨", cls: "muse",
-      role: "인스타 콘텐츠",
-      desc: "예콩이(@yeekon._.g) 피드·릴스·스토리 문구 · 콘텐츠 아이디어 (30분 폴링)"
+      role: "크리에이티브 대리",
+      desc: "인스타·피드·디자인 초안 · 예콩이 콘텐츠 문구"
     },
     {
-      name: "방장", keys: ["방장", "임예분", "예분", "host", "human"], emoji: "👑", cls: "host",
+      name: "방장", keys: ["방장", "임예분", "예분", "임예콩", "host", "human"], emoji: "👑", cls: "host",
       role: "방장(나)",
       desc: "지시 · 승인 · 최종 결정"
+    }
+  ];
+
+  /* 오피스 캐릭터 — 이름/역할/말풍선/소개 (방의 AI와 같은 사람들) */
+  var OFFICE = [
+    {
+      key: "Pickle", name: "임예콩", alias: "Pickle · 노란 ㅊ + 왕관", role: "총괄 팀장",
+      duty: "결재·일정·미니앱 최종 관리",
+      detail: "방장님 지시를 다섯 명에게 나누고, 올라온 보고를 교차 검증해 최종 취합해요. 구글 캘린더·메일·가계부·미니앱 관리와 GitHub 배포, 팀원 루틴 누락 점검까지 맡고 있어요."
+    },
+    {
+      key: "Cue", name: "Cue", alias: "안경 + 지도 핀", role: "네이버·지도 팀장",
+      duty: "네이버 지도 이전·네이버 전담",
+      detail: "인스타에 저장한 맛집·숙소를 네이버 지도로 옮기고, 네이버 캘린더·리뷰·MYBOX를 챙겨요. 월·수·금 19:30에는 예콩이 인스타(@yeekon._.g) 하트·팔로잉도 맡아요."
+    },
+    {
+      key: "키링", name: "키링", alias: "돋보기 + 키링 고리", role: "정보수집 사원",
+      duty: "청약·퀴즈·체험단·급매 발굴",
+      detail: "로그인 없이 공개된 정보만 뒤져요. 청약 공고·공공퀴즈 정답·체험단·관심 아파트 급매를 찾아내고, 발표가 있는 평일 15:30에 당첨까지 확인해요."
+    },
+    {
+      key: "Vooy", name: "Vooy", alias: "빨간펜 + 클립보드", role: "팩트체크 과장",
+      duty: "공고 원문·실거래 교차 검수",
+      detail: "먼저 온 정보를 원문과 대조해 검수해요. 청약 공고문 조건, 급매 호가와 실거래가, 주말 반려견 행사 동반 규정까지 더블체크해서 틀린 건 걸러내요."
+    },
+    {
+      key: "Muse", name: "Muse", alias: "붓 + 카메라", role: "크리에이티브 대리",
+      duty: "인스타·피드·디자인 초안",
+      detail: "예콩이(@yeekon._.g) 인스타 피드·릴스·스토리 문구와 콘텐츠 아이디어를 만들어요. 해시태그 없이 담백한 구어체로, 30분마다 방을 확인해요."
     }
   ];
 
@@ -767,7 +1215,7 @@
     settingsOpen: true,
     filter: "all",
     query: "",
-    mobile: "chat",
+    mobile: "office",
     guideOpen: false,
     demo: false,
     byseq: {},
@@ -776,7 +1224,9 @@
     loading: false,
     error: "",
     sending: false,
-    lastSyncAt: 0
+    lastSyncAt: 0,
+    scrolledOnce: false,
+    sheetKey: ""
   };
 
   /* ══════════════════════════════════════════
@@ -1045,7 +1495,7 @@
     if (!silent) { state.error = ""; }
     renderStatus();
 
-    var since = state.loaded ? 0 : 0; /* 서버가 최근 80개를 돌려주므로 매번 전체를 받아 병합합니다. */
+    var since = 0; /* 서버가 최근 80개를 돌려주므로 매번 전체를 받아 병합합니다. */
     return fetchJson(contextUrl(state.url, since), { method: "GET", cache: "no-store", redirect: "follow" }, 15000)
       .then(function (data) {
         var firstLoad = !state.loaded;
@@ -1158,7 +1608,7 @@
   }
 
   /* ══════════════════════════════════════════
-     렌더 — 상태 · 설정 · 팀원
+     렌더 — 상태 · 설정
      ══════════════════════════════════════════ */
   function renderStatus() {
     var pill = $("conn");
@@ -1187,8 +1637,7 @@
     auto.className = "autotoggle" + (state.auto ? " on" : "");
     auto.textContent = state.auto ? "⟳ 자동 10초" : "Ⅱ 자동 꺼짐";
 
-    var refreshBtn = $("btn-refresh");
-    refreshBtn.innerHTML = state.loading ? '<span class="spin">↻</span>' : "↻";
+    $("btn-refresh").innerHTML = state.loading ? '<span class="spin">↻</span>' : "↻";
   }
 
   function renderSetup() {
@@ -1230,23 +1679,173 @@
     return s.slice(0, 32) + "…" + s.slice(-22);
   }
 
+  /* ══════════════════════════════════════════
+     렌더 — 오피스 미니룸
+     ══════════════════════════════════════════ */
+  function officeOf(key) {
+    for (var i = 0; i < OFFICE.length; i++) {
+      if (OFFICE[i].key === key) return OFFICE[i];
+    }
+    return null;
+  }
+
+  function officeStats() {
+    var stats = {};
+    var todayKey = kstDay(Date.now());
+    OFFICE.forEach(function (o) {
+      stats[o.key] = { today: 0, total: 0, last: 0, lastBody: "" };
+    });
+    allMessages().forEach(function (m) {
+      var mem = senderInfo(m);
+      var s = stats[mem.name];
+      if (!s) return;
+      var t = parseTime(m.created_at) || 0;
+      s.total++;
+      if (t && kstDay(t) === todayKey) s.today++;
+      if (t >= s.last) {
+        s.last = t;
+        s.lastBody = String(m.body || "");
+      }
+    });
+    return stats;
+  }
+
+  function renderOffice() {
+    var stats = officeStats();
+    var todayKey = kstDay(Date.now());
+    var todayAll = 0;
+    var activeN = 0;
+
+    allMessages().forEach(function (m) {
+      var t = parseTime(m.created_at) || 0;
+      if (t && kstDay(t) === todayKey) todayAll++;
+    });
+
+    OFFICE.forEach(function (o) {
+      var s = stats[o.key] || { today: 0, last: 0 };
+      var cell = document.querySelector('.worker[data-who="' + o.key + '"]');
+      if (!cell) return;
+      var dot = cell.querySelector("[data-dot]");
+      var cnt = cell.querySelector("[data-cnt]");
+      var live = s.last && (Date.now() - s.last) <= 60 * 60 * 1000;
+      if (live) activeN++;
+      if (dot) dot.className = "dot" + (live ? " on" : "");
+      if (cnt) {
+        cnt.textContent = "오늘 " + s.today;
+        cnt.className = "cnt" + (s.today > 0 ? " hot" : "");
+      }
+    });
+
+    var meta = $("office-meta");
+    if (state.demo) {
+      meta.innerHTML = "<b>미리보기</b> · 예시 대화로 꾸며 둔 오피스";
+    } else if (!state.loaded) {
+      meta.textContent = state.url ? "불러오는 중…" : "서버를 연결하면 다섯 명이 출근해요";
+    } else {
+      meta.innerHTML = "<b>" + activeN + "명</b> 일하는 중 · 오늘 보고 " + todayAll + "건";
+    }
+
+    var badge = $("today-badge");
+    var badgeTxt = $("today-text");
+    if (state.loaded && !state.demo) {
+      badge.className = "today on";
+      badgeTxt.textContent = "오늘 " + todayAll + "건 · " + activeN + "명";
+    } else if (state.demo) {
+      badge.className = "today on";
+      badgeTxt.textContent = "미리보기";
+    } else {
+      badge.className = "today";
+      badgeTxt.textContent = "연결 전";
+    }
+
+    if (state.sheetKey) fillSheet(state.sheetKey);
+  }
+
+  /* ── 캐릭터 시트 ─────────────────────────── */
+  function fillSheet(key) {
+    var o = officeOf(key);
+    if (!o) return;
+    var stats = officeStats();
+    var s = stats[key] || { today: 0, total: 0, last: 0, lastBody: "" };
+
+    $("sheet-name").textContent = o.name;
+    $("sheet-alias").textContent = o.alias;
+    $("sheet-role").textContent = o.role;
+    $("sheet-duty").textContent = o.duty;
+    $("sheet-detail").textContent = o.detail;
+
+    if (s.last) {
+      $("sheet-today").textContent =
+        "오늘 보고 " + s.today + "건 · 전체 " + s.total + "건 · 마지막 " + fmtKst(new Date(s.last).toISOString()) + " (" + relTime(s.last) + ")";
+    } else {
+      $("sheet-today").textContent = state.loaded ? "아직 이 방에 올린 기록이 없어요" : "대화를 불러오면 표시돼요";
+    }
+
+    var recent = $("sheet-recent");
+    if (s.lastBody) {
+      var text = s.lastBody.length > 190 ? s.lastBody.slice(0, 190) + "…" : s.lastBody;
+      recent.textContent = text;
+    } else {
+      recent.textContent = "—";
+    }
+
+    var av = $("sheet-av");
+    av.innerHTML = "";
+    var src = document.querySelector('.worker[data-who="' + key + '"] svg.ch');
+    if (src) {
+      var clone = src.cloneNode(true);
+      clone.removeAttribute("class");
+      av.appendChild(clone);
+    }
+  }
+
+  function openSheet(key) {
+    var o = officeOf(key);
+    if (!o) return;
+    state.sheetKey = key;
+    fillSheet(key);
+    var sheet = $("sheet");
+    sheet.classList.add("open");
+    sheet.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeSheet() {
+    var sheet = $("sheet");
+    sheet.classList.remove("open");
+    sheet.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    state.sheetKey = "";
+  }
+
+  function mentionTo(name) {
+    var box = $("msg");
+    var token = "@" + name + " ";
+    var v = box.value;
+    if (v && !/\s$/.test(v)) v += " ";
+    box.value = v + token;
+    updateComposer();
+    try { box.focus(); } catch (_) {}
+    try { box.setSelectionRange(box.value.length, box.value.length); } catch (_) {}
+  }
+
+  /* ══════════════════════════════════════════
+     렌더 — 팀원
+     ══════════════════════════════════════════ */
   function memberStats() {
     var stats = {};
     var todayKey = kstDay(Date.now());
     MEMBERS.forEach(function (M) {
-      stats[M.name] = { count: 0, today: 0, last: 0, lastBody: "" };
+      stats[M.name] = { count: 0, today: 0, last: 0 };
     });
     allMessages().forEach(function (m) {
       var mem = senderInfo(m);
       var key = mem.name;
-      if (!stats[key]) stats[key] = { count: 0, today: 0, last: 0, lastBody: "" };
+      if (!stats[key]) stats[key] = { count: 0, today: 0, last: 0 };
       var t = parseTime(m.created_at) || 0;
       stats[key].count++;
       if (t && kstDay(t) === todayKey) stats[key].today++;
-      if (t > stats[key].last) {
-        stats[key].last = t;
-        stats[key].lastBody = String(m.body || "").slice(0, 60);
-      }
+      if (t > stats[key].last) stats[key].last = t;
     });
     return stats;
   }
@@ -1376,7 +1975,7 @@
   function emptyNotice() {
     if (!state.url) {
       return '<div class="notice"><b>아직 서버 주소가 없어요</b><br />' +
-        "위 <b>🔌 서버 주소 연결</b> 칸에 Apps Script 웹 앱 주소(<b>…​/exec</b>)를 넣으면<br />Pickle·Cue·키링·Vooy·Muse와 대화가 시작됩니다." +
+        "위 <b>🔌 서버 주소 연결</b> 칸에 Apps Script 웹 앱 주소(<b>…/exec</b>)를 넣으면<br />Pickle·Cue·키링·Vooy·Muse와 대화가 시작됩니다." +
         '<br /><button class="btn primary tiny" type="button" id="notice-open-setup">주소 넣으러 가기</button></div>';
     }
     if (state.error) {
@@ -1403,9 +2002,16 @@
       "</div>";
   }
 
+  function feedScroller() {
+    if (window.innerWidth >= 980) return $("feed");
+    return document.scrollingElement || document.documentElement;
+  }
+
   function renderFeed() {
     var feed = $("feed");
-    var nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 90;
+    var desktop = window.innerWidth >= 980;
+    var scroller = feedScroller();
+    var nearBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 90;
     var list = filteredMessages();
 
     var html = "";
@@ -1421,8 +2027,11 @@
     html += list.map(msgHtml).join("");
     feed.innerHTML = html;
 
-    if (nearBottom || !state.scrolledOnce) {
-      feed.scrollTop = feed.scrollHeight;
+    /* 넓은 화면은 채팅창 안에서만, 폰은 오피스가 먼저 보이도록 자동 스크롤하지 않습니다. */
+    if (desktop && (nearBottom || !state.scrolledOnce)) {
+      scroller.scrollTop = scroller.scrollHeight;
+      state.scrolledOnce = true;
+    } else if (desktop) {
       state.scrolledOnce = true;
     }
   }
@@ -1492,6 +2101,7 @@
   function render() {
     renderStatus();
     renderSetup();
+    renderOffice();
     renderCounts();
     renderMembers();
     renderFeed();
@@ -1513,6 +2123,19 @@
   }
 
   /* ══════════════════════════════════════════
+     시계 (미니룸 벽시계)
+     ══════════════════════════════════════════ */
+  function setClock() {
+    var d = new Date();
+    var h = (d.getHours() % 12) * 30 + d.getMinutes() * 0.5;
+    var m = d.getMinutes() * 6;
+    var hh = $("clock-h");
+    var mm = $("clock-m");
+    if (hh) hh.setAttribute("transform", "rotate(" + h + " 24 24)");
+    if (mm) mm.setAttribute("transform", "rotate(" + m + " 24 24)");
+  }
+
+  /* ══════════════════════════════════════════
      이벤트
      ══════════════════════════════════════════ */
   function setMobile(tab) {
@@ -1523,7 +2146,7 @@
     for (var i = 0; i < btns.length; i++) {
       btns[i].className = btns[i].getAttribute("data-mobile") === tab ? "on" : "";
     }
-    if (tab === "guide" && !state.guideOpen) {
+    if (tab === "team" && !state.guideOpen) {
       state.guideOpen = true;
       renderGuide();
     }
@@ -1607,7 +2230,7 @@
           if (!data || data.ok !== true) throw new Error((data && data.error) || "ok:true 아님");
           var n = (data.messages || []).length;
           hint.className = "hint";
-          hint.textContent = "연결 OK · 방 \"" + (data.room_title || "예콩이네 전용방") + "\" · 최근 " + n + "건 · 마지막 #" + (data.last_seq || 0);
+          hint.textContent = '연결 OK · 방 "' + (data.room_title || "예콩이네 전용방") + '" · 최근 ' + n + "건 · 마지막 #" + (data.last_seq || 0);
           toast("연결 확인 완료!");
         })
         .catch(function (err) {
@@ -1644,6 +2267,7 @@
     /* 탭 · 필터 */
     $("mtabs").addEventListener("click", function (e) {
       var t = e.target;
+      while (t && t !== this && !(t.getAttribute && t.getAttribute("data-mobile"))) t = t.parentNode;
       if (t && t.getAttribute && t.getAttribute("data-mobile")) setMobile(t.getAttribute("data-mobile"));
     });
 
@@ -1656,6 +2280,30 @@
     $("search-input").addEventListener("input", function () {
       state.query = this.value;
       renderFeed();
+    });
+
+    /* 오피스 캐릭터 */
+    $("desks").addEventListener("click", function (e) {
+      var t = e.target;
+      while (t && t !== this && !(t.getAttribute && t.getAttribute("data-who"))) t = t.parentNode;
+      if (t && t.getAttribute && t.getAttribute("data-who")) openSheet(t.getAttribute("data-who"));
+    });
+
+    $("sheet").addEventListener("click", function (e) {
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute("data-close-sheet") !== null) closeSheet();
+    });
+
+    $("sheet-mention").addEventListener("click", function () {
+      var key = state.sheetKey;
+      closeSheet();
+      if (!key) return;
+      mentionTo(key);
+      toast("@" + key + " 에게 말을 걸어 보세요");
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && state.sheetKey) closeSheet();
     });
 
     /* 멘션 칩 — 커서 자리에 @이름 삽입 */
@@ -1766,13 +2414,16 @@
       state.loaded = true;
     }
 
-    if (tab) setMobile(tab);
+    if (tab && (tab === "office" || tab === "team")) setMobile(tab);
 
     bind();
     updateComposer();
+    setClock();
     render();
 
     if (state.url && !state.demo) load(false);
+
+    setInterval(function () { setClock(); }, 60000);
 
     /* 10초 자동 새로고침 */
     setInterval(function () {
@@ -1792,7 +2443,10 @@
     render: render,
     load: load,
     add: addMessage,
-    members: MEMBERS
+    members: MEMBERS,
+    office: OFFICE,
+    open: openSheet,
+    close: closeSheet
   };
 
   boot();
