@@ -687,6 +687,7 @@
     .brand h1 { font-size: 15.5px; }
     .brand p { display: none; }
     .pill .lbl { display: none; }
+    #conn { display: none; }
     .today { font-size: 10.5px; padding: 4px 8px; }
     .say { font-size: 10px; max-width: 118px; }
     .wall { height: 104px; }
@@ -1036,7 +1037,7 @@
 
           <div class="office-foot">
             <span class="h">TIP</span>
-            <span>캐릭터를 톡 누르면 그 AI가 무슨 일을 하는지, 최근에 뭐 했는지 볼 수 있어요.</span>
+            <span>캐릭터를 톡 누르면 그 AI의 역할과 최근 한 일을 볼 수 있어요.</span>
           </div>
         </section>
 
@@ -1768,7 +1769,10 @@
 
     var badge = $("today-badge");
     var badgeTxt = $("today-text");
-    if (state.loaded && !state.demo) {
+    if (state.error && state.loaded) {
+      badge.className = "today";
+      badgeTxt.textContent = "연결 실패";
+    } else if (state.loaded && !state.demo) {
       badge.className = "today on";
       badgeTxt.textContent = "오늘 " + todayAll + "건 · " + activeN + "명";
     } else if (state.demo) {
