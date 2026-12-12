@@ -1505,8 +1505,9 @@ img{max-width:100%}
     var dot = $("bell-dot");
     if (!rows.length) { dot.style.display = "none"; } else { dot.style.display = ""; dot.textContent = String(Math.min(9, rows.length)); }
     $("bell-list").innerHTML = rows.length ? rows.map(function (r) {
+      var who = whoOf(r.m);
       return '<button class="pitem" type="button" data-jump="' + r.m.seq + '"><span class="em">' + r.ic + "</span>" +
-        '<span class="tx">' + esc(clip(r.m.body, 64)) + "<small>" + esc(r.m.sender) + " · " + esc(r.m.date_kst + " " + r.m.time_kst) + "</small></span></button>";
+        '<span class="tx">' + esc(clip(r.m.body, 64)) + "<small>" + esc(who ? who.name : r.m.sender) + " · " + esc(r.m.date_kst + " " + r.m.time_kst) + "</small></span></button>";
     }).join("") : '<div class="empty">새 알림이 없어요.</div>';
   }
 
