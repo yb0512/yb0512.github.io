@@ -38,7 +38,7 @@ body{
   background:
     radial-gradient(circle at 12px 12px, var(--dot) 1.4px, transparent 1.5px) 0 0/13px 13px,
     linear-gradient(180deg,#e6effd 0%, #dfeafb 35%, #e9f0fd 100%);
-  min-height:100vh; word-break:keep-all; -webkit-text-size-adjust:100%;
+  min-height:100vh; word-break:keep-all; -webkit-text-size-adjust:100%; overflow-x:hidden;
   padding-bottom:calc(26px + env(safe-area-inset-bottom));
 }
 button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
@@ -324,7 +324,7 @@ img{max-width:100%}
 .feed .daysep{align-self:center;font-family:var(--pixel);font-size:9.5px;color:#7b83ae;background:#fff;border:1.4px solid var(--lav);border-radius:99px;padding:2px 9px;margin:4px 0}
 .msg{display:flex;gap:8px;align-items:flex-start;transition:background .3s}
 .msg .who-av{width:30px;height:30px;border-radius:50%;border:1.6px solid var(--lav-2);background:#fff;display:grid;place-items:center;font-size:14px;flex:none}
-.msg .bub{flex:1;min-width:0;border:1.6px solid var(--paper-3);background:var(--paper-2);border-radius:4px 12px 12px 12px;padding:7px 9px}
+.msg .bub{flex:1;min-width:0;overflow:hidden;border:1.6px solid var(--paper-3);background:var(--paper-2);border-radius:4px 12px 12px 12px;padding:7px 9px}
 .msg.host .bub{background:linear-gradient(180deg,#fff8fb,#ffeef5);border-color:#f6cfe0}
 .msg.report .bub{background:linear-gradient(180deg,#f7fbff,#eef6ff);border-color:#d5e6fa}
 .msg .meta{display:flex;align-items:center;gap:5px;font-family:var(--pixel);font-size:9.5px;color:#6b7295;margin-bottom:3px;flex-wrap:wrap}
@@ -332,7 +332,7 @@ img{max-width:100%}
 .msg .meta .sq{margin-left:auto;font-family:var(--mono);font-size:8.5px;color:#9aa0c0}
 .msg .meta .tp{font-family:var(--pixel);font-size:8.5px;padding:1px 5px;border-radius:99px;border:1.2px solid #f3c0d4;background:#fff;color:#b34570}
 .msg .meta .tp.report{border-color:#c6dcf5;color:#356ea8}
-.msg .body{font-size:12px;color:#3c4269;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg .body{font-size:12px;color:#3c4269;line-height:1.55;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
 .msg .body .tag{display:inline-block;font-family:var(--pixel);font-size:9.5px;background:#fff;border:1.2px solid var(--lav-2);border-radius:6px;padding:0 4px;color:#4a5080}
 .msg .body .mention{font-family:var(--pixel);font-size:10.5px;color:#3d6fc4;background:#eaf2ff;border-radius:6px;padding:0 3px}
 .msg.flash{background:#fff9d9;border-radius:10px}
