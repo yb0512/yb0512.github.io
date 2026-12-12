@@ -132,9 +132,9 @@ img{max-width:100%}
 
 /* ───────── 탭 ───────── */
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:linear-gradient(180deg,#f4f8ff,#e7eefd);border:2px solid var(--line);border-radius:14px;padding:4px;box-shadow:0 2px 0 var(--lav-2);margin-bottom:12px;position:sticky;top:0;z-index:20}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:10px;border:2px solid transparent;font-family:var(--pixel);font-size:10.5px;color:#5c6493;min-width:0;line-height:1.1;transition:background .12s}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:10px;border:2px solid transparent;font-family:var(--pixel);font-size:10.5px;color:#5c6493;min-width:0;line-height:1.35;transition:background .12s}
 .tab svg{width:22px;height:22px;display:block}
-.tab .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tab .lb{white-space:nowrap;max-width:100%;padding-bottom:1px}
 .tab.on{background:linear-gradient(180deg,#eef2ff,#dfe7fd);border-color:var(--lav-2);color:#2f3a72;box-shadow:inset 0 0 0 1.5px #fff,0 2px 0 #c8d3f0}
 .tab .n{font-family:var(--mono);font-size:9px;color:#7b83ae;background:#fff;border:1px solid var(--lav-2);border-radius:6px;padding:0 3px;line-height:1.35}
 @media(min-width:560px){ .tab{flex-direction:row;justify-content:center;gap:5px;font-size:11.5px;padding:8px 4px} .tab svg{width:20px;height:20px} }
