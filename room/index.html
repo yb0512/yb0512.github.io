@@ -248,7 +248,7 @@ img{max-width:100%}
 /* ───────── AI 동료들 탭 ───────── */
 .team-full{display:flex;flex-direction:column;gap:10px}
 @media(min-width:760px){ .team-full{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} }
-.tcard{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:11px 12px}
+.tcard{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:11px 12px;cursor:pointer;text-align:left}
 .tcard .av{width:62px;height:62px;border-radius:50%;border:2px solid var(--lav-2);background-color:#fff;box-shadow:0 2px 0 #e2e8fa}
 .tcard .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tcard h4{font-size:14px;color:#2f3459}
@@ -1369,7 +1369,7 @@ img{max-width:100%}
         : '<span class="meta"><span>오늘 <b>' + (a ? a.today_count : 0) + "건</b></span><span>전체 <b>" + (a ? a.total_count : 0) + "</b>건</span><span>" + esc(a ? a.status_text : "기록 없음") + "</span></span>";
       var last = m.nap ? "지금 방석 위에서 자고 있어요. 간식 시간이 되면 깨어나요 🐾"
         : (a && a.last_message ? "“" + esc(clip(a.last_message, 80)) + "”" : "아직 올린 보고가 없어요.");
-      return '<section class="card tcard">' +
+      return '<section class="card tcard" data-who="' + esc(m.key) + '" role="button" tabindex="0">' +
         '<i class="av ' + m.av + '"></i>' +
         "<div><div class=\"hd\"><h4>" + esc(m.name) + '</h4><span class="rl">' + esc(m.role) + '</span>' +
         '<span class="sp ' + s.cls + '"><i></i>' + s.label + '</span></div>' +
