@@ -58,7 +58,7 @@ img{max-width:100%}
 @media(min-width:820px){ .app{max-width:980px;padding:0 18px} }
 
 /* ───────── 하늘 헤더 ───────── */
-.topbar{position:relative;padding:14px 4px 30px;overflow:hidden}
+.topbar{position:relative;padding:16px 4px 36px;overflow:hidden}
 .topbar .clouds{position:absolute;inset:0;pointer-events:none}
 .topbar .cloud{position:absolute;background:#fff;border-radius:40px;opacity:.85;filter:blur(.2px)}
 .topbar .cloud::before,.topbar .cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
@@ -70,7 +70,7 @@ img{max-width:100%}
 .topbar .cloud.c2::after{width:14px;height:14px;right:6px;top:-6px}
 .topbar .cloud.c3{width:40px;height:14px;right:6%;top:10px;opacity:.6}
 .topbar .cloud.c3::before{width:18px;height:18px;left:5px;top:-8px}
-.topbar .skyline{position:absolute;left:0;right:0;bottom:0;height:30px;pointer-events:none;opacity:.5}
+.topbar .skyline{position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;opacity:.38}
 .brandrow{position:relative;display:flex;align-items:flex-start;gap:10px}
 .logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(180deg,#f2f6ff,#dbe5fb);border:2px solid var(--line-2);display:grid;place-items:center;box-shadow:0 2px 0 #c9d5f1;flex:none}
 .logo svg{width:32px;height:32px;display:block}
@@ -138,6 +138,7 @@ img{max-width:100%}
 .tab.on{background:linear-gradient(180deg,#eef2ff,#dfe7fd);border-color:var(--lav-2);color:#2f3a72;box-shadow:inset 0 0 0 1.5px #fff,0 2px 0 #c8d3f0}
 .tab .n{font-family:var(--mono);font-size:9px;color:#7b83ae;background:#fff;border:1px solid var(--lav-2);border-radius:6px;padding:0 3px;line-height:1.35}
 @media(min-width:560px){ .tab{flex-direction:row;justify-content:center;gap:5px;font-size:11.5px;padding:8px 4px} .tab svg{width:20px;height:20px} }
+@media(max-width:430px){ .tab{font-size:9.5px;gap:2px;padding:6px 1px} .tab svg{width:20px;height:20px} .tab .n{display:none} }
 
 /* ───────── 오피스 씬 ───────── */
 .scene{position:relative;border:2px solid var(--line-2);border-radius:16px;overflow:hidden;box-shadow:0 3px 0 var(--lav-2),0 14px 30px -22px rgba(49,53,92,.5);background:#cfd8f5;aspect-ratio:960/540;container-type:inline-size}
@@ -152,10 +153,10 @@ img{max-width:100%}
 .goals li.done .gt{text-decoration:line-through;text-decoration-thickness:.2cqw;opacity:.8}
 .goals .pin{position:absolute;width:1.5cqw;height:1.5cqw;border-radius:50%;background:#e2647f;box-shadow:0 0 0 .4cqw rgba(226,100,127,.25)}
 .goals .pin.p1{left:1.2cqw;top:1.2cqw}.goals .pin.p2{right:1.2cqw;top:1.2cqw}
-.neon{position:absolute;right:2.2%;top:4%;width:46%;text-align:right;font-family:var(--pixel);font-size:3.15cqw;line-height:1.28;color:#fdf7ff;
-  text-shadow:0 0 .5cqw #e3c8ff,0 0 1.6cqw #a985ff,0 0 3cqw rgba(140,100,255,.85);letter-spacing:.3px}
-.neon .big{display:block;font-size:3.35cqw}
-.neon .hh{font-size:3cqw}
+.neon{position:absolute;right:2.2%;top:4.5%;width:46%;text-align:right;font-family:var(--pixel);font-size:2.95cqw;line-height:1.3;color:#fdf7ff;
+  text-shadow:0 0 .5cqw #e3c8ff,0 0 1.6cqw #a985ff,0 0 3cqw rgba(140,100,255,.85);letter-spacing:.3px;white-space:nowrap}
+.neon .big{display:block;font-size:3.15cqw}
+.neon .hh{font-size:2.9cqw}
 .tag{position:absolute;pointer-events:auto;transform:translate(-50%,-100%);background:rgba(255,255,255,.96);border:1.4px solid #9fb0dd;border-radius:1.6cqw;padding:.55cqw 1.1cqw;font-family:var(--pixel);font-size:2.3cqw;line-height:1.3;text-align:center;color:#2f3560;box-shadow:0 .35cqw 0 rgba(120,140,200,.4);white-space:nowrap}
 .tag b{display:block;font-weight:400;font-size:2.35cqw}
 .tag .st{display:inline-flex;align-items:center;gap:.5cqw;font-size:1.95cqw;color:#4c5480}
@@ -246,6 +247,7 @@ img{max-width:100%}
 
 /* ───────── AI 동료들 탭 ───────── */
 .team-full{display:flex;flex-direction:column;gap:10px}
+@media(min-width:760px){ .team-full{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} }
 .tcard{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:11px 12px}
 .tcard .av{width:62px;height:62px;border-radius:50%;border:2px solid var(--lav-2);background-color:#fff;box-shadow:0 2px 0 #e2e8fa}
 .tcard .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -504,7 +506,7 @@ img{max-width:100%}
 
           <!-- 공지사항 -->
           <section class="card">
-            <div class="card-h"><span class="ic">📢</span><h3>공지사항</h3><small class="mini">방장 지시</small></div>
+            <div class="card-h"><span class="ic">📢</span><h3>공지사항</h3><small class="mini" id="notice-sub">방장 지시</small></div>
             <div class="card-b"><ul class="notice-list" id="notices"></ul></div>
           </section>
 
@@ -1086,6 +1088,14 @@ img{max-width:100%}
 (function () {
   "use strict";
 
+  window.__officeErrors = window.__officeErrors || [];
+  window.addEventListener("error", function (e) {
+    window.__officeErrors.push(String((e && e.message) || e) + " @" + ((e && e.filename) || "") + ":" + ((e && e.lineno) || 0));
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    window.__officeErrors.push("promise: " + String((e && e.reason && (e.reason.message || e.reason)) || ""));
+  });
+
   var $ = function (id) { return document.getElementById(id); };
   var BANNER_SRC = window.BANNER_SRC || "";
 
@@ -1167,6 +1177,13 @@ img{max-width:100%}
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.className = "toast"; }, 2400);
   }
   function memberOf(key) { for (var i = 0; i < MEMBERS.length; i++) if (MEMBERS[i].key === key) return MEMBERS[i]; return null; }
+  /* 방에 저장된 sender가 깨져 있어도 본문 서명([키링] 등)으로 작성자를 찾아 준다 */
+  function whoOf(m) {
+    var mem = memberOf(m.sender);
+    if (mem) return mem;
+    var hit = /^\s*\[(Pickle|Cue|키링|Vooy|Muse)\]/.exec(m.body || "");
+    return hit ? memberOf(hit[1]) : null;
+  }
   function agentOf(key) {
     var list = (state.data && state.data.agents) || [];
     for (var i = 0; i < list.length; i++) if (list[i].name === key) return list[i];
@@ -1220,6 +1237,12 @@ img{max-width:100%}
 
     /* 화이트보드 목표 */
     var items = (routines().today || []).filter(function (r) { return r.today_status !== "on_request"; }).slice(0, 3);
+    if (items.length < 3) {
+      var extra = [].concat(tasks().in_progress, tasks().waiting);
+      for (var i = 0; i < extra.length && items.length < 3; i++) {
+        items.push({ title: extra[i].title, today_status: "scheduled" });
+      }
+    }
     var gl = "";
     if (items.length) {
       items.forEach(function (r) {
@@ -1250,13 +1273,22 @@ img{max-width:100%}
     $("legend").innerHTML =
       lg("작업 중", w, "var(--green)") + lg("준비 중", r2, "var(--blue)") + lg("대기 중", wt, "var(--gray)");
 
-    /* 공지사항 */
+    /* 공지사항 — 방장 지시가 없으면 최근 팀 보고로 채운다 */
     var hosts = messages().filter(function (m) { return m.is_host; }).slice(0, 3);
-    $("notices").innerHTML = hosts.length
-      ? hosts.map(function (m) {
+    var ns = $("notice-sub");
+    if (hosts.length) {
+      if (ns) ns.textContent = "방장 지시";
+      $("notices").innerHTML = hosts.map(function (m) {
         return '<li><span class="b">•</span><span>' + esc(clip(m.body, 42)) + '<em>' + esc((m.date_kst || "") + " " + (m.time_kst || "")) + "</em></span></li>";
-      }).join("")
-      : '<li><span class="b">•</span><span>아직 방장 지시가 없어요. 방에 지시를 남기면 여기 공지로 올라와요.</span></li>';
+      }).join("");
+    } else {
+      var reps = messages().filter(function (m) { return m.is_report; }).slice(0, 3);
+      if (ns) ns.textContent = reps.length ? "최근 팀 보고" : "방장 지시";
+      $("notices").innerHTML = reps.length ? reps.map(function (m) {
+        var who = whoOf(m);
+        return '<li><span class="b">•</span><span>' + esc(clip(m.body, 40)) + '<em>' + esc((who ? who.name : m.sender) + " · " + (m.date_kst || "") + " " + (m.time_kst || "")) + "</em></span></li>";
+      }).join("") : '<li><span class="b">•</span><span>아직 방장 지시가 없어요. 방에 지시를 남기면 여기 공지로 올라와요.</span></li>';
+    }
 
     /* 오늘의 할 일 */
     renderTodoList();
@@ -1450,12 +1482,12 @@ img{max-width:100%}
         out += '<li class="daysep">' + esc(label) + "</li>";
       }
       var cls = "msg" + (m.is_host ? " host" : (m.is_report ? " report" : ""));
-      var mem = memberOf(m.sender);
+      var mem = whoOf(m);
       var av = mem ? '<i class="av ' + mem.av + '" style="width:30px;height:30px;border-radius:50%;border:1.6px solid var(--lav-2)"></i>'
         : '<span class="who-av">' + esc(m.emoji || (m.is_host ? "👑" : "🤖")) + "</span>";
       var pill = m.is_host ? '<span class="tp">방장</span>' : (m.is_report ? '<span class="tp report">보고</span>' : "");
       out += '<li class="' + cls + '" data-seq="' + m.seq + '">' + av +
-        '<div class="bub"><div class="meta"><span class="nm">' + esc(m.sender) + "</span>" + pill +
+        '<div class="bub"><div class="meta"><span class="nm">' + esc(mem ? mem.name : m.sender) + "</span>" + pill +
         "<span>" + esc(m.time_kst || "") + '</span><span class="sq">#' + m.seq + "</span></div>" +
         '<div class="body">' + bodyHTML(m.body) + "</div></div></li>";
     });
@@ -1630,16 +1662,19 @@ img{max-width:100%}
     closePanels();
     state.filter = "all";
     setTab("log");
-    setTimeout(function () {
+    var tries = 0;
+    (function attempt() {
       var li = document.querySelector('li.msg[data-seq="' + seq + '"]');
       if (li) {
         li.scrollIntoView({ behavior: "smooth", block: "center" });
         li.classList.add("flash");
         setTimeout(function () { li.classList.remove("flash"); }, 1600);
+      } else if (tries++ < 8) {
+        setTimeout(attempt, 160);
       } else {
         toast("#" + seq + " 는 지금 불러온 기록에 없어요");
       }
-    }, 60);
+    })();
   }
 
   function updateComposer() {
