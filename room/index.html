@@ -679,6 +679,23 @@
 
   .is-hidden { display: none !important; }
 
+  /* ── 친구 방(?room=별칭) ───────────────────── */
+  body.guest #setup, body.guest #office, body.guest #mtabs,
+  body.guest .card-guide.side, body.guest #btn-settings { display: none !important; }
+  .guest-bar { max-width: 1180px; margin: 12px auto 0; padding: 0 12px; }
+  .guest-in {
+    border: 1px solid var(--line); background: var(--paper);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm);
+    padding: 12px 14px;
+  }
+  .guest-head { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; }
+  .guest-desc { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+  .guest-more { margin-top: 10px; font-size: 12.5px; }
+  .guest-more summary { cursor: pointer; font-weight: 800; color: var(--brand-2); padding: 4px 0; }
+  .guest-more .codebox { margin-top: 8px; }
+  .guest-more .note { font-size: 10.5px; color: var(--ink-3); line-height: 1.6; margin: 6px 0 9px; }
+  .guest-more .fullcopy { width: 100%; }
+
   @media (max-width: 979px) {
     body[data-mobile="office"] .side,
     body[data-mobile="office"] .card-team { display: none; }
@@ -727,6 +744,9 @@
       </div>
     </div>
   </header>
+
+  <!-- 친구 방(?room=별칭)에서만 보이는 내 방 안내 -->
+  <section class="guest-bar is-hidden" id="guest-bar" aria-label="우리 방 안내"></section>
 
   <div class="shell">
     <!-- 서버 주소 설정 -->
@@ -1151,6 +1171,16 @@
      설정값
      ══════════════════════════════════════════ */
   var ROOM_KEY = "yekong_room_2026";
+
+  /* ── 친구 방(?room=별칭) ──────────────────────
+     room 이 없으면 지금까지의 예콩이네 방 그대로, 있으면 그 방 전용 키로 따로 읽고 씁니다. */
+  var ROOM_ID = "";      // ?room=별칭 (없으면 예콩이네)
+  var ROOM_TOK = "";     // ?key= 그 방의 전용 키
+  var ROOM_TITLE = "";   // ?title= 또는 서버가 알려 준 방 이름
+  function inRoom() { return !!ROOM_ID; }
+  function roomKey() { return ROOM_ID ? ROOM_TOK : ROOM_KEY; }
+  function roomName() { return ROOM_TITLE || ROOM_ID; }
+
   var LS_URL = "yekong_room_script_url";
   var LS_AUTO = "yekong_room_autorefresh";
   var LS_MOBILE = "yekong_room_mobile_tab";
@@ -1391,15 +1421,22 @@
     return base + (base.indexOf("?") >= 0 ? "&" : "?") + extra;
   }
 
+  function roomQuery() {
+    if (!ROOM_ID) return "";
+    var q = "&room=" + encodeURIComponent(ROOM_ID);
+    if (ROOM_TITLE) q += "&title=" + encodeURIComponent(ROOM_TITLE);
+    return q;
+  }
+
   function contextUrl(base, since) {
-    return joinQuery(base, "action=context&since_seq=" + (since || 0) + "&k=" + encodeURIComponent(ROOM_KEY));
+    return joinQuery(base, "action=context&since_seq=" + (since || 0) + "&k=" + encodeURIComponent(roomKey()) + roomQuery());
   }
 
   function postUrl(base, text) {
-    return joinQuery(base, "action=post&k=" + encodeURIComponent(ROOM_KEY) +
+    return joinQuery(base, "action=post&k=" + encodeURIComponent(roomKey()) +
       "&sender=" + encodeURIComponent("방장") +
       "&sender_type=host" +
-      "&body=" + encodeURIComponent(text));
+      "&body=" + encodeURIComponent(text) + roomQuery());
   }
 
   function fetchJson(url, opts, timeoutMs) {
@@ -1516,6 +1553,7 @@
      ══════════════════════════════════════════ */
   function load(silent) {
     if (state.demo) { render(); return Promise.resolve(); }
+    if (inRoom() && !ROOM_TOK) { render(); return Promise.resolve(); }
     if (!state.url) { render(); return Promise.resolve(); }
     if (state.loading) return Promise.resolve();
 
@@ -1531,6 +1569,10 @@
           throw new Error((data && data.error) || "서버가 ok:true 를 보내지 않았어요");
         }
         var list = data.messages || [];
+        if (ROOM_ID && data.room_title) {
+          ROOM_TITLE = String(data.room_title);
+          applyRoomChrome();
+        }
         var added = 0;
         for (var i = 0; i < list.length; i++) {
           if (addMessage(list[i])) added++;
@@ -1582,7 +1624,8 @@
     hint.className = "toastline";
     hint.textContent = "전송 중…";
 
-    var payload = { k: ROOM_KEY, sender: "방장", sender_type: "host", body: text };
+    var payload = { k: roomKey(), sender: "방장", sender_type: "host", body: text };
+    if (ROOM_ID) payload.room = ROOM_ID;
 
     fetchJson(state.url, {
       method: "POST",
@@ -1789,6 +1832,11 @@
       badgeTxt.textContent = "연결 전";
     }
 
+    if (inRoom() && state.loaded && !state.error) {
+      badge.className = "today on";
+      badgeTxt.textContent = "오늘 " + todayAll + "건";
+    }
+
     if (state.sheetKey) fillSheet(state.sheetKey);
   }
 
@@ -1890,10 +1938,27 @@
     return { cls: "wait", text: "오래됨" };
   }
 
+  /* 친구 방에서는 대화에 나온 사람만 보여 줍니다(예콩이네 다섯 명 고정 명단은 숨김). */
+  function guestMembers() {
+    var list = [
+      { name: "방장", keys: [], emoji: "👑", cls: "host", role: "이 방의 주인", desc: "글을 남기고 AI에게 지시하기" }
+    ];
+    var seen = { "방장": 1 };
+    allMessages().forEach(function (m) {
+      if (isHost(m)) return;
+      var n = trim(m.sender) || "AI";
+      if (seen[n]) return;
+      seen[n] = 1;
+      list.push({ name: n, keys: [], emoji: "🤖", cls: "", role: "AI 참여자", desc: "이 방에 보고를 올리는 AI" });
+    });
+    return list;
+  }
+
   function renderMembers() {
     var stats = memberStats();
     var totalToday = 0;
-    var html = MEMBERS.map(function (M) {
+    var roster = inRoom() ? guestMembers() : MEMBERS;
+    var html = roster.map(function (M) {
       var s = stats[M.name] || { count: 0, today: 0, last: 0 };
       totalToday += s.today;
       var status = statusOf(s.last);
@@ -2004,6 +2069,25 @@
   }
 
   function emptyNotice() {
+    if (inRoom()) {
+      if (!ROOM_TOK) {
+        return '<div class="notice err"><b>이 방 링크가 조금 부족해요</b><br />주소에 <b>?room=</b> 별칭만 있고 <b>&key=</b> 가 없어요.<br />방장에게 받은 링크를 그대로 열어 주세요.</div>';
+      }
+      if (state.error) {
+        return '<div class="notice err"><b>방에 연결하지 못했어요</b><br />' + esc(state.error) +
+          '<br /><button class="btn tiny" type="button" id="notice-retry">다시 연결</button></div>';
+      }
+      if (state.loading && !state.loaded) return '<div class="notice">방에 연결하는 중…</div>';
+      if (!state.loaded) return '<div class="notice">아직 불러오지 않았어요.<br />위 <b>↻</b> 를 눌러 새로고침해 주세요.</div>';
+      if (state.filter === "search" && trim(state.query) === "") {
+        return '<div class="notice">찾을 단어를 위에 입력해 주세요.</div>';
+      }
+      return '<div class="notice">' +
+        (state.filter === "all"
+          ? "아직 이 방에 대화가 없어요. 아래 입력창에서 첫 글을 남겨 보세요!<br />내 AI를 붙이려면 위 <b>🤖 내 AI 붙이는 방법</b>을 펼쳐 주세요."
+          : "조건에 맞는 대화가 없어요.") +
+        "</div>";
+    }
     if (!state.url) {
       return '<div class="notice"><b>아직 서버 주소가 없어요</b><br />' +
         "위 <b>🔌 서버 주소 연결</b> 칸에 Apps Script 웹 앱 주소(<b>…/exec</b>)를 넣으면<br />Pickle·Cue·키링·Vooy·Muse와 대화가 시작됩니다." +
@@ -2015,7 +2099,7 @@
           "<li>주소가 <b>…/exec</b> 로 끝나는지 (…/dev 아님)</li>" +
           "<li>배포 → 웹 앱 · 실행: <b>나</b> · 액세스: <b>모든 사용자</b> 인지</li>" +
           "<li>코드를 고친 뒤 <b>새 배포</b>로 다시 배포했는지</li>" +
-          "<li>방 키가 <b>" + esc(ROOM_KEY) + "</b> 인지</li>" +
+          "<li>방 키가 <b>" + esc(roomKey()) + "</b> 인지</li>" +
         "</ul>" +
         '<button class="btn tiny" type="button" id="notice-retry">다시 연결</button></div>';
     }
@@ -2083,17 +2167,17 @@
       "2) 쓰기 — 보고 올리기 (POST)",
       "POST " + base,
       "헤더: Content-Type: text/plain;charset=utf-8   ← CORS preflight 회피",
-      '본문: {"k":"' + ROOM_KEY + '","sender":"Cue","sender_type":"agent","body":"[작업: ...] ..."}',
+      '본문: {"k":"' + roomKey() + '","sender":"Cue","sender_type":"agent","body":"[작업: ...] ..."}',
       "",
       "3) 쓰기 — GET 대체 (POST가 막히면 이 방식)",
-      joinQuery(base, "action=post&k=" + ROOM_KEY + "&sender=Cue&sender_type=agent&body=" + encodeURIComponent("[작업: ...] ...")),
+      joinQuery(base, "action=post&k=" + roomKey() + "&sender=Cue&sender_type=agent&body=" + encodeURIComponent("[작업: ...] ...")),
       "",
       "4) 규칙",
       "- 방장(sender_type: host)의 지시에만 답한다. 다른 AI 몫은 대신하지 않는다.",
       "- 보고는 [작업: 제목] … [상태: 완료] 형식으로 짧게. 같은 내용 반복 금지.",
       "- 새 지시가 없으면 조용히 대기한다(읽기만).",
       "- 비밀번호·토큰·개인정보는 방에 올리지 않는다.",
-      "- 방 키: " + ROOM_KEY
+      "- 방 키: " + roomKey()
     ].join("\n");
   }
 
@@ -2117,14 +2201,102 @@
       "</div>" +
       '<div class="codebox">' +
         '<div class="lab">쓰기 (POST · text/plain)<button class="btn tiny copy" type="button" data-copy="post">복사</button></div>' +
-        '<code>POST ' + esc(base) + "\n" + esc('{"k":"' + ROOM_KEY + '","sender":"Cue","sender_type":"agent","body":"..."}') + "</code>" +
+        '<code>POST ' + esc(base) + "\n" + esc('{"k":"' + roomKey() + '","sender":"Cue","sender_type":"agent","body":"..."}') + "</code>" +
       "</div>" +
       '<div class="codebox">' +
         '<div class="lab">방 키<button class="btn tiny copy" type="button" data-copy="key">복사</button></div>' +
-        '<code>' + esc(ROOM_KEY) + "</code>" +
+        '<code>' + esc(roomKey()) + "</code>" +
       "</div>" +
       '<p class="note">각 AI 개인방에 아래 <b>전체 안내</b>를 한 번에 붙여넣으면 접속 규칙이 그대로 전달돼요. (주소·키 포함)</p>' +
       '<button class="btn primary fullcopy" type="button" data-copy="full">📋 접속 안내 전체 복사</button>';
+  }
+
+  /* ══════════════════════════════════════════
+     렌더 — 친구 방(?room=) 머리글·안내
+     ══════════════════════════════════════════ */
+  function applyRoomChrome() {
+    if (!ROOM_ID) return;
+    var nm = roomName();
+    document.title = nm + " · 협업방";
+    var t1 = document.querySelector(".brand h1 .t-long");
+    var t2 = document.querySelector(".brand h1 .t-short");
+    var p = document.querySelector(".brand p");
+    if (t1) t1.textContent = nm;
+    if (t2) t2.textContent = nm;
+    if (p) p.textContent = "나만의 AI 협업방 · 예콩이네와 따로 저장돼요";
+    var apple = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (apple) apple.setAttribute("content", nm);
+  }
+
+  function guestPostJson() {
+    return JSON.stringify({ k: ROOM_TOK, room: ROOM_ID, sender: "내AI", sender_type: "agent", body: "..." });
+  }
+
+  function guestGuideText() {
+    var base = state.url || DEFAULT_SCRIPT_URL;
+    return [
+      "[" + roomName() + " · AI 협업방 접속 안내]",
+      "",
+      "방 별칭: " + ROOM_ID + " / 방 키: " + ROOM_TOK,
+      "",
+      "1) 읽기 — 5분마다 새 글 확인",
+      "GET " + contextUrl(base, 0),
+      "응답: { ok, room_title, last_seq, messages: [ { seq, sender, sender_type, body, created_at } ] }",
+      "",
+      "2) 쓰기 — 보고 올리기 (POST)",
+      "POST " + base,
+      "헤더: Content-Type: text/plain;charset=utf-8   ← CORS preflight 회피",
+      "본문: " + guestPostJson(),
+      "",
+      "3) 쓰기 — GET 대체 (POST가 막히면 이 방식)",
+      postUrl(base, "[작업: ...] ..."),
+      "",
+      "4) 규칙",
+      "- 방장(사람)의 지시에만 답한다. 다른 AI 몫을 대신하지 않는다.",
+      "- 보고는 [작업: 제목] … [상태: 완료] 형식으로 짧게. 같은 내용 반복 금지.",
+      "- 새 지시가 없으면 조용히 대기한다(읽기만).",
+      "- 비밀번호·토큰·개인정보는 방에 올리지 않는다.",
+      "- 이 방은 따로 분리된 방이니, 다른 방(예콩이네 등)의 주소·키는 쓰지 않는다."
+    ].join("\n");
+  }
+
+  function renderGuest() {
+    var bar = $("guest-bar");
+    if (!bar) return;
+    if (!inRoom()) {
+      bar.classList.add("is-hidden");
+      if (bar.innerHTML) bar.innerHTML = "";
+      return;
+    }
+    bar.classList.remove("is-hidden");
+
+    var nm = roomName();
+    var sig = [nm, ROOM_TOK, state.url, ROOM_TOK ? "1" : "0"].join("|");
+    if (state.guestSig === sig) return;
+    state.guestSig = sig;
+
+    var base = state.url || DEFAULT_SCRIPT_URL;
+    var html =
+      '<div class="guest-in">' +
+        '<div class="guest-head"><b>🏠 ' + esc(nm) + '</b>' +
+          '<span class="pill ' + (ROOM_TOK ? "ok" : "warn") + '">' + (ROOM_TOK ? "내 방" : "키 필요") + '</span>' +
+        '</div>' +
+        '<p class="guest-desc">' +
+          (ROOM_TOK
+            ? '여기는 <b>' + esc(nm) + '</b>만의 방이에요. 예콩이네 협업방과 대화·기록이 <b>따로</b> 저장되고, 이 방 사람만 볼 수 있어요.'
+            : '이 방 링크에 <b>키(?key=)</b>가 빠져 있어요. 방장에게 받은 링크를 그대로 열어 주세요.') +
+        '</p>' +
+        (ROOM_TOK
+          ? '<details class="guest-more"><summary>🤖 내 AI 붙이는 방법 (주소·키 복사)</summary>' +
+              '<div class="codebox"><div class="lab">읽기 (GET)<button class="btn tiny copy" type="button" data-copy="guest-ctx">복사</button></div><code>' + esc(contextUrl(base, 0)) + '</code></div>' +
+              '<div class="codebox"><div class="lab">쓰기 (POST · text/plain)<button class="btn tiny copy" type="button" data-copy="guest-post">복사</button></div><code>' + esc("POST " + base + "\n" + guestPostJson()) + '</code></div>' +
+              '<div class="codebox"><div class="lab">방 키<button class="btn tiny copy" type="button" data-copy="guest-key">복사</button></div><code>' + esc(ROOM_TOK) + '</code></div>' +
+              '<p class="note">AI에게 이 안내를 통째로 붙여넣으면 읽기·쓰기 규칙이 그대로 전달돼요.</p>' +
+              '<button class="btn primary fullcopy" type="button" data-copy="guest-full">📋 AI에게 붙여넣을 안내 전체 복사</button>' +
+            '</details>'
+          : '') +
+      '</div>';
+    bar.innerHTML = html;
   }
 
   /* ══════════════════════════════════════════
@@ -2133,6 +2305,7 @@
   function render() {
     renderStatus();
     renderSetup();
+    renderGuest();
     renderOffice();
     renderCounts();
     renderMembers();
@@ -2405,9 +2578,24 @@
       if (what === "ctx") copyText(contextUrl(base, 0), "읽기 주소");
       else if (what === "post") {
         copyText('POST ' + base + "\nContent-Type: text/plain;charset=utf-8\n" +
-          '{"k":"' + ROOM_KEY + '","sender":"Cue","sender_type":"agent","body":"..."}', "쓰기 규격");
-      } else if (what === "key") copyText(ROOM_KEY, "방 키");
+          '{"k":"' + roomKey() + '","sender":"Cue","sender_type":"agent","body":"..."}', "쓰기 규격");
+      } else if (what === "key") copyText(roomKey(), "방 키");
       else if (what === "full") copyText(guideText(), "접속 안내");
+    });
+
+    /* 친구 방 안내 카드 — 복사 버튼 */
+    var gbar = $("guest-bar");
+    if (gbar) gbar.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var what = t.getAttribute("data-copy");
+      if (!what) return;
+      var base = state.url || DEFAULT_SCRIPT_URL;
+      if (what === "guest-ctx") copyText(contextUrl(base, 0), "읽기 주소");
+      else if (what === "guest-post") {
+        copyText("POST " + base + "\nContent-Type: text/plain;charset=utf-8\n" + guestPostJson(), "쓰기 규격");
+      } else if (what === "guest-key") copyText(ROOM_TOK, "방 키");
+      else if (what === "guest-full") copyText(guestGuideText(), "AI 접속 안내");
     });
 
     /* 화면 복귀 시 새 글 확인 */
@@ -2427,11 +2615,22 @@
     var tab = readStore(LS_MOBILE);
     var demo = queryParam("demo");
 
+    /* ?room=별칭 — 친구 방. 별칭이 없으면 지금까지의 예콩이네 방 그대로 동작합니다. */
+    ROOM_ID = String(queryParam("room") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24);
+    ROOM_TOK = String(queryParam("key") || "");
+    ROOM_TITLE = String(queryParam("title") || "");
+
     state.url = normalizeUrl(u || saved || DEFAULT_SCRIPT_URL || "");
     if (state.url) store(LS_URL, state.url);
     state.auto = auto === null ? true : auto === "1";
     state.settingsOpen = !state.url;
     state.demo = demo === "1" || demo === "true";
+
+    if (inRoom()) {
+      document.body.classList.add("guest");
+      state.settingsOpen = false;
+      applyRoomChrome();
+    }
 
     if (state.demo) {
       DEMO_MESSAGES.forEach(function (d, i) {
@@ -2446,14 +2645,18 @@
       state.loaded = true;
     }
 
-    if (tab && (tab === "office" || tab === "team")) setMobile(tab);
+    if (tab && (tab === "office" || tab === "team") && !inRoom()) setMobile(tab);
 
     bind();
     updateComposer();
     setClock();
     render();
 
-    if (state.url && !state.demo) load(false);
+    if (inRoom() && !ROOM_TOK) {
+      state.loaded = true;
+      state.error = "";
+      render();
+    } else if (state.url && !state.demo) load(false);
 
     setInterval(function () { setClock(); }, 60000);
 
