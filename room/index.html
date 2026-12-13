@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#e7effc" />
 <title>예콩이네 AI 협업 오피스</title>
-<meta name="description" content="예분님과 Pickle·Cue·키링·Vooy·Muse, 그리고 예콩이 대표이사가 함께 쓰는 픽셀 오피스. 5개 탭으로 오늘 할 일·동료 현황·우리들의 기록을 한눈에." />
+<meta name="description" content="예분님과 Pickle·Cue·키링·Vooy·Muse, 그리고 예부니 대표이사가 함께 쓰는 픽셀 오피스. 5개 탭으로 오늘 할 일·동료 현황·우리들의 기록을 한눈에." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9A%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
@@ -47,6 +47,7 @@ img{max-width:100%;display:block}
 .av-kiring{background-image:url("assets/av-kiring.webp")}
 .av-vooy{background-image:url("assets/av-vooy.webp")}
 .av-muse{background-image:url("assets/av-muse.webp")}
+.av-yebuni{background-image:url("assets/av-yebuni.webp")}
 .av-yekongi{background-image:url("assets/av-yekongi.webp")}
 
 .app{max-width:430px;margin:0 auto;padding:8px 5px 0;position:relative}
@@ -94,8 +95,6 @@ img{max-width:100%;display:block}
 .hello .hh{color:#f27fa9}
 .hello::after{content:"";position:absolute;right:20px;bottom:-5px;width:7px;height:7px;background:#fff;
   border-right:1.6px solid #b3bfe8;border-bottom:1.6px solid #b3bfe8;transform:rotate(45deg)}
-.peek{position:absolute;right:72px;bottom:-24px;width:48px;height:34px;background:url("assets/av-yekongi.webp") center bottom/contain no-repeat;z-index:4;pointer-events:none;
-  filter:drop-shadow(0 .6px 0 rgba(70,80,130,.45))}
 
 /* ═══════ 카드 공통 ═══════ */
 .card{background:var(--paper);border:1.6px solid var(--blue1);border-radius:14px;box-shadow:0 2px 0 #dfe6f8;position:relative}
@@ -297,12 +296,38 @@ img{max-width:100%;display:block}
 .tcard .duty{font-size:10px;color:#565d86;margin-top:2px;line-height:1.4}
 .tcard .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;font-family:var(--pixel);font-size:8px;color:#6d7499}
 .tcard .meta b{font-family:var(--mono);color:#2b3358}
-.tcard .last{grid-column:1/-1;margin-top:2px;background:var(--paper2);border:1.2px solid var(--paper3);border-radius:7px;padding:5px 7px;font-size:10px;color:#4b5178;line-height:1.45}
 .tcard .rt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
-.rt-chip{display:inline-flex;align-items:center;gap:3px;font-family:var(--pixel);font-size:8px;padding:2px 5px;border-radius:6px;background:var(--paper2);border:1.2px solid var(--paper3);color:#4f567f}
+.rt-chip{display:inline-flex;align-items:center;gap:3px;max-width:100%;font-family:var(--pixel);font-size:8px;line-height:1.35;
+  padding:2px 5px;border-radius:6px;background:var(--paper2);border:1.2px solid var(--paper3);color:#4f567f;word-break:keep-all}
 .rt-chip.done{background:var(--green-s);border-color:#b6e6c6;color:var(--green-d)}
 .rt-chip.overdue{background:var(--orange-s);border-color:#f6d3a1;color:var(--orange-d)}
 .rt-chip.scheduled{background:var(--blue-s);border-color:#c4dcf7;color:var(--blue-d)}
+.rt-chip.idle{background:#f2f4fb;border-color:#e1e5f2;color:#6b7295}
+.rt-chip.paused{background:#f3f3f6;border-color:#e3e3ea;color:#9a9ab0;text-decoration:line-through}
+.rt-today{grid-column:1/-1;margin-top:5px;border-top:1.2px dashed #d9e0f2;padding-top:4px}
+.rt-lab{display:block;font-family:var(--pixel);font-size:8px;color:#6b7295;margin-bottom:1px}
+.rt-empty{font-size:9px;color:var(--ink3);padding:3px 2px 1px}
+.rt-list{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;margin-top:3px}
+.rt-item{border:1.2px solid var(--paper3);border-radius:7px;background:var(--paper2);padding:4px 6px 5px}
+.rt-item.off{opacity:.72}
+.rt-h{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-family:var(--pixel);font-size:9.5px;color:#2b3358;line-height:1.3}
+.rt-h b{font-weight:400}
+.kb{font-family:var(--pixel);font-size:7px;padding:1px 4px;border-radius:99px;border:1px solid #d3d9ec;
+  background:#eceff8;color:#6b7295;white-space:nowrap;line-height:1.35}
+.kb.done{background:var(--green-s);border-color:#b6e6c6;color:var(--green-d)}
+.kb.off{background:#f3f3f6;border-color:#e3e3ea;color:#9a9ab0}
+.rt-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px}
+.rt-meta .tm{font-family:var(--mono);font-size:7.5px;color:var(--blue-d);background:var(--blue-s);
+  border:1px solid #c4dcf7;border-radius:4px;padding:0 3px;line-height:1.4;word-break:keep-all}
+.rt-meta .dy{font-family:var(--pixel);font-size:7.5px;color:#4f567f;background:var(--paper3);
+  border:1px solid #dfe4f4;border-radius:4px;padding:0 3px;line-height:1.4}
+.rt-d{margin:2px 0 0;font-size:9px;color:#565d86;line-height:1.4;word-break:keep-all}
+.team-filter{display:flex;gap:4px;margin:0 2px 5px}
+.team-filter .chip{flex:0 0 auto;padding:3px 9px}
+.team-filter .chip.on{background:linear-gradient(180deg,#e4edff,#cadcfe);border-color:#7f90c8;color:#22306b;
+  box-shadow:0 1.5px 0 #b7c5e9,inset 0 0 0 1px #fff}
+.rt > .rt-lab{flex:0 0 100%;margin-bottom:0}
+.tcard .rt{grid-column:1/-1}
 .routine-row{display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1.2px dashed var(--paper3);font-size:10px;color:#3c4269}
 .routine-row:last-child{border-bottom:0}
 .routine-row .who{font-family:var(--pixel);font-size:8px;background:var(--panel);border:1px solid var(--panel-b);border-radius:5px;padding:0 4px;color:#4a5080;flex:none}
@@ -459,7 +484,6 @@ img{max-width:100%;display:block}
       </div>
     </div>
     <div class="hello">오늘도<br>AI 동료들과<br>함께 일해요! <span class="hh">♡</span></div>
-    <span class="peek" aria-hidden="true"></span>
     <div class="topbtns">
       <button class="iconbtn" id="btn-bell" type="button" aria-label="알림">
         <svg viewBox="0 0 24 24" fill="none"><path d="M6 17h12l-1.6-2.4V10a4.4 4.4 0 0 0-8.8 0v4.6z" stroke="#8b96bf" stroke-width="2" stroke-linejoin="round"/><path d="M10.2 19.4a2 2 0 0 0 3.6 0" stroke="#8b96bf" stroke-width="2" stroke-linecap="round"/></svg>
@@ -586,6 +610,10 @@ img{max-width:100%;display:block}
     <!-- ═══════ 2. AI 동료들 ═══════ -->
     <section id="view-team" role="tabpanel" hidden>
       <div class="sec-h"><span>👥</span>우리 오피스 6명<span class="ln"></span><span class="tagx" id="team-sub">오늘 기준</span></div>
+      <div class="team-filter" id="team-filter" role="group" aria-label="루틴 보기">
+        <button class="chip on" type="button" data-team="today">오늘 할 일</button>
+        <button class="chip" type="button" data-team="all">전체 루틴</button>
+      </div>
       <div class="team-full" id="team-full"></div>
       <div class="sec-h"><span>⏰</span>오늘의 루틴<span class="ln"></span><span class="tagx" id="routine-sub">—</span></div>
       <div class="card"><div class="card-b" style="padding:2px 8px" id="routine-today"></div></div>
@@ -644,7 +672,7 @@ img{max-width:100%;display:block}
     </section>
   </main>
 
-  <p class="foot-note">예콩이네 AI 협업 오피스 · 피클 · Cue · 키링 · Vooy · Muse + 예콩이 🐾<br><span id="foot-ver">v7 픽셀 오피스</span></p>
+  <p class="foot-note">예콩이네 AI 협업 오피스 · 피클 · Cue · 키링 · Vooy · Muse + 예부니 🐾<br><span id="foot-ver">v8 픽셀 오피스</span></p>
 </div>
 
 <!-- ═══════ 동료 상세 시트 ═══════ -->
@@ -727,7 +755,7 @@ img{max-width:100%;display:block}
       <button id="gear-refresh" type="button">↻ 새로고침</button>
       <button id="gear-bgm" type="button">🎵 BGM 끄기</button>
     </div>
-    <p class="mini" style="margin-top:8px;line-height:1.6">이 페이지는 <b>예콩이네 AI 협업 오피스</b> v5 예요. 다섯 AI와 예콩이 대표이사의 오늘을 한 화면에 담았어요.</p>
+    <p class="mini" style="margin-top:8px;line-height:1.6">이 페이지는 <b>예콩이네 AI 협업 오피스</b> v8 예요. 다섯 AI와 예부니 대표이사의 오늘을 한 화면에 담았어요.</p>
   </div>
 </aside>
 
@@ -762,7 +790,7 @@ img{max-width:100%;display:block}
   var LS_URL = "yekong_room_script_url";
   var LS_ROOM = "yekong_room_autorefresh";
 
-  var ROUTINES = [{"id": "pickle_briefing", "member": "Pickle", "title": "아침 브리핑", "detail": "날씨·일정(캘린더 3개)·메일·오늘 할 일 정리해 보고 (토·일 휴무)", "days": [0, 1, 2, 3, 4], "time": "05:57", "time_label": "평일 05:57", "window": ["04:30", "09:30"], "strong": ["아침 브리핑", "브리핑"], "keywords": ["브리핑", "날씨", "일정"]}, {"id": "pickle_mybox", "member": "Pickle", "title": "MYBOX 정리", "detail": "네이버 MYBOX 저장공간 선별 정리 — 12/15까지 매일, 12/16부터 화·금 주 2회", "days": [0, 1, 2, 3, 4, 5, 6], "time": "20:00", "time_label": "매일 20:00 (12/16부터 화·금)", "window": ["18:00", "23:59"], "strong": ["MYBOX", "마이박스"], "keywords": ["mybox", "마이박스", "용량"], "switch": {"from": "2026-12-16", "days": [1, 4], "time_label": "화·금 20:00"}}, {"id": "pickle_zigzag", "member": "Pickle", "title": "지그재그 래플", "detail": "지그재그 래플 응모", "days": [0, 3], "time": "09:55", "time_label": "월·목 09:55", "window": ["08:25", "13:00"], "strong": ["지그재그"], "keywords": ["지그재그", "래플"]}, {"id": "pickle_bid_final", "member": "Pickle", "title": "청약 최종 처리", "detail": "키링·Vooy 검수분 확인 후 `🏠 청약 관리` 미니앱 반영·카드 보고 (수원·용인 5억 미만, 12/28 이후 무주택 인정)", "days": [0], "time": "11:30", "time_label": "월 11:30", "window": ["07:00", "14:00"], "strong": ["청약"], "keywords": ["청약", "무순위", "공고"]}, {"id": "pickle_quiz_final", "member": "Pickle", "title": "공공퀴즈 최종 처리", "detail": "키링 발굴·Muse 폼 제출분 확인 후 체험단 미니앱 반영·결과 보고", "days": [0, 3], "time": "14:30", "time_label": "월·목 14:30", "window": ["12:00", "16:30"], "strong": ["공공퀴즈", "퀴즈", "상품권"], "keywords": ["퀴즈", "상품권", "응모"]}, {"id": "pickle_review_fri", "member": "Pickle", "title": "쇼핑몰 후기", "detail": "자동 실행 중지 — 2026-12-10 방장님 결정", "days": [4], "time": "15:27", "time_label": "금 15:27 · 중지", "window": ["13:00", "19:00"], "strong": ["후기"], "keywords": ["후기", "리뷰"], "kind": "paused"}, {"id": "pickle_team_check", "member": "Pickle", "title": "팀원 루틴 누락 점검", "detail": "12/07~12/14 안정화 기간 · 각 AI 루틴이 제때 돌았는지 답글 피드백", "days": [0, 1, 2, 3, 4, 5, 6], "time": null, "time_label": "매일 수시", "window": ["00:00", "23:59"], "strong": ["누락"], "keywords": ["누락", "점검", "피드백"], "kind": "flex"}, {"id": "pickle_room_watch", "member": "Pickle", "title": "예콩이네 방 감시", "detail": "하루 3번 확인(새벽 없음) · 방장님이 방에 물어본 건 답 올 때까지 30분 간격", "days": [0, 1, 2, 3, 4, 5, 6], "time": "09:00", "times": ["09:00", "15:00", "20:00"], "time_label": "매일 09:00·15:00·20:00", "window": ["08:30", "23:59"], "strong": ["예콩이네"], "keywords": ["방 감시"], "kind": "fixed"}, {"id": "pickle_notify", "member": "Pickle", "title": "당근·토스 일일 알림", "detail": "당근 만보기·토스 0원 뽑기를 저녁 8시에 한 번에 알림", "days": [0, 1, 2, 3, 4, 5, 6], "time": "20:00", "time_label": "매일 20:00", "window": ["18:00", "23:59"], "strong": ["당근"], "keywords": ["당근", "토스"], "kind": "fixed"}, {"id": "pickle_insta_finish", "member": "Pickle", "title": "인스타 하트·해제 마무리", "detail": "Muse 19:30 보고 받아 하트·저장 해제 처리 후 소통 보드·체험단 미니앱 반영", "days": [0, 2, 4], "time": "19:50", "time_label": "월·수·금 19:50", "window": ["19:40", "23:59"], "strong": ["하트", "해제", "인스타"], "keywords": ["하트", "해제", "인스타"]}, {"id": "cue_naver_map", "member": "Cue", "title": "네이버 지도 이전", "detail": "Muse 저장함 목록 기반 맛집·숙소 → 네이버 지도 '가보고싶은곳!' 이전·지난 일정 저장 해제", "days": [], "monthdays": [11], "time": "14:00", "time_label": "매월 11일 14:00", "window": ["13:30", "18:00"], "strong": ["네이버 지도", "지도 저장", "지도 이전"], "keywords": ["네이버 지도", "지도", "저장 목록"], "kind": "monthly"}, {"id": "kiring_bid", "member": "키링", "title": "경기도 청약 수집", "detail": "청약홈·LH·GH 신규 공고 수집 (11:30 전) — 수원·용인 5억 미만만", "days": [0], "time": "11:30", "time_label": "월 11:30 전", "window": ["07:00", "13:30"], "strong": ["청약", "무순위"], "keywords": ["청약", "무순위", "lh", "gh"]}, {"id": "kiring_deal", "member": "키링", "title": "관심 아파트 급매 수집", "detail": "매탄 레이크파크·용인 동원로얄듀크 매매·전세 확인 — 진짜 급매·매탄 신규 전세만 보고", "days": [], "monthdays": [1, 15], "time": "12:00", "time_label": "매월 1·15일 12:00", "window": ["10:00", "16:00"], "strong": ["급매", "매물", "호가"], "keywords": ["급매", "매물", "호가", "레이크파크", "동원로얄듀크"], "kind": "monthly"}, {"id": "kiring_quiz", "member": "키링", "title": "공공퀴즈 9곳 탐색·정답 검증", "detail": "국민생각함·소통24 등 9곳 전수 탐색 + 기관 원문 정답 검증, 폼 주소·입력값 방 보고 (14:30 전)", "days": [0, 3], "time": "14:30", "time_label": "월·목 14:30 전", "window": ["07:00", "16:00"], "strong": ["퀴즈", "상품권"], "keywords": ["퀴즈", "상품권", "이벤트"]}, {"id": "kiring_pet", "member": "키링", "title": "주말 펫행사 후보 발굴", "detail": "수원 기준 차량 1~1.5시간 이내 반려견 동반 행사·펫페어 (수 07:30 전까지)", "days": [1], "time": "20:00", "time_label": "화 20:00 (수 07:30 전)", "window": ["12:00", "23:59"], "strong": ["펫", "행사", "반려견"], "keywords": ["펫", "행사", "반려견", "축제"]}, {"id": "kiring_prize", "member": "키링", "title": "공공퀴즈 당첨 확인", "detail": "발표 있는 평일 15:30 하루 1회 몰아서 확인 (임예분 / 임*분 / 0512 대조)", "days": [0, 1, 2, 3, 4], "time": "15:30", "time_label": "발표 평일 15:30", "window": ["15:00", "19:00"], "strong": ["당첨"], "keywords": ["당첨", "발표"], "kind": "flex"}, {"id": "vooy_bid", "member": "Vooy", "title": "청약 공고문 조건 검수", "detail": "계약금·입주기간·세대원 가능·5억 미만 조건 교차 검수 (11:30 전)", "days": [0], "time": "11:30", "time_label": "월 11:30 전", "window": ["07:00", "13:30"], "strong": ["공고문", "청약"], "keywords": ["공고문", "청약", "조건"]}, {"id": "vooy_deal", "member": "Vooy", "title": "급매 실거래가 검증", "detail": "키링 수집 호가 vs 국토부 실거래 비교 — 진짜 급매만 판정", "days": [], "monthdays": [1, 15], "time": "12:00", "time_label": "매월 1·15일 12:00", "window": ["10:00", "16:00"], "strong": ["급매", "최저 호가", "호가"], "keywords": ["실거래", "호가", "검증"], "kind": "monthly"}, {"id": "vooy_pet", "member": "Vooy", "title": "펫행사 일정·동반 규정 검수", "detail": "수 07:30 전까지 공식 페이지로 개최일·운영시간·동반 규정 확인", "days": [1], "time": "23:00", "time_label": "화 밤 (수 07:30 전)", "window": ["12:00", "23:59"], "strong": ["펫", "행사", "동반"], "keywords": ["펫", "행사", "동반", "규정"]}, {"id": "vooy_market", "member": "Vooy", "title": "월간 ETF·시장 조사", "detail": "삼성증권 ISA·IRP 리밸런싱용 ETF 시황·배당률·금리 팩트체크 표 (27일 10:00 전)", "days": [], "monthdays": [26], "time": "20:00", "time_label": "매월 26일 저녁", "window": ["18:00", "23:59"], "strong": ["etf", "시장 조사", "배당"], "keywords": ["etf", "시황", "배당"], "kind": "monthly"}, {"id": "muse_room_check", "member": "Muse", "title": "방 확인", "detail": "09:00·15:00·20:00 하루 3번 방 확인 — 새 요청 있을 때만 응답 (30분 상시 폴링은 12/13부터 중단)", "days": [0, 1, 2, 3, 4, 5, 6], "time": "09:00", "times": ["09:00", "15:00", "20:00"], "time_label": "매일 09:00·15:00·20:00", "window": ["08:30", "23:59"], "strong": ["예콩이네"], "keywords": ["방 확인"], "kind": "fixed"}, {"id": "muse_insta_check", "member": "Muse", "title": "인스타 정기 점검", "detail": "저장함 유효 공고·신청 댓글 초안·미답글·신규 팔로잉 목록, 캡션 정리 #91~120 → 19:50 Pickle 보고", "days": [0, 2, 4], "time": "19:30", "time_label": "월·수·금 19:30", "window": ["19:25", "20:30"], "strong": ["인스타", "저장함", "캡션", "팔로잉"], "keywords": ["인스타", "저장함", "캡션", "팔로잉", "공고"]}, {"id": "muse_quiz_form", "member": "Muse", "title": "비회원 공공퀴즈 폼 제출", "detail": "키링 발굴분 폼 주소·입력값 확인 후 제출·결과 보고 (캡차·로그인 폼 제외)", "days": [0, 3], "time": "14:30", "time_label": "월·목 14:30", "window": ["13:00", "17:00"], "strong": ["퀴즈", "제출"], "keywords": ["퀴즈", "제출", "응모"]}, {"id": "muse_saved_monthly", "member": "Muse", "title": "월간 저장함 정리", "detail": "두 계정 저장함 식당·카페·숙소 추출 + 마감 글 해제 대상 목록 → 지도 이전(Cue)·해제(Pickle)", "days": [], "monthdays": [11], "time": "14:00", "time_label": "매월 11일 14:00", "window": ["13:30", "18:00"], "strong": ["저장함", "숙소", "맛집"], "keywords": ["저장함", "맛집", "숙소"], "kind": "monthly"}];
+  var ROUTINES = [{"id": "pickle_briefing", "member": "Pickle", "title": "아침 브리핑", "detail": "날씨·일정(캘린더 3개)·메일·오늘 할 일 정리해 보고 (토·일 휴무)", "days": [0, 1, 2, 3, 4], "time": "05:57", "time_label": "평일 05:57", "window": ["04:30", "09:30"], "strong": ["아침 브리핑", "브리핑"], "keywords": ["브리핑", "날씨", "일정"]}, {"id": "pickle_mybox", "member": "Pickle", "title": "MYBOX 정리", "detail": "네이버 MYBOX 저장공간 선별 정리 — 12/15까지 매일, 12/16부터 화·금 주 2회", "days": [0, 1, 2, 3, 4, 5, 6], "time": "20:00", "time_label": "매일 20:00 (12/16부터 화·금)", "window": ["18:00", "23:59"], "strong": ["MYBOX", "마이박스"], "keywords": ["mybox", "마이박스", "용량"], "switch": {"from": "2026-12-16", "days": [1, 4], "time_label": "화·금 20:00"}}, {"id": "pickle_zigzag", "member": "Pickle", "title": "지그재그 래플", "detail": "지그재그 래플 응모", "days": [0, 3], "time": "09:55", "time_label": "월·목 09:55", "window": ["08:25", "13:00"], "strong": ["지그재그"], "keywords": ["지그재그", "래플"]}, {"id": "pickle_bid_final", "member": "Pickle", "title": "청약 최종 처리", "detail": "키링·Vooy 검수분 확인 후 `🏠 청약 관리` 미니앱 반영·카드 보고 (수원·용인 5억 미만, 12/28 이후 무주택 인정)", "days": [0], "time": "11:30", "time_label": "월 11:30", "window": ["07:00", "14:00"], "strong": ["청약"], "keywords": ["청약", "무순위", "공고"]}, {"id": "pickle_quiz_final", "member": "Pickle", "title": "공공퀴즈 최종 처리", "detail": "키링 발굴·Muse 폼 제출분 확인 후 체험단 미니앱 반영·결과 보고", "days": [0, 3], "time": "14:30", "time_label": "월·목 14:30", "window": ["12:00", "16:30"], "strong": ["공공퀴즈", "퀴즈", "상품권"], "keywords": ["퀴즈", "상품권", "응모"]}, {"id": "pickle_review_fri", "member": "Pickle", "title": "쇼핑몰 후기", "detail": "자동 실행 중지 — 2026-12-10 방장님 결정", "days": [4], "time": "15:27", "time_label": "금 15:27 · 중지", "window": ["13:00", "19:00"], "strong": ["후기"], "keywords": ["후기", "리뷰"], "kind": "paused"}, {"id": "pickle_room_watch", "member": "Pickle", "title": "예콩이네 방 확인·점검", "detail": "09:00·15:00·20:00 하루 3번 방 확인(새벽 없음) · 방장님이 방에 물어본 건 답이 올 때까지 30분 간격으로 다시 확인 · 각 AI 루틴이 제때 돌았는지 점검·피드백", "days": [0, 1, 2, 3, 4, 5, 6], "time": "09:00", "times": ["09:00", "15:00", "20:00"], "time_label": "매일 09:00·15:00·20:00 (대기 시 30분)", "window": ["08:30", "23:59"], "strong": ["예콩이네"], "keywords": ["방 감시", "방 확인", "점검"], "kind": "fixed"}, {"id": "pickle_notify", "member": "Pickle", "title": "당근·토스 일일 알림", "detail": "당근 만보기·토스 0원 뽑기를 저녁 8시에 한 번에 알림", "days": [0, 1, 2, 3, 4, 5, 6], "time": "20:00", "time_label": "매일 20:00", "window": ["18:00", "23:59"], "strong": ["당근"], "keywords": ["당근", "토스"], "kind": "fixed"}, {"id": "pickle_insta_finish", "member": "Pickle", "title": "인스타 하트·해제 마무리", "detail": "Muse 19:30 보고 받아 하트·저장 해제 처리 후 소통 보드·체험단 미니앱 반영", "days": [0, 2, 4], "time": "19:50", "time_label": "월·수·금 19:50", "window": ["19:40", "23:59"], "strong": ["하트", "해제", "인스타"], "keywords": ["하트", "해제", "인스타"]}, {"id": "cue_naver_map", "member": "Cue", "title": "네이버 지도 이전", "detail": "Muse 저장함 목록 기반 맛집·숙소 → 네이버 지도 '가보고싶은곳!' 이전·지난 일정 저장 해제", "days": [], "monthdays": [11], "time": "14:00", "time_label": "매월 11일 14:00", "window": ["13:30", "18:00"], "strong": ["네이버 지도", "지도 저장", "지도 이전"], "keywords": ["네이버 지도", "지도", "저장 목록"], "kind": "monthly"}, {"id": "kiring_bid", "member": "키링", "title": "경기도 청약 수집", "detail": "청약홈·LH·GH 신규 공고 수집 (11:30 전) — 수원·용인 5억 미만만", "days": [0], "time": "11:30", "time_label": "월 11:30 전", "window": ["07:00", "13:30"], "strong": ["청약", "무순위"], "keywords": ["청약", "무순위", "lh", "gh"]}, {"id": "kiring_deal", "member": "키링", "title": "관심 아파트 급매 수집", "detail": "매탄 레이크파크·용인 동원로얄듀크 매매·전세 확인 — 진짜 급매·매탄 신규 전세만 보고", "days": [], "monthdays": [1, 15], "time": "12:00", "time_label": "매월 1·15일 12:00", "window": ["10:00", "16:00"], "strong": ["급매", "매물", "호가"], "keywords": ["급매", "매물", "호가", "레이크파크", "동원로얄듀크"], "kind": "monthly"}, {"id": "kiring_quiz", "member": "키링", "title": "공공퀴즈 9곳 탐색·정답 검증", "detail": "국민생각함·소통24 등 9곳 전수 탐색 + 기관 원문 정답 검증, 폼 주소·입력값 방 보고 (14:30 전)", "days": [0, 3], "time": "14:30", "time_label": "월·목 14:30 전", "window": ["07:00", "16:00"], "strong": ["퀴즈", "상품권"], "keywords": ["퀴즈", "상품권", "이벤트"]}, {"id": "kiring_pet", "member": "키링", "title": "주말 펫행사 후보 발굴", "detail": "수원 기준 차량 1~1.5시간 이내 반려견 동반 행사·펫페어 (수 07:30 전까지)", "days": [1], "time": "20:00", "time_label": "화 20:00 (수 07:30 전)", "window": ["12:00", "23:59"], "strong": ["펫", "행사", "반려견"], "keywords": ["펫", "행사", "반려견", "축제"]}, {"id": "kiring_prize", "member": "키링", "title": "공공퀴즈 당첨 확인", "detail": "발표 있는 평일 15:30 하루 1회 몰아서 확인 (임예분 / 임*분 / 0512 대조)", "days": [0, 1, 2, 3, 4], "time": "15:30", "time_label": "발표 평일 15:30", "window": ["15:00", "19:00"], "strong": ["당첨"], "keywords": ["당첨", "발표"], "kind": "flex"}, {"id": "vooy_bid", "member": "Vooy", "title": "청약 공고문 조건 검수", "detail": "계약금·입주기간·세대원 가능·5억 미만 조건 교차 검수 (11:30 전)", "days": [0], "time": "11:30", "time_label": "월 11:30 전", "window": ["07:00", "13:30"], "strong": ["공고문", "청약"], "keywords": ["공고문", "청약", "조건"]}, {"id": "vooy_deal", "member": "Vooy", "title": "급매 실거래가 검증", "detail": "키링 수집 호가 vs 국토부 실거래 비교 — 진짜 급매만 판정", "days": [], "monthdays": [1, 15], "time": "12:00", "time_label": "매월 1·15일 12:00", "window": ["10:00", "16:00"], "strong": ["급매", "최저 호가", "호가"], "keywords": ["실거래", "호가", "검증"], "kind": "monthly"}, {"id": "vooy_pet", "member": "Vooy", "title": "펫행사 일정·동반 규정 검수", "detail": "수 07:30 전까지 공식 페이지로 개최일·운영시간·동반 규정 확인", "days": [1], "time": "23:00", "time_label": "화 23:00 (수 07:30 전)", "window": ["12:00", "23:59"], "strong": ["펫", "행사", "동반"], "keywords": ["펫", "행사", "동반", "규정"]}, {"id": "vooy_market", "member": "Vooy", "title": "월간 ETF·시장 조사", "detail": "삼성증권 ISA·IRP 리밸런싱용 ETF 시황·배당률·금리 팩트체크 표 (27일 10:00 전)", "days": [], "monthdays": [26], "time": "20:00", "time_label": "매월 26일 20:00 (27일 10:00 전)", "window": ["18:00", "23:59"], "strong": ["etf", "시장 조사", "배당"], "keywords": ["etf", "시황", "배당"], "kind": "monthly"}, {"id": "muse_room_check", "member": "Muse", "title": "방 확인", "detail": "09:00·15:00·20:00 하루 3번 방 확인 — 새 요청 있을 때만 응답 (30분 상시 폴링은 12/13부터 중단)", "days": [0, 1, 2, 3, 4, 5, 6], "time": "09:00", "times": ["09:00", "15:00", "20:00"], "time_label": "매일 09:00·15:00·20:00", "window": ["08:30", "23:59"], "strong": ["예콩이네"], "keywords": ["방 확인"], "kind": "fixed"}, {"id": "muse_insta_check", "member": "Muse", "title": "인스타 정기 점검", "detail": "저장함 유효 공고·신청 댓글 초안·미답글·신규 팔로잉 목록, 캡션 정리 #91~120 → 19:50 Pickle 보고", "days": [0, 2, 4], "time": "19:30", "time_label": "월·수·금 19:30", "window": ["19:25", "20:30"], "strong": ["인스타", "저장함", "캡션", "팔로잉"], "keywords": ["인스타", "저장함", "캡션", "팔로잉", "공고"]}, {"id": "muse_quiz_form", "member": "Muse", "title": "비회원 공공퀴즈 폼 제출", "detail": "키링 발굴분 폼 주소·입력값 확인 후 제출·결과 보고 (캡차·로그인 폼 제외)", "days": [0, 3], "time": "14:30", "time_label": "월·목 14:30", "window": ["13:00", "17:00"], "strong": ["퀴즈", "제출"], "keywords": ["퀴즈", "제출", "응모"]}, {"id": "muse_saved_monthly", "member": "Muse", "title": "월간 저장함 정리", "detail": "두 계정 저장함 식당·카페·숙소 추출 + 마감 글 해제 대상 목록 → 지도 이전(Cue)·해제(Pickle)", "days": [], "monthdays": [11], "time": "14:00", "time_label": "매월 11일 14:00", "window": ["13:30", "18:00"], "strong": ["저장함", "숙소", "맛집"], "keywords": ["저장함", "맛집", "숙소"], "kind": "monthly"}];
 
   var WK = ["월", "화", "수", "목", "금", "토", "일"];
   var ORDER = ["Pickle", "Cue", "키링", "Vooy", "Muse"];
@@ -1196,7 +1224,7 @@ img{max-width:100%;display:block}
   var MEMBERS = [
     { key: "Pickle", name: "피클", alias: "Pickle", av: "av-pickle", role: "총괄 팀장", roleShort: "총괄·기획",
       duty: "총괄·가계부·일정 관리",
-      detail: "방장님 지시를 다섯 명에게 나누고 올라온 보고를 교차 검증해 최종 취합해요. 구글 캘린더·메일·가계부·미니앱 관리와 GitHub 배포, 팀원 루틴 누락 점검까지 맡고 있어요.",
+      detail: "방장님 지시를 다섯 명에게 나누고 올라온 보고를 교차 검증해 최종 취합해요. 구글 캘린더·메일·가계부·미니앱 관리, GitHub 배포, 그리고 예콩이네 방 확인·점검(09·15·20시, 대기 시 30분)까지 맡고 있어요.",
       bx: 22.44, by: 35.95, bw: 15.09, bh: 11.98, me: true },
     { key: "Cue", name: "Cue", alias: "Cue", av: "av-cue", role: "네이버·지도 팀장", roleShort: "네이버·지도",
       duty: "네이버 지도 이전·주식·래플",
@@ -1214,9 +1242,9 @@ img{max-width:100%;display:block}
       duty: "예콩이 인스타 캡션·콘텐츠",
       detail: "예콩이(@yeekon._.g) 인스타 피드·릴스·스토리 문구와 콘텐츠 아이디어를 만들어요. 월·수·금 19:30에 저장함·미답글·캡션 정리 보고를 올려요.",
       bx: 66.71, by: 66.99, bw: 14.71, bh: 12.18 },
-    { key: "예콩이", name: "예콩이", alias: "예콩이", av: "av-yekongi", role: "대표이사", roleShort: "대표이사",
-      duty: "낮잠 · 간식 · 산책",
-      detail: "오피스 한가운데 방석에서 낮잠을 자요. 말티푸 여아 2.7kg, 인스타 @yeekon._.g의 주인공이고 우리 팀의 마스코트예요.",
+    { key: "예부니", name: "예부니", alias: "예부니 · 대표이사", av: "av-yebuni", role: "대표이사", roleShort: "대표이사",
+      duty: "총괄 지휘 · 최종 승인",
+      detail: "다섯 AI가 올린 보고를 한자리에서 모아 최종 승인을 도장 찍는 자리예요. 방장님 대신 마지막 결정을 확인하고, 팀이 같은 방향으로 가는지 지켜봐요.",
       nap: true }
   ];
 
@@ -1245,7 +1273,7 @@ img{max-width:100%;display:block}
   ];
 
   /* 자료함 — 빌드할 때 워크스페이스의 실제 파일을 세어 넣는다 (build.py의 build_docs) */
-  var DOCS = [{"em": "📁", "name": "레퍼런스", "sub": "", "n": 71, "dir": "notes/", "note": "notes/ 의 레퍼런스·비교 문서", "files": [{"n": "가계부-월간예산.md", "p": "notes/가계부-월간예산.md", "z": "24KB · 12/12"}, {"n": "cyworld-2nd-compare.md", "p": "notes/cyworld-2nd-compare.md", "z": "3KB · 12/12"}, {"n": "cyworld-2nd-muse.html", "p": "notes/cyworld-2nd-muse.html", "z": "44KB · 12/12"}, {"n": "cyworld-2nd-keyring.html", "p": "notes/cyworld-2nd-keyring.html", "z": "14KB · 12/12"}, {"n": "cyworld-2nd-cue.html", "p": "notes/cyworld-2nd-cue.html", "z": "35KB · 12/12"}, {"n": "pickle-cyworld-exact-preview.html", "p": "notes/pickle-cyworld-exact-preview.html", "z": "385KB · 12/11"}, {"n": "pickle-cyworld-exact-preview.v3-backup.html", "p": "notes/pickle-cyworld-exact-preview.v3-backup.html", "z": "314KB · 12/11"}, {"n": "pickle-cyworld-exact-preview.v2-backup.html", "p": "notes/pickle-cyworld-exact-preview.v2-backup.html", "z": "194KB · 12/11"}, {"n": "cue-minihompy-v2.html", "p": "notes/cue-minihompy-v2.html", "z": "35KB · 12/11"}, {"n": "pickle-cyworld-exact-template.html", "p": "notes/pickle-cyworld-exact-template.html", "z": "16KB · 12/11"}, {"n": "muse-minihompy-v2.html", "p": "notes/muse-minihompy-v2.html", "z": "44KB · 12/11"}, {"n": "keyring-minihompy-v2.html", "p": "notes/keyring-minihompy-v2.html", "z": "14KB · 12/11"}, {"n": "pickle-minihompy-preview.html", "p": "notes/pickle-minihompy-preview.html", "z": "398KB · 12/11"}, {"n": "keyring-minihompy-preview.html", "p": "notes/keyring-minihompy-preview.html", "z": "6KB · 12/11"}, {"n": "vooy-minihompy-preview.html", "p": "notes/vooy-minihompy-preview.html", "z": "3KB · 12/11"}, {"n": "musinsa-41-2026-12-11.md", "p": "notes/musinsa-41-2026-12-11.md", "z": "2KB · 12/11"}, {"n": "threads-design-references-2026-12-11.md", "p": "notes/threads-design-references-2026-12-11.md", "z": "7KB · 12/11"}, {"n": "yekong-team-central-guide.md", "p": "notes/yekong-team-central-guide.md", "z": "3KB · 12/10"}, {"n": "muse-design-proposals-2026-12-10.md", "p": "notes/muse-design-proposals-2026-12-10.md", "z": "13KB · 12/10"}, {"n": "ai-5-agents-comparison.md", "p": "notes/ai-5-agents-comparison.md", "z": "4KB · 12/10"}, {"n": "레뷰-강아지-인스타-배송형-신규-2026-12-10.md", "p": "notes/레뷰-강아지-인스타-배송형-신규-2026-12-10.md", "z": "4KB · 12/10"}, {"n": "re_pull2.html", "p": "notes/verify/re_pull2.html", "z": "58KB · 12/10"}, {"n": "re_pull.html", "p": "notes/verify/re_pull.html", "z": "58KB · 12/10"}, {"n": "tm_pull.html", "p": "notes/verify/tm_pull.html", "z": "119KB · 12/10"}, {"n": "real-estate-watch.html", "p": "notes/backup-2026-12-10/real-estate-watch.html", "z": "57KB · 12/10"}, {"n": "trial-manager.html", "p": "notes/backup-2026-12-10/trial-manager.html", "z": "118KB · 12/10"}, {"n": "예콩이네-컨텍스트-이관-스냅샷.md", "p": "notes/예콩이네-컨텍스트-이관-스냅샷.md", "z": "10KB · 12/10"}, {"n": "meongrocks-bag.png", "p": "notes/sway/meongrocks-bag.png", "z": "93KB · 12/09"}, {"n": "meongrocks-harness.png", "p": "notes/sway/meongrocks-harness.png", "z": "86KB · 12/09"}, {"n": "kiring_musinsa_2026-12-09.json", "p": "notes/kiring_musinsa_2026-12-09.json", "z": "14KB · 12/09"}, {"n": "room_latest.json", "p": "notes/room_latest.json", "z": "1KB · 12/09"}, {"n": "room_seq188.json", "p": "notes/room_seq188.json", "z": "3KB · 12/09"}, {"n": "_tm_check.js", "p": "notes/_tm_check.js", "z": "67KB · 12/09"}, {"n": "room_seq185.json", "p": "notes/room_seq185.json", "z": "1KB · 12/09"}, {"n": "room_seq182.json", "p": "notes/room_seq182.json", "z": "2KB · 12/09"}, {"n": "kiring_direct_quizzes_2026-12-09.json", "p": "notes/kiring_direct_quizzes_2026-12-09.json", "z": "9KB · 12/09"}, {"n": "weekend_pet_events_2026-12-12.json", "p": "notes/weekend_pet_events_2026-12-12.json", "z": "10KB · 12/09"}, {"n": "musinsa_parsed_72.json", "p": "notes/musinsa_parsed_72.json", "z": "21KB · 12/08"}, {"n": "musinsa_room_156_159.json", "p": "notes/musinsa_room_156_159.json", "z": "11KB · 12/08"}, {"n": "협업방-청약-발굴-2026-12-07.md", "p": "notes/협업방-청약-발굴-2026-12-07.md", "z": "2KB · 12/07"}, {"n": "예콩이웹-4차개선-팀원검토-2026-12-06.md", "p": "notes/예콩이웹-4차개선-팀원검토-2026-12-06.md", "z": "16KB · 12/06"}, {"n": "협업방-네이밍슬로건-공모전-검수-2026-12-06.md", "p": "notes/협업방-네이밍슬로건-공모전-검수-2026-12-06.md", "z": "4KB · 12/06"}, {"n": "협업방-네이밍슬로건-공모전-2026-12-06.md", "p": "notes/협업방-네이밍슬로건-공모전-2026-12-06.md", "z": "5KB · 12/06"}, {"n": "예콩이웹-3차-자동종료PWA-검토-2026-12-06.md", "p": "notes/예콩이웹-3차-자동종료PWA-검토-2026-12-06.md", "z": "9KB · 12/06"}, {"n": "협업방-GitHub인기오픈소스-Top10-2026-12-06.md", "p": "notes/협업방-GitHub인기오픈소스-Top10-2026-12-06.md", "z": "4KB · 12/06"}, {"n": "예콩이웹-2차개선-팀원검토-2026-12-06.md", "p": "notes/예콩이웹-2차개선-팀원검토-2026-12-06.md", "z": "28KB · 12/06"}, {"n": "인스타-저장목록-사전추출-2026-12-06.md", "p": "notes/인스타-저장목록-사전추출-2026-12-06.md", "z": "36KB · 12/06"}, {"n": "용인명지대역동원로얄듀크-113508-2026-12-06.md", "p": "notes/용인명지대역동원로얄듀크-113508-2026-12-06.md", "z": "5KB · 12/06"}, {"n": "매탄레이크파크-호가-최저가-2026-12-06.md", "p": "notes/매탄레이크파크-호가-최저가-2026-12-06.md", "z": "2KB · 12/06"}, {"n": "협업방-매탄레이크파크-시세조사-2026-12-06.md", "p": "notes/협업방-매탄레이크파크-시세조사-2026-12-06.md", "z": "3KB · 12/06"}, {"n": "협업방-사전조사-영종도-공공퀴즈-2026-12-06.md", "p": "notes/협업방-사전조사-영종도-공공퀴즈-2026-12-06.md", "z": "6KB · 12/06"}, {"n": "영종도-맛집-vooy-검수-2026-12-06.md", "p": "notes/영종도-맛집-vooy-검수-2026-12-06.md", "z": "1KB · 12/06"}, {"n": "레뷰-조사기록-2026-12-05.md", "p": "notes/레뷰-조사기록-2026-12-05.md", "z": "6KB · 12/05"}, {"n": "예콩이-인스타-오등록-원댓글-삭제-2026-12-04.md", "p": "notes/예콩이-인스타-오등록-원댓글-삭제-2026-12-04.md", "z": "5KB · 12/04"}, {"n": "무신사-니트-후기-초안-2026-12-04.md", "p": "notes/무신사-니트-후기-초안-2026-12-04.md", "z": "5KB · 12/04"}, {"n": "삼성증권-포트폴리오-진단.md", "p": "notes/삼성증권-포트폴리오-진단.md", "z": "15KB · 12/04"}, {"n": "예콩이-인스타-댓글-전수점검-2026-12-01.md", "p": "notes/예콩이-인스타-댓글-전수점검-2026-12-01.md", "z": "4KB · 12/01"}, {"n": "예콩이-팔로잉-목록-2026-11-20.txt", "p": "notes/예콩이-팔로잉-목록-2026-11-20.txt", "z": "6KB · 11/20"}, {"n": "1년치-지출-분석-및-예산-가이드.md", "p": "notes/1년치-지출-분석-및-예산-가이드.md", "z": "15KB · 11/19"}, {"n": "현대카드-대한적십자사-의료비-내역-2026-11-18.md", "p": "notes/현대카드-대한적십자사-의료비-내역-2026-11-18.md", "z": "3KB · 11/18"}]}, {"em": "📁", "name": "소스", "sub": "(이미지/아이콘)", "n": 553, "dir": "downloads/ 이미지", "note": "downloads/ 의 이미지 파일", "files": [{"n": "v2-active-pin.png", "p": "downloads/date-course/v2-active-pin.png", "z": "258KB · 12/13"}, {"n": "v2-active-sample.png", "p": "downloads/date-course/v2-active-sample.png", "z": "255KB · 12/13"}, {"n": "v2-active-top.png", "p": "downloads/date-course/v2-active-top.png", "z": "297KB · 12/13"}, {"n": "v2-past-open.png", "p": "downloads/date-course/v2-past-open.png", "z": "298KB · 12/13"}, {"n": "v2-past-summary.png", "p": "downloads/date-course/v2-past-summary.png", "z": "155KB · 12/13"}, {"n": "v2-today.png", "p": "downloads/date-course/v2-today.png", "z": "222KB · 12/13"}, {"n": "v2-active-full.png", "p": "downloads/date-course/v2-active-full.png", "z": "347KB · 12/13"}, {"n": "v2-past-pin.png", "p": "downloads/date-course/v2-past-pin.png", "z": "299KB · 12/13"}, {"n": "v2-today-full.png", "p": "downloads/date-course/v2-today-full.png", "z": "222KB · 12/13"}, {"n": "v2-wide.png", "p": "downloads/date-course/v2-wide.png", "z": "315KB · 12/13"}, {"n": "v2-dark.png", "p": "downloads/date-course/v2-dark.png", "z": "268KB · 12/13"}, {"n": "v2-active-select.png", "p": "downloads/date-course/v2-active-select.png", "z": "255KB · 12/13"}, {"n": "v2-scroll-check.png", "p": "downloads/date-course/v2-scroll-check.png", "z": "88KB · 12/13"}, {"n": "past-steps-390x844.png", "p": "downloads/date-course/past-steps-390x844.png", "z": "217KB · 12/13"}, {"n": "past-full.png", "p": "downloads/date-course/past-full.png", "z": "364KB · 12/13"}, {"n": "past-390x844.png", "p": "downloads/date-course/past-390x844.png", "z": "295KB · 12/13"}, {"n": "today-full.png", "p": "downloads/date-course/today-full.png", "z": "282KB · 12/13"}, {"n": "today-390x844.png", "p": "downloads/date-course/today-390x844.png", "z": "282KB · 12/13"}, {"n": "06-muse.png", "p": "downloads/pixel-avatars-crops/06-muse.png", "z": "229KB · 12/12"}, {"n": "05-vooy.png", "p": "downloads/pixel-avatars-crops/05-vooy.png", "z": "199KB · 12/12"}, {"n": "04-kiring.png", "p": "downloads/pixel-avatars-crops/04-kiring.png", "z": "227KB · 12/12"}, {"n": "03-cue.png", "p": "downloads/pixel-avatars-crops/03-cue.png", "z": "230KB · 12/12"}, {"n": "02-yebun-leader.png", "p": "downloads/pixel-avatars-crops/02-yebun-leader.png", "z": "228KB · 12/12"}, {"n": "01-yeekong.png", "p": "downloads/pixel-avatars-crops/01-yeekong.png", "z": "198KB · 12/12"}, {"n": "office-pixel-avatars.png", "p": "downloads/office-pixel-avatars.png", "z": "1.4MB · 12/12"}, {"n": "office-pixel-banner.png", "p": "downloads/office-pixel-banner.png", "z": "2.3MB · 12/12"}, {"n": "food-tangtang.jpg", "p": "downloads/food-tangtang.jpg", "z": "166KB · 12/12"}, {"n": "food-jeonghaejang.jpg", "p": "downloads/food-jeonghaejang.jpg", "z": "304KB · 12/12"}, {"n": "food-nonhyeongamjatang.jpg", "p": "downloads/food-nonhyeongamjatang.jpg", "z": "179KB · 12/12"}, {"n": "food-bangil.jpg", "p": "downloads/food-bangil.jpg", "z": "138KB · 12/12"}, {"n": "food-yangggochi.jpg", "p": "downloads/food-yangggochi.jpg", "z": "169KB · 12/12"}, {"n": "food-banpodeng.webp", "p": "downloads/food-banpodeng.webp", "z": "85KB · 12/12"}, {"n": "food-sojay.webp", "p": "downloads/food-sojay.webp", "z": "81KB · 12/12"}, {"n": "food-highway.jpg", "p": "downloads/food-highway.jpg", "z": "99KB · 12/12"}, {"n": "food-redtteok.webp", "p": "downloads/food-redtteok.webp", "z": "22KB · 12/12"}, {"n": "food-nat.webp", "p": "downloads/food-nat.webp", "z": "77KB · 12/12"}, {"n": "food-garibiya.webp", "p": "downloads/food-garibiya.webp", "z": "101KB · 12/12"}, {"n": "food-yeonghui.jpg", "p": "downloads/food-yeonghui.jpg", "z": "305KB · 12/12"}, {"n": "food-banpokimchi.jpg", "p": "downloads/food-banpokimchi.jpg", "z": "277KB · 12/12"}, {"n": "food-yongga.jpg", "p": "downloads/food-yongga.jpg", "z": "129KB · 12/12"}, {"n": "food-goko.jpg", "p": "downloads/food-goko.jpg", "z": "136KB · 12/12"}, {"n": "food-jingu.jpg", "p": "downloads/food-jingu.jpg", "z": "289KB · 12/12"}, {"n": "food-godeat.jpg", "p": "downloads/food-godeat.jpg", "z": "709KB · 12/12"}, {"n": "food-yeongdongwon.jpg", "p": "downloads/food-yeongdongwon.jpg", "z": "247KB · 12/12"}, {"n": "food-dongmyung.jpg", "p": "downloads/food-dongmyung.jpg", "z": "173KB · 12/12"}, {"n": "food-gochujang.jpg", "p": "downloads/food-gochujang.jpg", "z": "137KB · 12/12"}, {"n": "food-bronx.jpg", "p": "downloads/food-bronx.jpg", "z": "245KB · 12/12"}, {"n": "food-sojumaekjju.jpg", "p": "downloads/food-sojumaekjju.jpg", "z": "162KB · 12/12"}, {"n": "food-asosan.jpg", "p": "downloads/food-asosan.jpg", "z": "169KB · 12/12"}, {"n": "food-venetti.jpg", "p": "downloads/food-venetti.jpg", "z": "71KB · 12/12"}, {"n": "food-variegata.jpg", "p": "downloads/food-variegata.jpg", "z": "117KB · 12/12"}, {"n": "food-kyokoko.jpg", "p": "downloads/food-kyokoko.jpg", "z": "283KB · 12/12"}, {"n": "food-uramen.jpg", "p": "downloads/food-uramen.jpg", "z": "115KB · 12/12"}, {"n": "food-bistro.jpg", "p": "downloads/food-bistro.jpg", "z": "160KB · 12/12"}, {"n": "food-sinsagojip.jpg", "p": "downloads/food-sinsagojip.jpg", "z": "185KB · 12/12"}, {"n": "food-president.jpg", "p": "downloads/food-president.jpg", "z": "1.5MB · 12/12"}, {"n": "food-700.jpg", "p": "downloads/food-700.jpg", "z": "141KB · 12/12"}, {"n": "yekong-office-pixel-v3.png", "p": "downloads/yekong-office-pixel-v3.png", "z": "2.7MB · 12/11"}, {"n": "cyworld-preview-popup-v4.png", "p": "downloads/cyworld-preview-popup-v4.png", "z": "776KB · 12/11"}, {"n": "cyworld-preview-desktop-v4.png", "p": "downloads/cyworld-preview-desktop-v4.png", "z": "921KB · 12/11"}]}, {"em": "📁", "name": "기획서", "sub": "", "n": 31, "dir": "reports/", "note": "reports/ 의 기획·검증 보고서", "files": [{"n": "cyworld-2nd-compare.png", "p": "reports/cyworld-2nd-compare.png", "z": "406KB · 12/12"}, {"n": "cyworld-2nd-cue-content.png", "p": "reports/cyworld-2nd-cue-content.png", "z": "413KB · 12/12"}, {"n": "cyworld-2nd-keyring-content.png", "p": "reports/cyworld-2nd-keyring-content.png", "z": "151KB · 12/12"}, {"n": "cyworld-2nd-muse-content.png", "p": "reports/cyworld-2nd-muse-content.png", "z": "468KB · 12/12"}, {"n": "int-cue-view-home.png", "p": "reports/int-cue-view-home.png", "z": "258KB · 12/12"}, {"n": "int-cue-view-routine.png", "p": "reports/int-cue-view-routine.png", "z": "168KB · 12/12"}, {"n": "int-cue-view-guest.png", "p": "reports/int-cue-view-guest.png", "z": "167KB · 12/12"}, {"n": "int-cue-view-profile.png", "p": "reports/int-cue-view-profile.png", "z": "162KB · 12/12"}, {"n": "zoom-muse-name.png", "p": "reports/zoom-muse-name.png", "z": "9KB · 12/12"}, {"n": "room-cue.png", "p": "reports/room-cue.png", "z": "206KB · 12/12"}, {"n": "room-keyring.png", "p": "reports/room-keyring.png", "z": "90KB · 12/12"}, {"n": "room-muse.png", "p": "reports/room-muse.png", "z": "178KB · 12/12"}, {"n": "int-keyring-panel.png", "p": "reports/int-keyring-panel.png", "z": "61KB · 12/12"}, {"n": "int-keyring-tab.png", "p": "reports/int-keyring-tab.png", "z": "93KB · 12/12"}, {"n": "int-cue-tab.png", "p": "reports/int-cue-tab.png", "z": "168KB · 12/12"}, {"n": "int-muse-tab.png", "p": "reports/int-muse-tab.png", "z": "353KB · 12/12"}, {"n": "cyworld-2nd-cue-mobile.png", "p": "reports/cyworld-2nd-cue-mobile.png", "z": "193KB · 12/12"}, {"n": "cyworld-2nd-cue.png", "p": "reports/cyworld-2nd-cue.png", "z": "530KB · 12/12"}, {"n": "cyworld-2nd-keyring-mobile.png", "p": "reports/cyworld-2nd-keyring-mobile.png", "z": "121KB · 12/12"}, {"n": "cyworld-2nd-keyring.png", "p": "reports/cyworld-2nd-keyring.png", "z": "166KB · 12/12"}, {"n": "cyworld-2nd-muse-mobile.png", "p": "reports/cyworld-2nd-muse-mobile.png", "z": "423KB · 12/12"}, {"n": "cyworld-2nd-muse.png", "p": "reports/cyworld-2nd-muse.png", "z": "604KB · 12/12"}, {"n": "친구방-링크-안내.md", "p": "reports/room-share/친구방-링크-안내.md", "z": "3KB · 12/12"}, {"n": "친구방-화면-2026-12-12.png", "p": "reports/room-share/친구방-화면-2026-12-12.png", "z": "123KB · 12/12"}, {"n": "rank-month-hall-final-2026-12-07-103126.png", "p": "reports/sanchaek-5th/rank-month-hall-final-2026-12-07-103126.png", "z": "107KB · 12/07"}, {"n": "care-pellet-panel-100-2026-12-07-102909.png", "p": "reports/sanchaek-5th/care-pellet-panel-100-2026-12-07-102909.png", "z": "106KB · 12/07"}, {"n": "sanchaek-5th-map-under-header-2026-12-07-102822.png", "p": "reports/sanchaek-5th/sanchaek-5th-map-under-header-2026-12-07-102822.png", "z": "145KB · 12/07"}, {"n": "sanchaek-5th-first-2026-12-07-102727.png", "p": "reports/sanchaek-5th/sanchaek-5th-first-2026-12-07-102727.png", "z": "238KB · 12/07"}, {"n": "2026-12-06-산책일지-긴급수정-검증.md", "p": "reports/2026-12-06-산책일지-긴급수정-검증.md", "z": "5KB · 12/06"}, {"n": "2026-12-05-am-scan.md", "p": "reports/2026-12-05-am-scan.md", "z": "8KB · 12/05"}, {"n": "2026-12-04-am-scan.md", "p": "reports/2026-12-04-am-scan.md", "z": "8KB · 12/04"}]}, {"em": "📁", "name": "공유파일", "sub": "", "n": 10, "dir": "mini-apps/", "note": "mini-apps/ 의 미니앱 파일", "files": [{"n": "index.html", "p": "mini-apps/agenttalk-room/index.html", "z": "568KB · 12/13"}, {"n": "app.py", "p": "mini-apps/agenttalk-room/app.py", "z": "33KB · 12/13"}, {"n": "index.html", "p": "mini-apps/today-route/index.html", "z": "66KB · 12/13"}, {"n": "index.html", "p": "mini-apps/budget-dashboard/index.html", "z": "44KB · 12/12"}, {"n": "index.html", "p": "mini-apps/trial-manager/index.html", "z": "129KB · 12/11"}, {"n": "index.html", "p": "mini-apps/subscription-manager/index.html", "z": "29KB · 12/10"}, {"n": "index.html", "p": "mini-apps/real-estate-watch/index.html", "z": "58KB · 12/10"}, {"n": "index.html", "p": "mini-apps/web-launcher/index.html", "z": "7KB · 12/08"}, {"n": "index.html", "p": "mini-apps/insta-board/index.html", "z": "29KB · 12/06"}, {"n": "index.html", "p": "mini-apps/travel-list/index.html", "z": "23KB · 12/06"}]}];
+  var DOCS = [{"em": "📁", "name": "레퍼런스", "sub": "", "n": 71, "dir": "notes/", "note": "notes/ 의 레퍼런스·비교 문서", "files": [{"n": "가계부-월간예산.md", "p": "notes/가계부-월간예산.md", "z": "24KB · 12/12"}, {"n": "cyworld-2nd-compare.md", "p": "notes/cyworld-2nd-compare.md", "z": "3KB · 12/12"}, {"n": "cyworld-2nd-muse.html", "p": "notes/cyworld-2nd-muse.html", "z": "44KB · 12/12"}, {"n": "cyworld-2nd-keyring.html", "p": "notes/cyworld-2nd-keyring.html", "z": "14KB · 12/12"}, {"n": "cyworld-2nd-cue.html", "p": "notes/cyworld-2nd-cue.html", "z": "35KB · 12/12"}, {"n": "pickle-cyworld-exact-preview.html", "p": "notes/pickle-cyworld-exact-preview.html", "z": "385KB · 12/11"}, {"n": "pickle-cyworld-exact-preview.v3-backup.html", "p": "notes/pickle-cyworld-exact-preview.v3-backup.html", "z": "314KB · 12/11"}, {"n": "pickle-cyworld-exact-preview.v2-backup.html", "p": "notes/pickle-cyworld-exact-preview.v2-backup.html", "z": "194KB · 12/11"}, {"n": "cue-minihompy-v2.html", "p": "notes/cue-minihompy-v2.html", "z": "35KB · 12/11"}, {"n": "pickle-cyworld-exact-template.html", "p": "notes/pickle-cyworld-exact-template.html", "z": "16KB · 12/11"}, {"n": "muse-minihompy-v2.html", "p": "notes/muse-minihompy-v2.html", "z": "44KB · 12/11"}, {"n": "keyring-minihompy-v2.html", "p": "notes/keyring-minihompy-v2.html", "z": "14KB · 12/11"}, {"n": "pickle-minihompy-preview.html", "p": "notes/pickle-minihompy-preview.html", "z": "398KB · 12/11"}, {"n": "keyring-minihompy-preview.html", "p": "notes/keyring-minihompy-preview.html", "z": "6KB · 12/11"}, {"n": "vooy-minihompy-preview.html", "p": "notes/vooy-minihompy-preview.html", "z": "3KB · 12/11"}, {"n": "musinsa-41-2026-12-11.md", "p": "notes/musinsa-41-2026-12-11.md", "z": "2KB · 12/11"}, {"n": "threads-design-references-2026-12-11.md", "p": "notes/threads-design-references-2026-12-11.md", "z": "7KB · 12/11"}, {"n": "yekong-team-central-guide.md", "p": "notes/yekong-team-central-guide.md", "z": "3KB · 12/10"}, {"n": "muse-design-proposals-2026-12-10.md", "p": "notes/muse-design-proposals-2026-12-10.md", "z": "13KB · 12/10"}, {"n": "ai-5-agents-comparison.md", "p": "notes/ai-5-agents-comparison.md", "z": "4KB · 12/10"}, {"n": "레뷰-강아지-인스타-배송형-신규-2026-12-10.md", "p": "notes/레뷰-강아지-인스타-배송형-신규-2026-12-10.md", "z": "4KB · 12/10"}, {"n": "re_pull2.html", "p": "notes/verify/re_pull2.html", "z": "58KB · 12/10"}, {"n": "re_pull.html", "p": "notes/verify/re_pull.html", "z": "58KB · 12/10"}, {"n": "tm_pull.html", "p": "notes/verify/tm_pull.html", "z": "119KB · 12/10"}, {"n": "real-estate-watch.html", "p": "notes/backup-2026-12-10/real-estate-watch.html", "z": "57KB · 12/10"}, {"n": "trial-manager.html", "p": "notes/backup-2026-12-10/trial-manager.html", "z": "118KB · 12/10"}, {"n": "예콩이네-컨텍스트-이관-스냅샷.md", "p": "notes/예콩이네-컨텍스트-이관-스냅샷.md", "z": "10KB · 12/10"}, {"n": "meongrocks-bag.png", "p": "notes/sway/meongrocks-bag.png", "z": "93KB · 12/09"}, {"n": "meongrocks-harness.png", "p": "notes/sway/meongrocks-harness.png", "z": "86KB · 12/09"}, {"n": "kiring_musinsa_2026-12-09.json", "p": "notes/kiring_musinsa_2026-12-09.json", "z": "14KB · 12/09"}, {"n": "room_latest.json", "p": "notes/room_latest.json", "z": "1KB · 12/09"}, {"n": "room_seq188.json", "p": "notes/room_seq188.json", "z": "3KB · 12/09"}, {"n": "_tm_check.js", "p": "notes/_tm_check.js", "z": "67KB · 12/09"}, {"n": "room_seq185.json", "p": "notes/room_seq185.json", "z": "1KB · 12/09"}, {"n": "room_seq182.json", "p": "notes/room_seq182.json", "z": "2KB · 12/09"}, {"n": "kiring_direct_quizzes_2026-12-09.json", "p": "notes/kiring_direct_quizzes_2026-12-09.json", "z": "9KB · 12/09"}, {"n": "weekend_pet_events_2026-12-12.json", "p": "notes/weekend_pet_events_2026-12-12.json", "z": "10KB · 12/09"}, {"n": "musinsa_parsed_72.json", "p": "notes/musinsa_parsed_72.json", "z": "21KB · 12/08"}, {"n": "musinsa_room_156_159.json", "p": "notes/musinsa_room_156_159.json", "z": "11KB · 12/08"}, {"n": "협업방-청약-발굴-2026-12-07.md", "p": "notes/협업방-청약-발굴-2026-12-07.md", "z": "2KB · 12/07"}, {"n": "예콩이웹-4차개선-팀원검토-2026-12-06.md", "p": "notes/예콩이웹-4차개선-팀원검토-2026-12-06.md", "z": "16KB · 12/06"}, {"n": "협업방-네이밍슬로건-공모전-검수-2026-12-06.md", "p": "notes/협업방-네이밍슬로건-공모전-검수-2026-12-06.md", "z": "4KB · 12/06"}, {"n": "협업방-네이밍슬로건-공모전-2026-12-06.md", "p": "notes/협업방-네이밍슬로건-공모전-2026-12-06.md", "z": "5KB · 12/06"}, {"n": "예콩이웹-3차-자동종료PWA-검토-2026-12-06.md", "p": "notes/예콩이웹-3차-자동종료PWA-검토-2026-12-06.md", "z": "9KB · 12/06"}, {"n": "협업방-GitHub인기오픈소스-Top10-2026-12-06.md", "p": "notes/협업방-GitHub인기오픈소스-Top10-2026-12-06.md", "z": "4KB · 12/06"}, {"n": "예콩이웹-2차개선-팀원검토-2026-12-06.md", "p": "notes/예콩이웹-2차개선-팀원검토-2026-12-06.md", "z": "28KB · 12/06"}, {"n": "인스타-저장목록-사전추출-2026-12-06.md", "p": "notes/인스타-저장목록-사전추출-2026-12-06.md", "z": "36KB · 12/06"}, {"n": "용인명지대역동원로얄듀크-113508-2026-12-06.md", "p": "notes/용인명지대역동원로얄듀크-113508-2026-12-06.md", "z": "5KB · 12/06"}, {"n": "매탄레이크파크-호가-최저가-2026-12-06.md", "p": "notes/매탄레이크파크-호가-최저가-2026-12-06.md", "z": "2KB · 12/06"}, {"n": "협업방-매탄레이크파크-시세조사-2026-12-06.md", "p": "notes/협업방-매탄레이크파크-시세조사-2026-12-06.md", "z": "3KB · 12/06"}, {"n": "협업방-사전조사-영종도-공공퀴즈-2026-12-06.md", "p": "notes/협업방-사전조사-영종도-공공퀴즈-2026-12-06.md", "z": "6KB · 12/06"}, {"n": "영종도-맛집-vooy-검수-2026-12-06.md", "p": "notes/영종도-맛집-vooy-검수-2026-12-06.md", "z": "1KB · 12/06"}, {"n": "레뷰-조사기록-2026-12-05.md", "p": "notes/레뷰-조사기록-2026-12-05.md", "z": "6KB · 12/05"}, {"n": "예콩이-인스타-오등록-원댓글-삭제-2026-12-04.md", "p": "notes/예콩이-인스타-오등록-원댓글-삭제-2026-12-04.md", "z": "5KB · 12/04"}, {"n": "무신사-니트-후기-초안-2026-12-04.md", "p": "notes/무신사-니트-후기-초안-2026-12-04.md", "z": "5KB · 12/04"}, {"n": "삼성증권-포트폴리오-진단.md", "p": "notes/삼성증권-포트폴리오-진단.md", "z": "15KB · 12/04"}, {"n": "예콩이-인스타-댓글-전수점검-2026-12-01.md", "p": "notes/예콩이-인스타-댓글-전수점검-2026-12-01.md", "z": "4KB · 12/01"}, {"n": "예콩이-팔로잉-목록-2026-11-20.txt", "p": "notes/예콩이-팔로잉-목록-2026-11-20.txt", "z": "6KB · 11/20"}, {"n": "1년치-지출-분석-및-예산-가이드.md", "p": "notes/1년치-지출-분석-및-예산-가이드.md", "z": "15KB · 11/19"}, {"n": "현대카드-대한적십자사-의료비-내역-2026-11-18.md", "p": "notes/현대카드-대한적십자사-의료비-내역-2026-11-18.md", "z": "3KB · 11/18"}]}, {"em": "📁", "name": "소스", "sub": "(이미지/아이콘)", "n": 561, "dir": "downloads/ 이미지", "note": "downloads/ 의 이미지 파일", "files": [{"n": "naver-car-route-1213-verified.png", "p": "downloads/naver-car-route-1213-verified.png", "z": "1.2MB · 12/13"}, {"n": "food-sanesane.jpg", "p": "downloads/food-sanesane.jpg", "z": "151KB · 12/13"}, {"n": "food-daeshin.jpg", "p": "downloads/food-daeshin.jpg", "z": "257KB · 12/13"}, {"n": "food-forktail.jpg", "p": "downloads/food-forktail.jpg", "z": "181KB · 12/13"}, {"n": "food-55do.jpg", "p": "downloads/food-55do.jpg", "z": "204KB · 12/13"}, {"n": "food-hwassi2192.jpg", "p": "downloads/food-hwassi2192.jpg", "z": "147KB · 12/13"}, {"n": "food-jangsumakguksu.jpg", "p": "downloads/food-jangsumakguksu.jpg", "z": "180KB · 12/13"}, {"n": "food-misotzeum.jpg", "p": "downloads/food-misotzeum.jpg", "z": "183KB · 12/13"}, {"n": "v2-active-pin.png", "p": "downloads/date-course/v2-active-pin.png", "z": "258KB · 12/13"}, {"n": "v2-active-sample.png", "p": "downloads/date-course/v2-active-sample.png", "z": "255KB · 12/13"}, {"n": "v2-active-top.png", "p": "downloads/date-course/v2-active-top.png", "z": "297KB · 12/13"}, {"n": "v2-past-open.png", "p": "downloads/date-course/v2-past-open.png", "z": "298KB · 12/13"}, {"n": "v2-past-summary.png", "p": "downloads/date-course/v2-past-summary.png", "z": "155KB · 12/13"}, {"n": "v2-today.png", "p": "downloads/date-course/v2-today.png", "z": "222KB · 12/13"}, {"n": "v2-active-full.png", "p": "downloads/date-course/v2-active-full.png", "z": "347KB · 12/13"}, {"n": "v2-past-pin.png", "p": "downloads/date-course/v2-past-pin.png", "z": "299KB · 12/13"}, {"n": "v2-today-full.png", "p": "downloads/date-course/v2-today-full.png", "z": "222KB · 12/13"}, {"n": "v2-wide.png", "p": "downloads/date-course/v2-wide.png", "z": "315KB · 12/13"}, {"n": "v2-dark.png", "p": "downloads/date-course/v2-dark.png", "z": "268KB · 12/13"}, {"n": "v2-active-select.png", "p": "downloads/date-course/v2-active-select.png", "z": "255KB · 12/13"}, {"n": "v2-scroll-check.png", "p": "downloads/date-course/v2-scroll-check.png", "z": "88KB · 12/13"}, {"n": "past-steps-390x844.png", "p": "downloads/date-course/past-steps-390x844.png", "z": "217KB · 12/13"}, {"n": "past-full.png", "p": "downloads/date-course/past-full.png", "z": "364KB · 12/13"}, {"n": "past-390x844.png", "p": "downloads/date-course/past-390x844.png", "z": "295KB · 12/13"}, {"n": "today-full.png", "p": "downloads/date-course/today-full.png", "z": "282KB · 12/13"}, {"n": "today-390x844.png", "p": "downloads/date-course/today-390x844.png", "z": "282KB · 12/13"}, {"n": "06-muse.png", "p": "downloads/pixel-avatars-crops/06-muse.png", "z": "229KB · 12/12"}, {"n": "05-vooy.png", "p": "downloads/pixel-avatars-crops/05-vooy.png", "z": "199KB · 12/12"}, {"n": "04-kiring.png", "p": "downloads/pixel-avatars-crops/04-kiring.png", "z": "227KB · 12/12"}, {"n": "03-cue.png", "p": "downloads/pixel-avatars-crops/03-cue.png", "z": "230KB · 12/12"}, {"n": "02-yebun-leader.png", "p": "downloads/pixel-avatars-crops/02-yebun-leader.png", "z": "228KB · 12/12"}, {"n": "01-yeekong.png", "p": "downloads/pixel-avatars-crops/01-yeekong.png", "z": "198KB · 12/12"}, {"n": "office-pixel-avatars.png", "p": "downloads/office-pixel-avatars.png", "z": "1.4MB · 12/12"}, {"n": "office-pixel-banner.png", "p": "downloads/office-pixel-banner.png", "z": "2.3MB · 12/12"}, {"n": "food-tangtang.jpg", "p": "downloads/food-tangtang.jpg", "z": "166KB · 12/12"}, {"n": "food-jeonghaejang.jpg", "p": "downloads/food-jeonghaejang.jpg", "z": "304KB · 12/12"}, {"n": "food-nonhyeongamjatang.jpg", "p": "downloads/food-nonhyeongamjatang.jpg", "z": "179KB · 12/12"}, {"n": "food-bangil.jpg", "p": "downloads/food-bangil.jpg", "z": "138KB · 12/12"}, {"n": "food-yangggochi.jpg", "p": "downloads/food-yangggochi.jpg", "z": "169KB · 12/12"}, {"n": "food-banpodeng.webp", "p": "downloads/food-banpodeng.webp", "z": "85KB · 12/12"}, {"n": "food-sojay.webp", "p": "downloads/food-sojay.webp", "z": "81KB · 12/12"}, {"n": "food-highway.jpg", "p": "downloads/food-highway.jpg", "z": "99KB · 12/12"}, {"n": "food-redtteok.webp", "p": "downloads/food-redtteok.webp", "z": "22KB · 12/12"}, {"n": "food-nat.webp", "p": "downloads/food-nat.webp", "z": "77KB · 12/12"}, {"n": "food-garibiya.webp", "p": "downloads/food-garibiya.webp", "z": "101KB · 12/12"}, {"n": "food-yeonghui.jpg", "p": "downloads/food-yeonghui.jpg", "z": "305KB · 12/12"}, {"n": "food-banpokimchi.jpg", "p": "downloads/food-banpokimchi.jpg", "z": "277KB · 12/12"}, {"n": "food-yongga.jpg", "p": "downloads/food-yongga.jpg", "z": "129KB · 12/12"}, {"n": "food-goko.jpg", "p": "downloads/food-goko.jpg", "z": "136KB · 12/12"}, {"n": "food-jingu.jpg", "p": "downloads/food-jingu.jpg", "z": "289KB · 12/12"}, {"n": "food-godeat.jpg", "p": "downloads/food-godeat.jpg", "z": "709KB · 12/12"}, {"n": "food-yeongdongwon.jpg", "p": "downloads/food-yeongdongwon.jpg", "z": "247KB · 12/12"}, {"n": "food-dongmyung.jpg", "p": "downloads/food-dongmyung.jpg", "z": "173KB · 12/12"}, {"n": "food-gochujang.jpg", "p": "downloads/food-gochujang.jpg", "z": "137KB · 12/12"}, {"n": "food-bronx.jpg", "p": "downloads/food-bronx.jpg", "z": "245KB · 12/12"}, {"n": "food-sojumaekjju.jpg", "p": "downloads/food-sojumaekjju.jpg", "z": "162KB · 12/12"}, {"n": "food-asosan.jpg", "p": "downloads/food-asosan.jpg", "z": "169KB · 12/12"}, {"n": "food-venetti.jpg", "p": "downloads/food-venetti.jpg", "z": "71KB · 12/12"}, {"n": "food-variegata.jpg", "p": "downloads/food-variegata.jpg", "z": "117KB · 12/12"}, {"n": "food-kyokoko.jpg", "p": "downloads/food-kyokoko.jpg", "z": "283KB · 12/12"}]}, {"em": "📁", "name": "기획서", "sub": "", "n": 37, "dir": "reports/", "note": "reports/ 의 기획·검증 보고서", "files": [{"n": "06-좁은폭360.png", "p": "reports/2026-12-13-데이트코스/06-좁은폭360.png", "z": "150KB · 12/13"}, {"n": "05-다크모드.png", "p": "reports/2026-12-13-데이트코스/05-다크모드.png", "z": "418KB · 12/13"}, {"n": "04-문구복사시트.png", "p": "reports/2026-12-13-데이트코스/04-문구복사시트.png", "z": "262KB · 12/13"}, {"n": "03-빈상태-버튼수정.png", "p": "reports/2026-12-13-데이트코스/03-빈상태-버튼수정.png", "z": "230KB · 12/13"}, {"n": "02-끝난일정-펼침.png", "p": "reports/2026-12-13-데이트코스/02-끝난일정-펼침.png", "z": "298KB · 12/13"}, {"n": "01-오늘코스.png", "p": "reports/2026-12-13-데이트코스/01-오늘코스.png", "z": "360KB · 12/13"}, {"n": "cyworld-2nd-compare.png", "p": "reports/cyworld-2nd-compare.png", "z": "406KB · 12/12"}, {"n": "cyworld-2nd-cue-content.png", "p": "reports/cyworld-2nd-cue-content.png", "z": "413KB · 12/12"}, {"n": "cyworld-2nd-keyring-content.png", "p": "reports/cyworld-2nd-keyring-content.png", "z": "151KB · 12/12"}, {"n": "cyworld-2nd-muse-content.png", "p": "reports/cyworld-2nd-muse-content.png", "z": "468KB · 12/12"}, {"n": "int-cue-view-home.png", "p": "reports/int-cue-view-home.png", "z": "258KB · 12/12"}, {"n": "int-cue-view-routine.png", "p": "reports/int-cue-view-routine.png", "z": "168KB · 12/12"}, {"n": "int-cue-view-guest.png", "p": "reports/int-cue-view-guest.png", "z": "167KB · 12/12"}, {"n": "int-cue-view-profile.png", "p": "reports/int-cue-view-profile.png", "z": "162KB · 12/12"}, {"n": "zoom-muse-name.png", "p": "reports/zoom-muse-name.png", "z": "9KB · 12/12"}, {"n": "room-cue.png", "p": "reports/room-cue.png", "z": "206KB · 12/12"}, {"n": "room-keyring.png", "p": "reports/room-keyring.png", "z": "90KB · 12/12"}, {"n": "room-muse.png", "p": "reports/room-muse.png", "z": "178KB · 12/12"}, {"n": "int-keyring-panel.png", "p": "reports/int-keyring-panel.png", "z": "61KB · 12/12"}, {"n": "int-keyring-tab.png", "p": "reports/int-keyring-tab.png", "z": "93KB · 12/12"}, {"n": "int-cue-tab.png", "p": "reports/int-cue-tab.png", "z": "168KB · 12/12"}, {"n": "int-muse-tab.png", "p": "reports/int-muse-tab.png", "z": "353KB · 12/12"}, {"n": "cyworld-2nd-cue-mobile.png", "p": "reports/cyworld-2nd-cue-mobile.png", "z": "193KB · 12/12"}, {"n": "cyworld-2nd-cue.png", "p": "reports/cyworld-2nd-cue.png", "z": "530KB · 12/12"}, {"n": "cyworld-2nd-keyring-mobile.png", "p": "reports/cyworld-2nd-keyring-mobile.png", "z": "121KB · 12/12"}, {"n": "cyworld-2nd-keyring.png", "p": "reports/cyworld-2nd-keyring.png", "z": "166KB · 12/12"}, {"n": "cyworld-2nd-muse-mobile.png", "p": "reports/cyworld-2nd-muse-mobile.png", "z": "423KB · 12/12"}, {"n": "cyworld-2nd-muse.png", "p": "reports/cyworld-2nd-muse.png", "z": "604KB · 12/12"}, {"n": "친구방-링크-안내.md", "p": "reports/room-share/친구방-링크-안내.md", "z": "3KB · 12/12"}, {"n": "친구방-화면-2026-12-12.png", "p": "reports/room-share/친구방-화면-2026-12-12.png", "z": "123KB · 12/12"}, {"n": "rank-month-hall-final-2026-12-07-103126.png", "p": "reports/sanchaek-5th/rank-month-hall-final-2026-12-07-103126.png", "z": "107KB · 12/07"}, {"n": "care-pellet-panel-100-2026-12-07-102909.png", "p": "reports/sanchaek-5th/care-pellet-panel-100-2026-12-07-102909.png", "z": "106KB · 12/07"}, {"n": "sanchaek-5th-map-under-header-2026-12-07-102822.png", "p": "reports/sanchaek-5th/sanchaek-5th-map-under-header-2026-12-07-102822.png", "z": "145KB · 12/07"}, {"n": "sanchaek-5th-first-2026-12-07-102727.png", "p": "reports/sanchaek-5th/sanchaek-5th-first-2026-12-07-102727.png", "z": "238KB · 12/07"}, {"n": "2026-12-06-산책일지-긴급수정-검증.md", "p": "reports/2026-12-06-산책일지-긴급수정-검증.md", "z": "5KB · 12/06"}, {"n": "2026-12-05-am-scan.md", "p": "reports/2026-12-05-am-scan.md", "z": "8KB · 12/05"}, {"n": "2026-12-04-am-scan.md", "p": "reports/2026-12-04-am-scan.md", "z": "8KB · 12/04"}]}, {"em": "📁", "name": "공유파일", "sub": "", "n": 11, "dir": "mini-apps/", "note": "mini-apps/ 의 미니앱 파일", "files": [{"n": "index.html", "p": "mini-apps/agenttalk-room/index.html", "z": "593KB · 12/13"}, {"n": "app.cpython-312.pyc", "p": "mini-apps/agenttalk-room/__pycache__/app.cpython-312.pyc", "z": "38KB · 12/13"}, {"n": "app.py", "p": "mini-apps/agenttalk-room/app.py", "z": "33KB · 12/13"}, {"n": "index.html", "p": "mini-apps/today-route/index.html", "z": "86KB · 12/13"}, {"n": "index.html", "p": "mini-apps/budget-dashboard/index.html", "z": "44KB · 12/12"}, {"n": "index.html", "p": "mini-apps/trial-manager/index.html", "z": "129KB · 12/11"}, {"n": "index.html", "p": "mini-apps/subscription-manager/index.html", "z": "29KB · 12/10"}, {"n": "index.html", "p": "mini-apps/real-estate-watch/index.html", "z": "58KB · 12/10"}, {"n": "index.html", "p": "mini-apps/web-launcher/index.html", "z": "7KB · 12/08"}, {"n": "index.html", "p": "mini-apps/insta-board/index.html", "z": "29KB · 12/06"}, {"n": "index.html", "p": "mini-apps/travel-list/index.html", "z": "23KB · 12/06"}]}];
 
   var BGM_TRACKS = [
     { name: "예콩이네 테마", tempo: 150,
@@ -1256,7 +1284,7 @@ img{max-width:100%;display:block}
       bass: [41, 41, 46, 46, 43, 43, 48, 48] }
   ];
 
-  var state = { data: null, tab: "office", filter: "all", sheetKey: "", err: "", loading: false, sending: false, lastSync: 0, notices: [] };
+  var state = { data: null, tab: "office", filter: "all", teamFilter: "today", sheetKey: "", err: "", loading: false, sending: false, lastSync: 0, notices: [] };
   var bgm = { ctx: null, timer: null, step: 0, on: false, track: 0 };
 
   /* ───────── 작은 도구 ───────── */
@@ -1622,33 +1650,134 @@ img{max-width:100%;display:block}
   window.__officeFitTags = fitTags;
 
   /* ───────── AI 동료들 ───────── */
-  function routineChips(name) {
-    var rows = (routines().today || []).filter(function (r) { return r.member === name; });
-    if (!rows.length) return "";
-    return rows.map(function (r) {
-      var cls = r.today_status === "done" ? "done" : (r.today_status === "overdue" ? "overdue" : "scheduled");
-      return '<span class="rt-chip ' + cls + '">' + (r.today_status === "done" ? "✔ " : "") + esc(r.title) + " · " + esc(r.time_label) + "</span>";
+  /* 루틴 한 줄 요약 — ‘어떤 일 · 요일/날짜 · 시간’ (시간이 있으면 시간, 요일이면 요일, 매월이면 날짜) */
+  function whenLabel(r) {
+    if (r.time_label) return r.time_label;
+    var md = (r.monthdays && r.monthdays.length) ? r.monthdays : (r.monthday ? [r.monthday] : []);
+    var times = (r.times && r.times.length) ? r.times : (r.time ? [r.time] : []);
+    var day = md.length ? "매월 " + md.join("·") + "일" : (r.day_label || "");
+    return (day + (times.length ? " " + times.join("·") : "")).trim();
+  }
+  /* 그 동료가 맡은 모든 루틴 (자동 실행 중지·요청 시 포함) */
+  function allRoutinesOf(key) {
+    var list = routines().members || [];
+    for (var i = 0; i < list.length; i++) if (list[i].name === key) return list[i].routines || [];
+    return [];
+  }
+  function todayStatusRow(name, id) {
+    var rows = routines().today || [];
+    for (var i = 0; i < rows.length; i++) if (rows[i].id === id && rows[i].member === name) return rows[i];
+    return null;
+  }
+  var WEEK_KO = ["월", "화", "수", "목", "금", "토", "일"];
+  function todayWeekday() {
+    var w = (state.data && state.data.today && state.data.today.weekday) || "";
+    var i = WEEK_KO.indexOf(w);
+    return i >= 0 ? i : (new Date(Date.now() + 9 * 3600 * 1000).getUTCDay() + 6) % 7;
+  }
+  function todayDom() {
+    var m = /\/(\d+)$/.exec(todayDate() || "");
+    return m ? Number(m[1]) : new Date(Date.now() + 9 * 3600 * 1000).getUTCDate();
+  }
+  /* 오늘 이 루틴이 도는 날인가 (요일·매월 날짜) */
+  function dueToday(r) {
+    var kind = r.kind || "scheduled";
+    if (kind === "paused" || kind === "on_request") return false;
+    var md = (r.monthdays && r.monthdays.length) ? r.monthdays : (r.monthday ? [r.monthday] : []);
+    if (kind === "monthly" || md.length) return md.indexOf(todayDom()) >= 0;
+    return (r.days || []).indexOf(todayWeekday()) >= 0;
+  }
+
+  /* 한 줄 칩 — 오늘 도는 루틴은 상태색(파랑·초록·주황), 나머지는 회색 */
+  function chipOf(r, st) {
+    var cls = "idle";
+    if (r.kind === "paused") cls = "paused";
+    else if (st) cls = st.today_status === "done" ? "done" : (st.today_status === "overdue" ? "overdue" : "scheduled");
+    var mark = st && st.today_status === "done" ? "✔ " : (r.kind === "paused" ? "⏸ " : "");
+    return '<span class="rt-chip ' + cls + '">' + mark + esc(r.title) + " · " + esc(whenLabel(r)) + "</span>";
+  }
+
+  /* 오늘 할 일 — 오늘 요일에 해당하는 루틴 + 방장이 오늘 @로 남긴 배정 */
+  function todayRowsHTML(name) {
+    var out = [];
+    allRoutinesOf(name).forEach(function (r) {
+      var st = todayStatusRow(name, r.id);
+      if (st) {
+        out.push({ t: r.title, w: whenLabel(r),
+          cls: st.today_status === "done" ? "done" : (st.today_status === "overdue" ? "overdue" : "scheduled"),
+          lb: st.status_label || (st.today_status === "done" ? "완료" : "예정") });
+      } else if (r.kind === "fixed" && dueToday(r)) {
+        out.push({ t: r.title, w: whenLabel(r), cls: "scheduled", lb: "고정 실행" });
+      }
+    });
+    todayAssignments(name).forEach(function (m) {
+      out.push({ t: clip(m.body, 46), w: (m.time_kst || "") + " 방장 지시", cls: "assigned", lb: "방장 지시" });
+    });
+    if (!out.length) return '<div class="rt-empty">오늘 예정된 루틴 없음</div>';
+    return out.map(function (x) {
+      var bd = x.cls === "done" ? "done" : (x.cls === "overdue" ? "overdue" : (x.cls === "assigned" ? "on_request" : "scheduled"));
+      return '<div class="chk ' + x.cls + '"><span class="bx">' + (x.cls === "done" ? "✔" : "") + '</span>' +
+        '<span class="tt">' + esc(x.t) + "<small>" + esc(x.w) + '</small></span>' +
+        '<span class="badge ' + bd + '">' + esc(x.lb) + "</span></div>";
     }).join("");
+  }
+
+  /* 전체 루틴 — 제목 · 요일/시간 · 세부 내용까지 펼쳐서 */
+  function allRowsHTML(name) {
+    var rows = allRoutinesOf(name);
+    if (!rows.length) return '<div class="rt-empty">등록된 루틴이 없어요</div>';
+    return '<div class="rt-list">' + rows.map(function (r) {
+      var kind = r.kind || "scheduled";
+      var st = todayStatusRow(name, r.id);
+      var kb = "";
+      if (kind === "paused") kb += '<span class="kb off">자동 실행 중지</span>';
+      else if (kind === "on_request") kb += '<span class="kb">요청 시</span>';
+      else if (kind === "fixed") kb += '<span class="kb">고정 실행</span>';
+      else if (kind === "flex") kb += '<span class="kb">수시</span>';
+      if (st && st.status_label) kb += '<span class="kb ' + (st.today_status === "done" ? "done" : "") + '">' + esc(st.status_label) + "</span>";
+      var w = whenLabel(r);
+      var dy = (r.day_label && w.indexOf(r.day_label) < 0) ? '<span class="dy">' + esc(r.day_label) + "</span>" : "";
+      return '<div class="rt-item' + (kind === "paused" ? " off" : "") + '">' +
+        '<div class="rt-h"><b>' + esc(r.title) + "</b>" + kb + "</div>" +
+        '<div class="rt-meta"><span class="tm">🕒 ' + esc(w) + "</span>" + dy + "</div>" +
+        '<p class="rt-d">' + esc(r.detail || "") + "</p></div>";
+    }).join("") + "</div>";
   }
 
   function renderTeam() {
     var pr = progressInfo();
+    var all = state.teamFilter === "all";
     $("routine-sub").textContent = "오늘 루틴 " + pr.rDone + "/" + pr.rTotal + " · 할 일 " + pr.tDone + "건 완료";
     $("team-sub").textContent = (state.data && state.data.today && state.data.today.label) || "오늘 기준";
+    var tf = $("team-filter");
+    if (tf) Array.prototype.forEach.call(tf.querySelectorAll("[data-team]"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-team") === state.teamFilter);
+    });
     $("team-full").innerHTML = MEMBERS.map(function (m) {
       var a = agentOf(m.key), s = statusOf(m);
-      var meta = m.nap
-        ? '<span class="meta"><span>직책 <b>대표이사</b></span><span>오늘 <b>산책 2회</b></span><span>기분 <b>쿨쿨</b></span></span>'
-        : '<span class="meta"><span>오늘 <b>' + (a ? a.today_count : 0) + "건</b></span><span>전체 <b>" + (a ? a.total_count : 0) + "</b>건</span><span>" + esc(a ? a.status_text : "기록 없음") + "</span></span>";
-      var last = m.nap ? "지금 방석 위에서 자고 있어요. 간식 시간이 되면 깨어나요 🐾"
-        : (a && a.last_message ? "“" + esc(clip(a.last_message, 80)) + "”" : "아직 올린 보고가 없어요.");
+      var meta, body;
+      if (m.nap) {
+        meta = '<span class="meta"><span>직책 <b>대표이사</b></span><span>역할 <b>총괄 지휘 · 최종 승인</b></span></span>';
+        body = all
+          ? '<div class="rt-list"><div class="rt-item"><div class="rt-h"><b>총괄 지휘 · 최종 승인</b><span class="kb">매일</span></div>' +
+            '<div class="rt-meta"><span class="tm">🕒 보고가 올라올 때마다</span><span class="dy">매일</span></div>' +
+            '<p class="rt-d">다섯 AI가 올린 보고를 한자리에서 모아 최종 승인을 도장 찍어요. 방장님 대신 마지막 결정을 확인하는 자리예요.</p></div></div>'
+          : '<div class="rt"><span class="rt-lab">루틴</span><span class="rt-chip idle">총괄 지휘 · 최종 승인 · 보고 올 때마다</span></div>' +
+            '<div class="rt-today"><span class="rt-lab">오늘 할 일</span><div class="rt-empty">다섯 AI 보고를 기다리는 중 · 최종 승인만 해요</div></div>';
+      } else {
+        meta = '<span class="meta"><span>오늘 <b>' + (a ? a.today_count : 0) + "건</b></span><span>전체 <b>" + (a ? a.total_count : 0) + "</b>건</span><span>" + esc(a ? a.status_text : "기록 없음") + "</span></span>";
+        var rows = allRoutinesOf(m.key);
+        body = all
+          ? allRowsHTML(m.key)
+          : '<div class="rt"><span class="rt-lab">루틴</span>' + rows.map(function (r) { return chipOf(r, todayStatusRow(m.key, r.id)); }).join("") + "</div>" +
+            '<div class="rt-today"><span class="rt-lab">오늘 할 일</span>' + todayRowsHTML(m.key) + "</div>";
+      }
       return '<section class="card tcard" data-who="' + esc(m.key) + '" role="button" tabindex="0">' +
         '<i class="av ' + m.av + '"></i>' +
         "<div><div class=\"hd\"><h4>" + esc(m.name) + '</h4><span class="rl">' + esc(m.role) + '</span>' +
         '<span class="sp ' + s.cls + '"><i></i>' + s.label + '</span></div>' +
         '<p class="duty">' + esc(m.duty) + "</p>" + meta + "</div>" +
-        (m.nap ? "" : '<div class="rt">' + routineChips(m.key) + "</div>") +
-        '<div class="last">' + last + "</div></section>";
+        body + "</section>";
     }).join("");
     renderRoutineToday("routine-today");
   }
@@ -1884,17 +2013,17 @@ img{max-width:100%;display:block}
     var a = agentOf(key), s = statusOf(m);
     $("sheet-av").className = "av " + m.av;
     $("sheet-name").textContent = m.name;
-    $("sheet-alias").textContent = m.nap ? "예콩이 · @yeekon._.g" : m.alias;
+    $("sheet-alias").textContent = m.alias;
     $("sheet-role").textContent = m.role;
     $("sheet-today").textContent = (a && a.specialty ? a.specialty + " — " : "") + m.detail;
     $("sheet-count").textContent = m.nap
-      ? "대표이사는 기록 대신 낮잠을 남겨요 😴"
+      ? "기록 대신 최종 승인만 남기는 자리예요"
       : (a ? (a.status_text || "기록 없음") + " · 오늘 " + (a.today_count || 0) + "건 · 전체 " + (a.total_count || 0) + "건" : "기록 없음");
-    $("sheet-recent").textContent = a && a.last_message ? a.last_message : (m.nap ? "지금 방석 위에서 자고 있어요." : "아직 올린 보고가 없어요.");
+    $("sheet-recent").textContent = a && a.last_message ? a.last_message : (m.nap ? "아직 승인할 보고가 없어요 — 다섯 AI 보고가 올라오면 여기서 최종 승인해요." : "아직 올린 보고가 없어요.");
     var rows = (routines().today || []).filter(function (r) { return r.member === key; });
     $("sheet-routine").textContent = rows.length
       ? rows.map(function (r) { return r.title + " (" + r.time_label + ") " + (r.status_label || ""); }).join(" · ")
-      : (m.nap ? "낮잠 · 간식 · 산책" : "오늘 예정된 루틴이 없어요.");
+      : (m.nap ? "총괄 지휘 · 최종 승인" : "오늘 예정된 루틴이 없어요.");
     $("sheet-mention").style.display = m.nap ? "none" : "";
     $("sheet").classList.add("open");
     $("sheet").setAttribute("aria-hidden", "false");
@@ -2082,6 +2211,14 @@ img{max-width:100%;display:block}
       renderLog();
     });
 
+    var teamFilter = $("team-filter");
+    if (teamFilter) teamFilter.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-team]"); if (!b) return;
+      state.teamFilter = b.getAttribute("data-team");
+      try { sessionStorage.setItem("yb_office_team_filter", state.teamFilter); } catch (err) {}
+      renderTeam();
+    });
+
     $("msg").addEventListener("input", updateComposer);
     $("msg").addEventListener("keydown", function (e) {
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("compose").requestSubmit ? $("compose").requestSubmit() : sendFromComposer(); }
@@ -2163,6 +2300,7 @@ img{max-width:100%;display:block}
     updateComposer();
     var saved = "";
     try { saved = sessionStorage.getItem("yb_office_tab") || ""; } catch (e) {}
+    try { state.teamFilter = sessionStorage.getItem("yb_office_team_filter") || "today"; } catch (e) {}
     var startTab = saved && $("view-" + saved) ? saved : "office";
     setTab(startTab);
     refresh(false);
