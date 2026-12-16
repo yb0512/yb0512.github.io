@@ -1351,16 +1351,27 @@ img{max-width:100%;display:block}
     return null;
   }
   /* 루틴 목록(ORDER)에 없는 동료(버드)도 방에 올린 기록으로 활동을 센다 */
+  function agoText(m) {
+    if (!m || !m.time_kst) return "활동 기록 없음";
+    var p = String(m.time_kst).split(":");
+    var mins = parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+    if (isNaN(mins)) return "활동 기록 없음";
+    if (m.date_kst !== todayDate()) return "지난 기록 " + String(m.date_kst || "");
+    var now = kstNow();
+    var diff = now.h * 60 + now.m - mins;
+    if (diff < 0) diff += 24 * 60;
+    if (diff < 1) return "방금 활동";
+    return diff < 60 ? diff + "분 전 활동" : Math.floor(diff / 60) + "시간 전 활동";
+  }
   function msgSummary(key) {
     var mine = messages().filter(function (m) { return m.sender === key; });
     var td = todayDate();
     var today = mine.filter(function (m) { return m.date_kst === td; });
     var last = mine.length ? mine[mine.length - 1] : null;
-    var idle = last && last.ms ? Math.floor((Date.now() - last.ms) / 60000) : null;
     return {
       today_count: today.length, total_count: mine.length,
       last_message: last ? String(last.body || "").replace(/\s+/g, " ").trim().slice(0, 70) : "",
-      status_text: idle === null ? "활동 기록 없음" : (idle < 60 ? idle + "분 전 활동" : Math.floor(idle / 60) + "시간 전 활동")
+      status_text: agoText(last)
     };
   }
   function tasks() { return (state.data && state.data.tasks) || { waiting: [], in_progress: [], done: [] }; }
@@ -1828,6 +1839,7 @@ img{max-width:100%;display:block}
           ' data-open="' + esc(m.join) + '">버드 전용 링크 ↗</a></div>' +
           '<div class="rt-today"><span class="rt-lab">오늘 할 일</span>' + todayRowsHTML(m.key) + "</div>";
       } else {
+        meta = '<span class="meta"><span>오늘 <b>' + (a ? a.today_count : 0) + "건</b></span><span>전체 <b>" + (a ? a.total_count : 0) + "</b>건</span><span>" + esc(a ? a.status_text : "기록 없음") + "</span></span>";
         var rows = allRoutinesOf(m.key);
         body = all
           ? allRowsHTML(m.key)
