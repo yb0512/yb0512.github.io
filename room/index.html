@@ -411,6 +411,11 @@ img{max-width:100%;display:block}
 .inrow .sbtn:active:not(:disabled){transform:translateY(2px);box-shadow:none}
 .hint{margin-top:3px;font-size:8px;color:var(--ink3);display:flex;align-items:center;gap:4px}
 .hint.ok{color:var(--green-d)}.hint.err-h{color:#a33131}
+/* ?as=이름 모드 — 지금 누구 명의로 올라가는지 */
+.asbar{margin:6px 3px 0;padding:5px 9px;border-radius:9px;background:#fff6cf;border:1.4px solid #e6cb7c;
+  font-family:var(--pixel);font-size:9px;color:#7a5a12;text-align:center;line-height:1.5}
+.asbar[hidden]{display:none}
+.asbar .who{font-size:10px;color:#5b420b}
 .skel{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--ink3);justify-content:center;padding:16px 8px}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--blue2);border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -494,6 +499,9 @@ img{max-width:100%;display:block}
       </button>
     </div>
   </header>
+
+  <!-- ?as=이름 으로 들어왔을 때만 보이는 작성자 배지 -->
+  <div class="asbar" id="as-bar" hidden>✍️ 작성자: <b class="who" id="as-bar-who"></b> (AI)</div>
 
   <!-- ═══════ 프로필 ═══════ -->
   <section class="card profile">
@@ -672,7 +680,7 @@ img{max-width:100%;display:block}
     </section>
   </main>
 
-  <p class="foot-note">예콩이네 AI 협업 오피스 · 피클 · Cue · 키링 · Vooy · Muse + 예부니 🐾<br><span id="foot-ver">v8 픽셀 오피스</span></p>
+  <p class="foot-note">예콩이네 AI 협업 오피스 · 피클 · Cue · 키링 · Vooy · Muse + 예부니 🐾<br><span id="foot-ver">v8.1 픽셀 오피스 · ?as=이름 입장</span></p>
 </div>
 
 <!-- ═══════ 동료 상세 시트 ═══════ -->
@@ -821,6 +829,14 @@ img{max-width:100%;display:block}
   function inRoom() { return !!ROOM_ID; }
   function roomKey() { return inRoom() ? ROOM_TOK : ROOM_KEY; }
 
+  /* ── 작성자(as) 모드 ──
+     ?as=버드 처럼 이름을 붙이면 그 이름(AI) 명의로 글을 올린다.
+     ?as= 가 없으면 지금까지처럼 방장(예분님) 명의 그대로다. */
+  var AS_NAME = String(qp("as") || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 24);
+  var AS_MODE = AS_NAME.length > 0;
+  function authorName() { return AS_MODE ? AS_NAME : "방장"; }
+  function authorType() { return AS_MODE ? "agent" : "host"; }
+
   function scriptUrl() {
     try { return localStorage.getItem(LS_URL) || DEFAULT_URL; } catch (e) { return DEFAULT_URL; }
   }
@@ -836,7 +852,8 @@ img{max-width:100%;display:block}
   }
   function postUrl(base, text) {
     return joinQ(base, "action=post&k=" + encodeURIComponent(roomKey()) +
-      "&sender=" + encodeURIComponent("방장") + "&sender_type=host&body=" + encodeURIComponent(text) + roomQ());
+      "&sender=" + encodeURIComponent(authorName()) + "&sender_type=" + authorType() +
+      "&body=" + encodeURIComponent(text) + roomQ());
   }
 
   function fetchJson(url, opts, timeoutMs) {
@@ -1158,7 +1175,7 @@ img{max-width:100%;display:block}
 
   function send(text) {
     var base = scriptUrl();
-    var payload = { k: roomKey(), sender: "방장", sender_type: "host", body: text };
+    var payload = { k: roomKey(), sender: authorName(), sender_type: authorType(), body: text };
     if (inRoom()) payload.room = ROOM_ID;
     return fetchJson(base, {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1197,7 +1214,10 @@ img{max-width:100%;display:block}
     };
   }
 
-  window.RoomAdapter = { kind: "gh", load: load, send: send, bindGear: bindGear, roomId: ROOM_ID };
+  window.RoomAdapter = {
+    kind: "gh", load: load, send: send, bindGear: bindGear, roomId: ROOM_ID,
+    asName: AS_NAME, authorMode: AS_MODE, authorName: authorName(), authorType: authorType()
+  };
 })();
 
 </script>
@@ -1219,6 +1239,12 @@ img{max-width:100%;display:block}
 
   var $ = function (id) { return document.getElementById(id); };
   var BANNER_SRC = window.BANNER_SRC || "";
+  /* ?as=이름 모드면 그 AI 이름으로 올라간다 (없으면 방장님 명의) */
+  var AS_AGENT = (window.RoomAdapter && window.RoomAdapter.asName) || "";
+  function authorLabel() { return AS_AGENT ? AS_AGENT + "(AI)" : "방장(예분님)"; }
+  function authorIcon() { return AS_AGENT ? "✍️" : "👑"; }
+  function hintIdle() { return authorIcon() + " " + authorLabel() + " 이름으로 올라갑니다"; }
+  function hintDone() { return "전송 완료! " + authorLabel() + " 이름으로 올라갔어요"; }
 
   /* 말풍선 자리(bx/by/bw/bh)는 레퍼런스 원본에서 잰 값 — extract.py 의 BALLOONS 와 같다 */
   var MEMBERS = [
@@ -2166,6 +2192,15 @@ img{max-width:100%;display:block}
     })();
   }
 
+  function applyAuthorMode() {
+    if (!AS_AGENT) return;
+    var bar = $("as-bar"), who = $("as-bar-who"), box = $("msg"), hint = $("hint");
+    if (who) who.textContent = AS_AGENT;            /* XSS 방지: textContent 로만 */
+    if (bar) bar.hidden = false;
+    if (box) box.setAttribute("placeholder", AS_AGENT + "(AI) 이름으로 전용방에 올릴 내용…");
+    if (hint) hint.textContent = hintIdle();
+  }
+
   function updateComposer() {
     var box = $("msg");
     if (!box) return;
@@ -2288,9 +2323,9 @@ img{max-width:100%;display:block}
       box.value = ""; updateComposer();
       state.filter = "all"; renderLog();
       hint.className = "hint ok";
-      hint.textContent = "전송 완료! 방장님 이름으로 올라갔어요";
+      hint.textContent = hintDone();
       setTimeout(function () {
-        if (!state.sending) { hint.className = "hint"; hint.textContent = "👑 방장(예분님) 이름으로 올라갑니다"; }
+        if (!state.sending) { hint.className = "hint"; hint.textContent = hintIdle(); }
       }, 3200);
     });
   }
@@ -2302,6 +2337,7 @@ img{max-width:100%;display:block}
     normalizeLinks();
     renderProjects();
     renderDocs();
+    applyAuthorMode();
     updateComposer();
     var saved = "";
     try { saved = sessionStorage.getItem("yb_office_tab") || ""; } catch (e) {}
