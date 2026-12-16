@@ -375,6 +375,7 @@ img{max-width:100%;display:block}
 .log-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-bottom:1.4px solid var(--paper3)}
 .log-head .st{display:inline-flex;align-items:center;gap:3px;font-family:var(--pixel);font-size:8px;padding:2px 6px;border-radius:99px;background:var(--green-s);border:1.2px solid #a5e2b7;color:var(--green-d)}
 .log-head .st.err{background:#fdeaea;border-color:#f3c0c0;color:#a33131}
+.log-head .st.warn{background:#fff8e4;border-color:#e6cb7c;color:#7a5a12}
 .log-head .st .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
 .log-head .sync{margin-left:auto;font-family:var(--mono);font-size:8px;color:var(--ink3)}
 .log-head .hbtn{flex:none}
@@ -419,8 +420,12 @@ img{max-width:100%;display:block}
 .skel{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--ink3);justify-content:center;padding:16px 8px}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--blue2);border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.errbar{margin:0 0 6px;padding:6px 8px;border-radius:8px;background:#fdeaea;border:1.4px solid #f3c0c0;color:#a33131;font-size:9.5px;display:flex;align-items:center;gap:6px}
-.errbar button{margin-left:auto;font-family:var(--pixel);font-size:8px;background:#fff;border:1.2px solid #f3c0c0;border-radius:5px;padding:2px 6px;color:#a33131}
+.errbar{
+  margin:0 0 6px;padding:6px 8px;border-radius:8px;background:#fdeaea;border:1.4px solid #f3c0c0;color:#a33131;font-size:9.5px;display:flex;align-items:center;gap:6px;line-height:1.5}
+.errbar span{flex:1;min-width:0;word-break:keep-all}
+.errbar.warn{background:#fff8e4;border-color:#e6cb7c;color:#7a5a12}
+.errbar.warn button{border-color:#e6cb7c;color:#7a5a12}
+.errbar button{margin-left:auto;flex:none;font-family:var(--pixel);font-size:8px;background:#fff;border:1.2px solid #f3c0c0;border-radius:5px;padding:2px 6px;color:#a33131}
 
 /* ═══════ 시트 · 패널 ═══════ */
 .sheet{position:fixed;inset:0;z-index:60;display:none}
@@ -461,6 +466,218 @@ img{max-width:100%;display:block}
   pointer-events:none;transition:.2s;z-index:80;max-width:86vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .foot-note{margin:8px 3px 0;text-align:center;font-family:var(--pixel);font-size:8px;color:#8a90b6;line-height:1.7}
+
+/* ══════════════════════════════════════════════════════════════
+   PC 넓은 화면 (1000px 이상)
+   모바일 화면(≤999px)은 위 규칙 그대로 — 이 블록은 넓은 화면에만 걸립니다.
+   · 오피스: 그림·업무현황·공지·자료함 (왼쪽) / 오늘의 할 일·AI 동료 현황 (오른쪽)
+   · 기록: 대화 목록 (왼쪽) / 입력창 (오른쪽)
+   · 1280px 이상는 오피스 화면에 ‘우리들의 기록’ 칸을 하나 더 붙여 탭을 오가지 않게 합니다.
+   ══════════════════════════════════════════════════════════════ */
+@media (min-width:1000px){
+  body{font-size:13px;padding-bottom:28px}
+  .app{max-width:1240px;padding:16px 20px 0}
+
+  /* 헤더 */
+  .hdr{height:74px;margin-bottom:10px;border-radius:16px}
+  .brandrow{left:8px;top:12px;gap:10px}
+  .logo{width:42px;height:42px;border-radius:10px}
+  .logo svg{width:30px;height:30px}
+  .brand h1{font-size:21px}
+  .brand h1 .hh{font-size:15px}
+  .brand p{font-size:10.5px;margin-top:4px}
+  .topbtns{right:8px;top:12px;gap:8px}
+  .iconbtn{width:34px;height:34px;border-radius:9px}
+  .iconbtn svg{width:18px;height:18px}
+  .hello{right:104px;top:8px;max-width:190px;font-size:10px;padding:5px 9px;border-radius:10px}
+
+  /* 프로필 */
+  .profile{grid-template-columns:84px minmax(0,1fr) 320px 270px;gap:16px;
+    padding:14px 16px;margin-bottom:10px;border-radius:16px}
+  .pav{max-width:84px}
+  .pname{font-size:20px}
+  .pname .hh{font-size:13px}
+  .prow{font-size:12.5px;margin-top:4px}
+  .prow .em{font-size:12px}
+  .prow .mini{font-size:11px}
+  .pstat{font-size:10.5px;padding:3px 10px 3px 7px;margin-top:5px}
+  .cheer{font-size:11.5px;margin-top:5px}
+  .record{padding:9px 12px;border-radius:10px}
+  .record h4{font-size:12.5px;margin-bottom:4px}
+  .record .rr{font-size:12px;padding:2px 0;gap:6px}
+  .record .rr .bx{width:15px;height:15px;border-radius:4px;font-size:9px}
+  .record .rr .lb{font-size:11.5px}
+  .record .rr b{font-size:14px}
+  .desk{width:180px;top:-20px}
+
+  /* 탭 */
+  .tabs{margin-bottom:12px;border-radius:13px;padding:4px;gap:2px}
+  .tab{flex-direction:row;gap:7px;font-size:13px;padding:9px 4px;border-radius:9px}
+  .tab svg{width:20px;height:20px}
+  .tab .n{display:inline-flex}
+
+  /* 오피스 = 2단 대시보드 */
+  #view-office{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,.92fr);gap:14px;align-items:start}
+  #view-office[hidden],#view-log[hidden]{display:none!important}
+  #view-office>.grid{display:contents}
+  #view-office>.grid>.col{gap:14px;min-width:0}
+  #view-office>.scene{border-radius:16px}
+
+  .card{border-radius:15px}
+  .card-h{padding:9px 12px 8px;gap:4px 7px}
+  .card-h .ic{width:22px;height:22px;font-size:12px;border-radius:7px}
+  .card-h h3{font-size:13.5px}
+  .card-h h3 small{font-size:10.5px}
+  .card-h>small,.mini{font-size:10.5px}
+  .card-b{padding:11px 12px}
+  .hbtn{font-size:10.5px;padding:4px 9px;border-radius:7px}
+
+  /* 업무현황 도우넛 */
+  .wrap-donut{gap:14px}
+  .donut{width:88px;height:88px}
+  .donut .hole{inset:10px}
+  .donut .hole b{font-size:15px}
+  .donut .hole span{font-size:7.5px;margin-top:2px}
+  .legend{gap:4px}
+  .legend .lg{font-size:11px;gap:5px}
+  .legend .lg b{font-size:11px}
+
+  /* 공지·자료함 */
+  .notice-list,.notice-list li{gap:5px;font-size:11.5px}
+  .nrow{font-size:11.5px;padding:3px 2px}
+  .notice-list li em{font-size:9.5px}
+  .docs{gap:5px}
+  .doc{padding:7px 9px;border-radius:8px}
+  .doc .fi{width:15px;font-size:13px}
+  .doc .dl{font-size:11px}
+  .doc .dl em{font-size:8px}
+  .doc .dn{font-size:10px}
+
+  /* 오늘의 할 일 */
+  .todo-list{gap:3px}
+  .trow{padding:5px 5px;gap:6px}
+  .trow .bx{width:16px;height:16px;font-size:9px;border-radius:4px}
+  .trow .tt{font-size:12.5px;line-height:1.35}
+  .trow .av{width:18px;height:18px}
+  .trow .pill{font-size:9px;padding:1.5px 5px}
+  .addtask textarea{font-size:12.5px;min-height:56px;padding:7px 9px}
+  .addtask .row .tip{font-size:10px}
+
+  /* 동료 카드 */
+  .team-grid{gap:8px}
+  .mcard{padding:10px 6px 9px;border-radius:11px;gap:2px}
+  .mcard .av{width:56px;height:44px}
+  .mcard b{font-size:12.5px}
+  .mcard .rl{font-size:10px}
+  .mcard .sp{font-size:9px;padding:1.5px 5px}
+
+  /* AI 동료들 탭 */
+  .sec-h{font-size:12.5px;margin:14px 4px 8px}
+  .sec-h .tagx{font-size:10.5px}
+  .team-full{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .tcard{padding:12px 13px;gap:11px}
+  .tcard .av{width:64px;height:56px}
+  .tcard h4{font-size:14px}
+  .tcard .rl{font-size:9.5px}
+  .tcard .duty{font-size:12px}
+  .tcard .meta{font-size:9.5px}
+  .rt-chip{font-size:10px;padding:2.5px 7px}
+  .rt-item{padding:6px 8px 7px}
+  .rt-h{font-size:11.5px}
+  .rt-meta .tm,.rt-meta .dy{font-size:9px}
+  .rt-d{font-size:10.5px}
+  .team-filter .chip{font-size:10.5px;padding:5px 12px}
+  .routine-row{font-size:12px;padding:6px 3px}
+  .routine-row .who{font-size:9.5px}
+  .routine-row .tm{font-size:9.5px}
+
+  /* 할 일 보드 */
+  .board{gap:14px}
+  .bcol{border-radius:13px}
+  .bcol h4{font-size:12.5px;padding:8px 11px}
+  .bcol h4 .n{font-size:10px}
+  .bcol .list{padding:7px}
+  .bitem{padding:7px 9px;margin-bottom:5px;border-radius:8px}
+  .bitem .bt{font-size:12px}
+  .bitem .bm{font-size:9.5px}
+  .chk{padding:7px 4px;gap:8px}
+  .chk .bx{width:16px;height:16px}
+  .chk .tt{font-size:12px}
+  .chk .tt small{font-size:10px}
+  .chk .badge{font-size:9px}
+
+  /* 프로젝트 */
+  .proj-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .pcard{padding:12px 13px;gap:6px}
+  .pcard .em{width:34px;height:34px;font-size:16px;border-radius:9px}
+  .pcard h4{font-size:13.5px}
+  .pcard .work,.pcard .foot{font-size:10px}
+  .pcard .desc{font-size:12px}
+  .pcard .next{font-size:11px;padding:6px 9px}
+  .pcard .foot .pc{font-size:11px}
+
+  /* 우리들의 기록 */
+  #view-log>.card{border-radius:15px;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);
+    grid-template-areas:"lhead lhead" "chips chips" "feed cmp";grid-template-rows:auto auto auto;
+    column-gap:16px;align-items:start}
+  #view-log .log-head{grid-area:lhead}
+  #filters{grid-area:chips}
+  #timeline{grid-area:feed;max-height:calc(100vh - 330px);overflow:auto;padding-right:8px}
+  #compose{grid-area:cmp;align-self:start;position:sticky;top:86px;margin:0 12px 12px 0;min-width:0;max-width:560px;
+    border:1.4px solid var(--paper3);border-radius:12px;background:#fff;padding:10px}
+  .log-head{padding:10px 12px;gap:8px}
+  .log-head .st{font-size:10px;padding:3px 9px}
+  .log-head .sync,.log-head .mini{font-size:10px}
+  .chips{padding:8px 12px 0;gap:6px}
+  .chip{font-size:10.5px;padding:4px 10px}
+  .feed{gap:9px;padding:10px 12px 8px}
+  .feed .daysep{font-size:9.5px;padding:2px 9px}
+  .msg{gap:8px}
+  .msg .who-av,.msg .av{width:32px !important;height:32px !important}
+  .msg .bub{padding:7px 10px;border-radius:4px 12px 12px 12px}
+  .msg .meta{font-size:9.5px;gap:6px}
+  .msg .meta .nm{font-size:10.5px}
+  .msg .meta .sq{font-size:8.5px}
+  .msg .meta .tp{font-size:8.5px}
+  .msg .body{font-size:12.5px;line-height:1.65}
+  .msg .body .tag{font-size:9.5px}
+  .msg .body .mention{font-size:10px}
+  .mchip{font-size:9.5px;padding:3px 8px}
+  .inrow textarea{font-size:13px;min-height:64px;max-height:220px;padding:8px 10px}
+  .inrow .sbtn{height:40px;font-size:11.5px;padding:0 16px}
+  .hint{font-size:10px;margin-top:6px}
+  .errbar{font-size:11.5px;padding:9px 12px;gap:10px}
+  .errbar button{font-size:10px;padding:3px 9px}
+  .foot-note{font-size:9.5px;margin-top:14px}
+  .skel{font-size:11px;padding:26px 8px}
+
+  /* 상세 시트 */
+  .sheet .panel{width:560px;padding:16px 18px 20px;border-radius:18px}
+  .sheet h3{font-size:17px}
+  .sheet dd{font-size:12.5px}
+  .sheet .sh .av{width:64px;height:54px}
+  .toast{font-size:12px;padding:9px 16px}
+}
+
+/* 1600px 이상 — 큰 모니터에서 한 번 더 넓게 (1920 화면 기준 여백 줄임) */
+@media (min-width:1600px){
+  .app{max-width:1440px}
+}
+
+/* 1280px 이상 — 오피스 탭에 ‘우리들의 기록’ 칸을 붙인다 (탭을 오가지 않아도 보임) */
+@media (min-width:1280px){
+  main.log-beside{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:16px;align-items:start}
+  main.log-beside>#view-office{min-width:0}
+  main.log-beside>#view-log{min-width:0;position:sticky;top:80px;align-self:start}
+  main.log-beside>#view-log>.card{display:flex;flex-direction:column;min-height:0}
+  main.log-beside>#view-log .log-head{padding:8px 10px}
+  main.log-beside>#view-log #filters{padding:8px 10px 0}
+  main.log-beside>#view-log #timeline{max-height:calc(100vh - 470px);overflow:auto;padding:8px 10px 4px}
+  main.log-beside>#view-log .msg .body{font-size:11.5px}
+  main.log-beside>#view-log #compose{margin:0 10px 10px;position:static;min-width:0;width:calc(100% - 20px)}
+  main.log-beside>#view-log .inrow textarea{min-height:52px}
+  main.log-beside>#view-log .foot-note{margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -680,7 +897,7 @@ img{max-width:100%;display:block}
     </section>
   </main>
 
-  <p class="foot-note">예콩이네 AI 협업 오피스 · 피클 · Cue · 키링 · Vooy · Muse + 예부니 🐾<br><span id="foot-ver">v8.1 픽셀 오피스 · ?as=이름 입장</span></p>
+  <p class="foot-note">예콩이네 AI 협업 오피스 · 피클 · Cue · 키링 · Vooy · Muse + 예부니 🐾<br><span id="foot-ver">v8.2 픽셀 오피스 · PC 와이드 · ?as=이름 입장</span></p>
 </div>
 
 <!-- ═══════ 동료 상세 시트 ═══════ -->
@@ -856,22 +1073,154 @@ img{max-width:100%;display:block}
       "&body=" + encodeURIComponent(text) + roomQ());
   }
 
-  function fetchJson(url, opts, timeoutMs) {
+  /* ── 연결 계층 ──
+     · 기다리는 시간 15초 → 28초, 실패하면 한 번은 자동으로 더 보낸다
+       (구글 Apps Script는 첫 GET이 느리거나 302로 script.googleusercontent.com 으로 넘어간다)
+     · 실패를 원인별로 나눠(code) 화면에 사람 말로 보여 준다
+     · 사내 보안망처럼 서버까지 닿지 않는 경우와, 닿는데 응답이 늦는 경우를 진단으로 구분한다
+     · 마지막으로 불러온 기록을 브라우저에 남겨, 막힌 망에서도 그 사본을 보여 준다 */
+  var LOAD_TIMEOUT = 28000;
+  var POST_TIMEOUT = 26000;
+  var RETRY_DELAY = 900;
+  var PROBE_TIMEOUT = 7000;
+  var CACHE_KEY = "yekong_room_cache_v1";
+
+  function bust(url) {
+    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "_r=" + Date.now().toString(36);
+  }
+
+  function classify(err) {
+    if (!err) { var e0 = new Error("알 수 없는 오류"); e0.code = "unknown"; return e0; }
+    if (!err.code) {
+      if (err.name === "AbortError") err.code = "timeout";
+      else if (err instanceof TypeError || /failed to fetch|networkerror|load failed|network request failed/i.test(String(err.message || ""))) err.code = "network";
+      else err.code = "unknown";
+    }
+    return err;
+  }
+
+  function fetchOnce(url, opts, timeoutMs) {
     return new Promise(function (resolve, reject) {
-      var done = false;
-      var timer = setTimeout(function () { if (!done) { done = true; reject(new Error("응답이 늦어요(" + Math.round(timeoutMs / 1000) + "초)")); } }, timeoutMs);
-      fetch(url, opts).then(function (res) { return res.text(); }).then(function (txt) {
+      var done = false, ctrl = null;
+      var o = {};
+      for (var k in opts) { if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k]; }
+      try { ctrl = new AbortController(); o.signal = ctrl.signal; } catch (e0) {}
+      var timer = setTimeout(function () {
         if (done) return;
-        done = true; clearTimeout(timer);
-        var data;
-        try { data = JSON.parse(txt); } catch (e) { reject(new Error("서버 응답을 읽지 못했어요")); return; }
-        resolve(data);
+        done = true;
+        try { if (ctrl) ctrl.abort(); } catch (e1) {}
+        var e2 = new Error("서버 응답이 " + Math.round(timeoutMs / 1000) + "초 안에 오지 않았어요");
+        e2.code = "timeout";
+        reject(e2);
+      }, timeoutMs);
+      fetch(url, o).then(function (res) {
+        var status = res.status || 0;
+        return res.text().then(function (txt) {
+          if (done) return;
+          done = true; clearTimeout(timer);
+          if (status >= 400) {
+            var e3 = new Error("서버가 HTTP " + status + " 응답을 보냈어요");
+            e3.code = "http"; e3.status = status;
+            reject(e3); return;
+          }
+          var data;
+          try { data = JSON.parse(txt); }
+          catch (e4) {
+            var e5 = new Error("서버가 JSON이 아닌 응답을 보냈어요");
+            e5.code = "parse";
+            reject(e5); return;
+          }
+          resolve(data);
+        });
       }).catch(function (err) {
         if (done) return;
         done = true; clearTimeout(timer);
-        reject(err);
+        reject(classify(err));
       });
     });
+  }
+
+  function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* tries = 다시 보낼 횟수. 4xx·JSON 오류는 다시 보내도 결과가 같으니 재시도하지 않는다 */
+  function fetchJson(url, opts, timeoutMs, tries) {
+    var left = (tries == null ? 1 : tries);
+    return fetchOnce(url, opts, timeoutMs).catch(function (err) {
+      classify(err);
+      var noRetry = (err.code === "parse") || (err.code === "http" && err.status && err.status < 500);
+      if (left <= 0 || noRetry) throw err;
+      left -= 1;
+      return delay(RETRY_DELAY)
+        .then(function () { return fetchOnce(bust(url), opts, timeoutMs); })
+        .catch(function (err2) { throw classify(err2); });
+    });
+  }
+
+  /* 서버까지 닿는지 — no-cors 요청은 서버에 닿기만 하면 성공으로 끝난다(내용은 못 본다).
+     막힌 망에서는 네트워크 오류로 바로 실패한다. */
+  function reachable(base) {
+    return new Promise(function (resolve) {
+      var done = false, ctrl = null;
+      var o = { mode: "no-cors", cache: "no-store" };
+      try { ctrl = new AbortController(); o.signal = ctrl.signal; } catch (e0) {}
+      var t = setTimeout(function () {
+        if (done) return; done = true;
+        try { if (ctrl) ctrl.abort(); } catch (e1) {}
+        resolve("slow");
+      }, PROBE_TIMEOUT);
+      fetch(bust(base), o).then(function () {
+        if (done) return; done = true; clearTimeout(t); resolve("ok");
+      }, function () {
+        if (done) return; done = true; clearTimeout(t); resolve("blocked");
+      });
+    });
+  }
+
+  /* 마지막으로 불러온 기록 (실패했을 때 대신 보여 준다) */
+  function cacheKey() { return CACHE_KEY + (inRoom() ? ":" + ROOM_ID : ""); }
+  function readCache() {
+    try {
+      var raw = localStorage.getItem(cacheKey());
+      if (!raw) return null;
+      var box = JSON.parse(raw);
+      if (!box || !box.ctx || !box.at) return null;
+      return box;
+    } catch (e) { return null; }
+  }
+  function writeCache(ctx) {
+    try { localStorage.setItem(cacheKey(), JSON.stringify({ at: Date.now(), ctx: ctx })); } catch (e) {}
+  }
+
+  function stamp(ms) { return fmtDate(ms) + " " + fmtClock(ms); }
+
+  /* 실패를 사람 말로 — 차단 / 지연 / 서버 거절을 구분한다 */
+  function explain(err, netState, cached) {
+    var e = new Error("");
+    e.code = err.code; e.netState = netState; e.hasCache = !!cached;
+    var tail = cached ? " 지난번에 불러온 기록(" + stamp(cached.at) + ")을 대신 보여 드려요." : "";
+    if (err.code === "network" && netState === "blocked") {
+      e.message = "사내 보안망·네트워크에서 Google 서버(script.google.com)가 막혀 방 기록을 불러올 수 없어요." +
+        (cached ? tail : " 휴대폰이나 개인 네트워크에서 같은 주소를 열면 그대로 보여요.");
+    } else if (err.code === "timeout" || err.code === "network") {
+      e.message = (netState === "blocked"
+        ? "서버에 닿지 못했어요(차단되었거나 오프라인)."
+        : "Google 서버 응답이 늦어 못 불러왔어요 — 서버는 닿지만 답이 오지 않았어요.") +
+        " 잠시 뒤 ↻ 새로고침으로 다시 시도해 주세요." + tail;
+    } else if (err.code === "http") {
+      e.message = "서버가 HTTP " + (err.status || "?") + " 로 거절했어요 — Apps Script 배포 상태를 확인해 주세요." + tail;
+    } else if (err.code === "parse") {
+      e.message = "서버가 예상과 다른 응답을 보냈어요(로그인·차단 페이지일 수 있어요)." + tail;
+    } else {
+      e.message = (err.message || "연결에 실패했어요") + tail;
+    }
+    return e;
+  }
+
+  function sendExplain(err) {
+    classify(err);
+    if (err.code === "network") { classify(err); err.message = "사내 보안망·네트워크에서 Google 서버가 막혀 전송하지 못했어요 — 휴대폰에서 보내 주세요"; }
+    else if (err.code === "timeout") err.message = "전송 응답이 늦어 확인하지 못했어요 — 잠시 뒤 새로고침해 실제로 올라갔는지 봐 주세요";
+    return err;
   }
 
   /* ── 시간 ── */
@@ -1165,11 +1514,32 @@ img{max-width:100%;display:block}
     if (inRoom() && !ROOM_TOK) return Promise.reject(new Error("이 방 링크에 키(?key=)가 빠져 있어요"));
     var base = scriptUrl();
     if (!base) return Promise.reject(new Error("전용방 서버 주소가 없어요"));
-    return fetchJson(contextUrl(base, 0), { method: "GET", cache: "no-store", redirect: "follow" }, 15000)
+    return fetchJson(contextUrl(base, 0), { method: "GET", cache: "no-store", redirect: "follow" }, LOAD_TIMEOUT, 1)
       .then(function (data) {
-        if (!data || data.ok !== true) throw new Error((data && data.error) || "방이 ok:true 를 보내지 않았어요");
+        if (!data || data.ok !== true) {
+          var e0 = new Error((data && data.error) || "방이 ok:true 를 보내지 않았어요");
+          e0.code = "server";
+          throw e0;
+        }
         if (inRoom() && data.room_title) ROOM_TITLE = String(data.room_title);
-        return buildCtx(data);
+        var ctx = buildCtx(data);
+        writeCache(ctx);
+        return ctx;
+      })
+      .catch(function (err) {
+        var cached = readCache();
+        classify(err);
+        var probing = (err.code === "network" || err.code === "timeout" || err.code === "parse")
+          ? reachable(base) : Promise.resolve("ok");
+        return probing.then(function (netState) {
+          var e = explain(err, netState, cached);
+          if (cached && cached.ctx) {
+            var stale = cached.ctx;
+            stale._stale = { at: cached.at, message: e.message, code: e.code, net: netState };
+            return stale;
+          }
+          throw e;
+        });
       });
   }
 
@@ -1180,12 +1550,12 @@ img{max-width:100%;display:block}
     return fetchJson(base, {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload), redirect: "follow", cache: "no-store"
-    }, 20000).catch(function () {
-      return fetchJson(postUrl(base, text), { method: "GET", cache: "no-store", redirect: "follow" }, 20000);
+    }, POST_TIMEOUT, 0).catch(function () {
+      return fetchJson(postUrl(base, text), { method: "GET", cache: "no-store", redirect: "follow" }, POST_TIMEOUT, 0);
     }).then(function (data) {
       if (!data || data.ok !== true) throw new Error((data && data.error) || "전송이 거절됐어요");
       return load().then(function (ctx) { return { ok: true, ctx: ctx }; });
-    });
+    }).catch(function (err) { throw sendExplain(err); });
   }
 
   /* ── 설정 패널 ── */
@@ -1310,7 +1680,7 @@ img{max-width:100%;display:block}
       bass: [41, 41, 46, 46, 43, 43, 48, 48] }
   ];
 
-  var state = { data: null, tab: "office", filter: "all", teamFilter: "today", sheetKey: "", err: "", loading: false, sending: false, lastSync: 0, notices: [] };
+  var state = { data: null, tab: "office", filter: "all", teamFilter: "today", sheetKey: "", err: "", stale: null, loading: false, sending: false, lastSync: 0, notices: [] };
   var bgm = { ctx: null, timer: null, step: 0, on: false, track: 0 };
 
   /* ───────── 작은 도구 ───────── */
@@ -1952,7 +2322,8 @@ img{max-width:100%;display:block}
     });
 
     var st = $("log-state"), tx = $("log-state-tx");
-    if (state.err) { st.className = "st err"; tx.textContent = "연결 실패"; }
+    if (state.stale) { st.className = "st warn"; tx.textContent = "지난 사본"; }
+    else if (state.err) { st.className = "st err"; tx.textContent = "연결 실패"; }
     else if (state.loading && !state.data) { st.className = "st"; tx.textContent = "불러오는 중"; }
     else { st.className = "st"; tx.textContent = "연결됨"; }
     $("log-meta").textContent = state.data
@@ -2061,6 +2432,27 @@ img{max-width:100%;display:block}
     $("sheet-mention").setAttribute("data-key", key);
   }
 
+  /* ───── PC 넓은 화면 ─────
+     1000px 이상: 오피스 그림을 왼쪽 칸으로 옮겨 2단 대시보드로 펀다(모바일은 절대 건드리지 않는다).
+     1280px 이상: '우리들의 기록'을 오른쪽 세 번째 칸에 함께 띄워 탭을 오가지 않아도 보이게 한다. */
+  var mqWide = window.matchMedia ? window.matchMedia("(min-width:1000px)") : null;
+  var mqDash = window.matchMedia ? window.matchMedia("(min-width:1280px)") : null;
+  function wideOn() { return !!(mqWide && mqWide.matches); }
+  function dashOn() { return !!(mqDash && mqDash.matches); }
+  function layoutWide() {
+    var scene = $("scene"), office = $("view-office"), main = $("main");
+    var grid = office && office.querySelector(".grid");
+    if (!scene || !office || !grid) return;
+    var leftCol = grid.querySelector(".col");
+    if (!leftCol) return;
+    if (wideOn()) {
+      if (scene.parentNode !== leftCol) leftCol.insertBefore(scene, leftCol.firstChild);
+    } else if (scene.parentNode !== office) {
+      office.insertBefore(scene, grid);
+    }
+    if (main) main.classList.toggle("log-beside", dashOn() && state.tab === "office");
+  }
+
   /* ───────── 탭 ───────── */
   function setTab(tab) {
     state.tab = tab;
@@ -2070,11 +2462,14 @@ img{max-width:100%;display:block}
       b.classList.toggle("on", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
+    var beside = dashOn() && tab === "office";
     ["office", "team", "todo", "projects", "log"].forEach(function (k) {
-      var v = $("view-" + k); if (v) v.hidden = k !== tab;
+      var v = $("view-" + k); if (!v) return;
+      v.hidden = (k === tab) ? false : !(k === "log" && beside);
     });
+    layoutWide();
     if (tab === "log") { renderLog(); refresh(false); }
-    if (tab === "office" && state.data) { renderOffice(); }
+    if (tab === "office") { if (state.data) renderOffice(); if (beside) renderLog(); }
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
@@ -2085,10 +2480,14 @@ img{max-width:100%;display:block}
     $("btn-refresh") && $("btn-refresh").classList.add("is-loading");
     return RoomAdapter.load().then(function (d) {
       if (!d || d.ok !== true) throw new Error((d && d.error) || "방 정보를 받지 못했어요");
-      state.data = d; state.err = ""; state.lastSync = Date.now();
+      state.stale = d._stale || null;
+      state.data = d;
+      state.err = d._stale ? String(d._stale.message || "지난 사본을 보여 드려요") : "";
+      state.lastSync = Date.now();
       renderAll();
-      if (announce) toast("방을 새로 불러왔어요");
+      if (announce) toast(d._stale ? "지난 사본을 보여 드려요" : "방을 새로 불러왔어요");
     }).catch(function (e) {
+      state.stale = null;
       state.err = (e && e.message) || "연결에 실패했어요";
       renderAll();
       if (announce) toast("불러오지 못했어요 — " + state.err);
@@ -2098,13 +2497,30 @@ img{max-width:100%;display:block}
     });
   }
 
+  /* 방 기록을 못 불러왔을 때 — 빈 카드 대신 이유를 한 줄 남긴다 */
+  function renderEmptyOffice() {
+    var rows = [
+      ["todo-list", "div", "방 기록을 못 불러와서 오늘 할 일을 채우지 못했어요"],
+      ["team-grid", "div", "동료 현황을 못 불러왔어요"],
+      ["notices", "li", "공지를 못 불러왔어요"],
+      ["docs", "div", "자료함을 못 불러왔어요"]
+    ];
+    rows.forEach(function (r) {
+      var el = $(r[0]);
+      if (!el) return;
+      el.innerHTML = "<" + r[1] + ' class="empty" style="grid-column:1/-1;padding:8px 4px">' + esc(r[2]) + "</" + r[1] + ">";
+    });
+    if ($("legend")) $("legend").innerHTML = "";
+    if ($("tags")) $("tags").innerHTML = "";
+  }
+
   function renderAll() {
     $("err-bar").innerHTML = state.err
-      ? '<div class="errbar"><span>⚠️ ' + esc(state.err) + '</span><button type="button" id="err-retry">다시 시도</button></div>'
+      ? '<div class="errbar' + (state.stale ? " warn" : "") + '"><span>' + (state.stale ? "🕒 " : "⚠️ ") + esc(state.err) + '</span><button type="button" id="err-retry">다시 시도</button></div>'
       : "";
     var r = $("err-retry");
     if (r) r.addEventListener("click", function () { refresh(true); });
-    if (!state.data) { renderLog(); return; }
+    if (!state.data) { renderLog(); renderEmptyOffice(); return; }
     renderOffice(); renderTeam(); renderBoard(); renderProjects(); renderLog(); renderBell();
   }
 
@@ -2304,6 +2720,12 @@ img{max-width:100%;display:block}
       if (e.key === "Escape") { closePanels(); }
     });
     window.addEventListener("resize", function () { fitTags(); });
+    if (mqWide && mqWide.addEventListener) {
+      mqWide.addEventListener("change", function () { layoutWide(); setTab(state.tab); });
+    }
+    if (mqDash && mqDash.addEventListener) {
+      mqDash.addEventListener("change", function () { layoutWide(); setTab(state.tab); });
+    }
   }
 
   function sendFromComposer() {
@@ -2343,6 +2765,7 @@ img{max-width:100%;display:block}
     try { saved = sessionStorage.getItem("yb_office_tab") || ""; } catch (e) {}
     try { state.teamFilter = sessionStorage.getItem("yb_office_team_filter") || "today"; } catch (e) {}
     var startTab = saved && $("view-" + saved) ? saved : "office";
+    layoutWide();
     setTab(startTab);
     refresh(false);
   }
