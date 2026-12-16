@@ -156,39 +156,45 @@ img{max-width:100%;display:block}
 /* ═══════ 오피스 씬 ═══════ */
 .scene{position:relative;border:1.8px solid #a9b6e2;border-radius:14px;overflow:hidden;
   box-shadow:0 2.5px 0 #dbe3f7,0 12px 26px -20px rgba(43,51,88,.55);background:#cdd8f2;
- aspect-ratio:802/509;container-type:inline-size}
+ aspect-ratio:822/498;container-type:inline-size}
 .scene .bgimg{width:100%;height:100%;object-fit:cover}
 .scene .ov{position:absolute;inset:0;pointer-events:none}
 
 
-/* 화이트보드 — 오늘의 목표! (원본에서 글자만 지운 자리에 그대로 얹는다) */
-.goals{position:absolute;left:7.11%;top:11.79%;width:20.20%;height:29.86%;
-  padding:.55cqw .6cqw;display:flex;flex-direction:column;justify-content:flex-start;
-  font-family:var(--pixel);color:#2f2a1d;overflow:hidden;background:#f7f8fb;border-radius:.5cqw}
-.goals h5{font-size:1.21cqw;line-height:1.05;color:#22203a;text-align:center;padding-bottom:.35cqw;text-shadow:.07cqw 0 0 currentColor;
-  border-bottom:.15cqw dashed #c9c3b2;margin-bottom:.45cqw;white-space:nowrap;letter-spacing:-.02cqw;font-weight:700}
-.goals ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.1cqw}
-.goals li{display:flex;align-items:flex-start;gap:.4cqw;font-size:1.2cqw;line-height:1.08;overflow:hidden;color:#211e12}
-.goals .gx{font-size:1.1cqw;flex:none;width:1.3cqw;height:1.3cqw;line-height:1;border-radius:.22cqw;display:grid;place-items:center;
-  border:.1cqw solid #9fb0dd;color:#fff;background:#fff;margin-top:.05cqw}
+/* 화이트보드 — 오늘의 목표! (v9 씬: 822×498, 보드 안쪽을 흰색으로 지운 자리에 그대로 얹는다)
+   아래쪽 지우개(y≈159~)는 피하도록 높이를 보드 안쪽 위~y157까지만 잡는다 */
+.goals{position:absolute;left:6.81%;top:6.83%;width:20.19%;height:24.70%;
+  padding:.7cqw .85cqw;display:flex;flex-direction:column;justify-content:flex-start;
+  font-family:var(--pixel);color:#2f2a1d;overflow:hidden;background:#fff;border-radius:.6cqw}
+.goals h5{font-size:1.32cqw;line-height:1.05;color:#22203a;text-align:center;padding-bottom:.35cqw;text-shadow:.07cqw 0 0 currentColor;
+  border-bottom:.15cqw dashed #c9c3b2;margin-bottom:.5cqw;white-space:nowrap;letter-spacing:-.02cqw;font-weight:700}
+.goals ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.16cqw}
+.goals li{display:flex;align-items:flex-start;gap:.4cqw;font-size:1.3cqw;line-height:1.1;overflow:hidden;color:#211e12}
+.goals .gx{font-size:1.2cqw;flex:none;width:1.45cqw;height:1.45cqw;line-height:1;border-radius:.25cqw;display:grid;place-items:center;
+  border:.12cqw solid #9fb0dd;color:#fff;background:#fff;margin-top:.05cqw}
 .goals li.done .gx{background:#35b862;border-color:#2fa257}
 .goals li.done .gt{color:#22713d}
 .goals .gt{overflow:hidden;white-space:normal;word-break:keep-all;line-height:1.12;letter-spacing:-.02cqw;
-  font-weight:700;-webkit-text-stroke:.12cqw rgba(33,30,18,.55)}
+  font-weight:700;-webkit-text-stroke:.11cqw rgba(33,30,18,.5)}
 
 /* 말풍선 — 이름 + 상태 (그림 속 빈 말풍선 안에 맞춰 넣는다) */
 .mtag{position:absolute;transform:none;display:flex;align-items:center;justify-content:center;
   font-family:var(--pixel);pointer-events:auto;cursor:pointer;padding:0;overflow:visible}
-.mtag .in{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3cqw;
+.mtag .in{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25cqw;
   transform-origin:center center;will-change:transform}
-.mtag b{font-size:clamp(7.6px,2.45cqw,9.5px);line-height:1.02;color:#232a4c;font-weight:400;white-space:nowrap;letter-spacing:0}
+.mtag b{font-size:clamp(7px,2.35cqw,9.5px);line-height:1.02;color:#232a4c;font-weight:400;white-space:nowrap;letter-spacing:0}
 .mtag b em{font-style:normal;font-size:.62em;color:#3c4670;margin-left:.3cqw}
-.mtag .st{display:inline-flex;align-items:center;gap:.6cqw;font-size:clamp(6.4px,2.06cqw,8px);line-height:1.08;white-space:nowrap;
-  padding:.22cqw 1.1cqw;border-radius:9px;border:.18cqw solid transparent}
-.mtag .st i{width:1.3cqw;height:1.3cqw;border-radius:50%;display:inline-block;flex:none}
+.mtag .st{display:inline-flex;align-items:center;gap:.45cqw;font-size:clamp(5.8px,1.8cqw,7.6px);line-height:1.08;white-space:nowrap;
+  padding:.2cqw .75cqw;border-radius:9px;border:.18cqw solid transparent}
+.mtag .st i{width:1.05cqw;height:1.05cqw;border-radius:50%;display:inline-block;flex:none}
 .mtag.work .st{background:#dcf7e3;border-color:#b7e8c5;color:#1c7a3e}
 .mtag.done .st{background:#dcf0ff;border-color:#bfe0fb;color:#1c5f9e}
 .mtag.nap .st{background:var(--lav-s);border-color:var(--lav-b);color:#6a649c}
+/* 총팀장 피클 — v9 씬 뒤쪽 큰 책상의 캐릭터·명패 위를 누르면 같은 기록 시트가 열린다 */
+.mtag.pickle-hit{background:transparent;border-radius:1.8cqw;transition:background .15s,box-shadow .15s}
+.mtag.pickle-hit:hover,.mtag.pickle-hit:focus-visible{background:rgba(255,255,255,.14);
+  box-shadow:0 0 0 .22cqw rgba(255,255,255,.92),0 0 0 .55cqw rgba(142,136,200,.28);outline:none}
+.mtag.pickle-hit:active{background:rgba(255,255,255,.26)}
 
 /* ═══════ 하단 2단 그리드 ═══════ */
 .grid{display:grid;grid-template-columns:36.5% 1fr;gap:5px;margin-top:5px;align-items:start}
@@ -768,7 +774,7 @@ img{max-width:100%;display:block}
     <!-- ═══════ 1. 오피스 ═══════ -->
     <section id="view-office" role="tabpanel">
       <div class="scene" id="scene">
-        <img class="bgimg" id="scene-img" alt="예콩이네 AI 협업 오피스 — 다섯 명이 책상에서 일하고 예콩이가 낮잠 자는 방" />
+        <img class="bgimg" id="scene-img" alt="예콩이네 AI 협업 오피스 — 총팀장 피클과 Cue·키링·Vooy·Muse가 책상에서 일하는 방" />
         <div class="ov">
           <div class="goals" id="goals">
             <h5>오늘의 목표!</h5>
@@ -1616,28 +1622,29 @@ img{max-width:100%;display:block}
   function hintIdle() { return authorIcon() + " " + authorLabel() + " 이름으로 올라갑니다"; }
   function hintDone() { return "전송 완료! " + authorLabel() + " 이름으로 올라갔어요"; }
 
-  /* 말풍선 자리(bx/by/bw/bh)는 레퍼런스 원본에서 잰 값 — extract.py 의 BALLOONS 와 같다 */
+  /* 말풍선 자리(bx/by/bw/bh)는 v9 레퍼런스(822×498)에서 잰 값 — reports/2026-12-16-room-v9-preview/extract_v9.py 와 같다
+     피클은 말풍선 없이 뒤쪽 큰 책상의 캐릭터·명패가 클릭 영역(hit)이다 */
   var MEMBERS = [
     { key: "Pickle", name: "피클", alias: "Pickle", av: "av-pickle", role: "총괄 팀장", roleShort: "총괄·기획",
       duty: "총괄·가계부·일정 관리",
       detail: "방장님 지시를 다섯 명에게 나누고 올라온 보고를 교차 검증해 최종 취합해요. 구글 캘린더·메일·가계부·미니앱 관리, GitHub 배포, 그리고 예콩이네 방 확인·점검(09·15·20시, 요청 시 30분)까지 맡고 있어요.",
-      bx: 22.44, by: 35.95, bw: 15.09, bh: 11.98, me: true },
+      bx: 41.61, by: 11.45, bw: 16.18, bh: 29.12, me: true, hit: true },
     { key: "Cue", name: "Cue", alias: "Cue", av: "av-cue", role: "네이버·지도 팀장", roleShort: "네이버·지도",
       duty: "네이버 지도 이전·주식·래플",
       detail: "인스타에 저장한 맛집·숙소를 네이버 지도 '가보고싶은곳!'으로 옮기고 네이버 캘린더·리뷰·MYBOX를 챙겨요. 미국주식 반등 확인과 지그재그 래플도 Cue 담당이에요.",
-      bx: 49.25, by: 35.95, bw: 14.96, bh: 11.98 },
+      bx: 31.27, by: 41.37, bw: 11.31, bh: 10.84 },
     { key: "키링", name: "키링", alias: "키링", av: "av-kiring", role: "정보수집 사원", roleShort: "정보수집·발굴",
       duty: "토스 행운퀴즈·청약·급매 발굴",
       detail: "로그인 없이 공개된 정보만 뒤져요. 청약 공고·공공퀴즈 정답·체험단·관심 아파트 급매를 찾아내고, 발표가 있는 평일 15:30에 당첨까지 확인해요.",
-      bx: 76.43, by: 35.95, bw: 15.21, bh: 12.18 },
+      bx: 60.71, by: 41.16, bw: 11.68, bh: 11.04 },
     { key: "Vooy", name: "Vooy", alias: "Vooy", av: "av-vooy", role: "팩트체크 과장", roleShort: "팩트·검수",
       duty: "팩트 교차 검수·시장조사",
       detail: "먼저 온 정보를 원문과 대조해 검수해요. 청약 공고문 조건, 급매 호가와 실거래가, 주말 반려견 행사 동반 규정까지 더블체크해서 틀린 건 걸러내요.",
-      bx: 33.04, by: 66.99, bw: 14.34, bh: 11.98 },
+      bx: 32.97, by: 68.27, bw: 12.17, bh: 11.24 },
     { key: "Muse", name: "Muse", alias: "Muse", av: "av-muse", role: "크리에이티브 대리", roleShort: "인스타·콘텐츠",
       duty: "예콩이 인스타 캡션·콘텐츠",
       detail: "예콩이(@yeekon._.g) 인스타 피드·릴스·스토리 문구와 콘텐츠 아이디어를 만들어요. 월·수·금 19:30에 저장함·미답글·캡션 정리 보고를 올려요.",
-      bx: 66.71, by: 66.99, bw: 14.71, bh: 12.18 },
+      bx: 63.63, by: 68.27, bw: 12.04, bh: 11.24 },
     { key: "예부니", name: "예부니", alias: "예부니 · 대표이사", av: "av-yebuni", role: "대표이사", roleShort: "대표이사",
       duty: "총괄 지휘 · 최종 승인",
       detail: "다섯 AI가 올린 보고를 한자리에서 모아 최종 승인을 도장 찍는 자리예요. 방장님 대신 마지막 결정을 확인하고, 팀이 같은 방향으로 가는지 지켜봐요.",
@@ -1846,6 +1853,13 @@ img{max-width:100%;display:block}
     MEMBERS.forEach(function (m) {
       if (m.nap) return;
       var s = statusOf(m);
+      if (m.hit) {
+        /* v9: 피클은 말풍선 대신 뒤쪽 큰 책상의 캐릭터·명패가 클릭 영역 — data-who 로 같은 기록 시트가 열린다 */
+        tags += '<button type="button" class="mtag pickle-hit" style="left:' + m.bx + "%;top:" + m.by +
+          "%;width:" + m.bw + "%;height:" + m.bh + '%" data-who="' + esc(m.key) +
+          '" aria-label="' + esc(m.name + " " + m.role + " — 오늘 기록 보기") + '"></button>';
+        return;
+      }
       tags += '<div class="mtag ' + s.cls + (m.me ? " me" : "") + '" style="left:' + m.bx + "%;top:" + m.by +
         "%;width:" + m.bw + "%;height:" + m.bh + '%" data-who="' + esc(m.key) + '">' +
         '<span class="in"><b>' + esc(m.name) + '</b>' +
