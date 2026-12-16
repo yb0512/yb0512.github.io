@@ -49,7 +49,6 @@ img{max-width:100%;display:block}
 .av-muse{background-image:url("assets/av-muse.webp")}
 .av-yebuni{background-image:url("assets/av-yebuni.webp")}
 .av-yekongi{background-image:url("assets/av-yekongi.webp")}
-.av-bird{background-image:url("assets/av-bird.webp")}
 
 .app{max-width:430px;margin:0 auto;padding:8px 5px 0;position:relative}
 @media(min-width:520px){ .app{padding:8px 8px 0} }
@@ -272,7 +271,6 @@ img{max-width:100%;display:block}
   border:1.3px solid var(--paper3);border-radius:9px;background:linear-gradient(180deg,#fff,#f6f9ff);min-width:0}
 .mcard:nth-child(4){grid-column:2/span 2}
 .mcard:nth-child(5){grid-column:4/span 2}
-.mcard:nth-child(6){grid-column:3/span 2}
 .mcard:active{transform:translateY(1px)}
 .mcard .av{width:38px;height:30px;background-size:contain}
 .mcard b{font-family:var(--pixel);font-size:9px;font-weight:400;color:#2b3358;white-space:nowrap;margin-top:1px}
@@ -299,7 +297,6 @@ img{max-width:100%;display:block}
 .tcard .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;font-family:var(--pixel);font-size:8px;color:#6d7499}
 .tcard .meta b{font-family:var(--mono);color:#2b3358}
 .tcard .rt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
-.tcard .rt a.rt-chip{text-decoration:none;color:#1c5f9e;background:#eaf2ff;border-color:#b6d6f7}
 .rt-chip{display:inline-flex;align-items:center;gap:3px;max-width:100%;font-family:var(--pixel);font-size:8px;line-height:1.35;
   padding:2px 5px;border-radius:6px;background:var(--paper2);border:1.2px solid var(--paper3);color:#4f567f;word-break:keep-all}
 .rt-chip.done{background:var(--green-s);border-color:#b6e6c6;color:var(--green-d)}
@@ -620,7 +617,7 @@ img{max-width:100%;display:block}
 
     <!-- ═══════ 2. AI 동료들 ═══════ -->
     <section id="view-team" role="tabpanel" hidden>
-      <div class="sec-h"><span>👥</span>우리 오피스 7명<span class="ln"></span><span class="tagx" id="team-sub">오늘 기준</span></div>
+      <div class="sec-h"><span>👥</span>우리 오피스 6명<span class="ln"></span><span class="tagx" id="team-sub">오늘 기준</span></div>
       <div class="team-filter" id="team-filter" role="group" aria-label="루틴 보기">
         <button class="chip on" type="button" data-team="today">오늘 할 일</button>
         <button class="chip" type="button" data-team="all">전체 루틴</button>
@@ -671,7 +668,6 @@ img{max-width:100%;display:block}
             <button class="mchip" type="button" data-m="@키링 ">@키링</button>
             <button class="mchip" type="button" data-m="@Vooy ">@Vooy</button>
             <button class="mchip" type="button" data-m="@Muse ">@Muse</button>
-            <button class="mchip" type="button" data-m="@버드 ">@버드</button>
           </div>
           <div class="inrow">
             <textarea id="msg" rows="1" maxlength="8000" placeholder="방장님 이름으로 전용방에 올릴 내용…" aria-label="방에 올릴 메시지"></textarea>
@@ -684,7 +680,7 @@ img{max-width:100%;display:block}
     </section>
   </main>
 
-  <p class="foot-note">예콩이네 AI 협업 오피스 · 피클 · Cue · 키링 · Vooy · Muse + 예부니 🐾 + 버드 🐦<br><span id="foot-ver">v8.2 픽셀 오피스 · 버드 합류 · ?as=이름 입장</span></p>
+  <p class="foot-note">예콩이네 AI 협업 오피스 · 피클 · Cue · 키링 · Vooy · Muse + 예부니 🐾<br><span id="foot-ver">v8.1 픽셀 오피스 · ?as=이름 입장</span></p>
 </div>
 
 <!-- ═══════ 동료 상세 시트 ═══════ -->
@@ -811,8 +807,7 @@ img{max-width:100%;display:block}
     Cue: { emoji: "🎯", title: "네이버·지도 팀장", specialty: "네이버 지도 이전·리뷰·MYBOX · 미국주식 반등·지그재그 래플" },
     "키링": { emoji: "🔑", title: "정보수집 사원", specialty: "청약·공공퀴즈·체험단·급매 발굴 (로그인 없는 공개 정보만)" },
     Vooy: { emoji: "🫧", title: "팩트체크 과장", specialty: "공고 원문·실거래 교차 검수 · 동반 규정 더블체크" },
-    Muse: { emoji: "🎨", title: "크리에이티브 대리", specialty: "예콩이 인스타 피드·릴스 문구 · 콘텐츠 아이디어 (월·수·금 19:30 + 09·15·20시 방 확인)" },
-    "버드": { emoji: "🐦", title: "네이버 전담", specialty: "네이버 지도 저장·리뷰 · 쇼핑/쿠폰 확인 · 전용 링크 ?as=버드" }
+    Muse: { emoji: "🎨", title: "크리에이티브 대리", specialty: "예콩이 인스타 피드·릴스 문구 · 콘텐츠 아이디어 (월·수·금 19:30 + 09·15·20시 방 확인)" }
   };
 
   /* ── 방 파라미터 ── */
@@ -835,7 +830,7 @@ img{max-width:100%;display:block}
   function roomKey() { return inRoom() ? ROOM_TOK : ROOM_KEY; }
 
   /* ── 작성자(as) 모드 ──
-     ?as=버드 처럼 이름을 붙이면 그 이름(AI) 명의로 글을 올린다.
+     ?as=이름 처럼 이름을 붙이면 그 이름(AI) 명의로 글을 올린다.
      ?as= 가 없으면 지금까지처럼 방장(예분님) 명의 그대로다. */
   var AS_NAME = String(qp("as") || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 24);
   var AS_MODE = AS_NAME.length > 0;
@@ -1273,11 +1268,6 @@ img{max-width:100%;display:block}
       duty: "예콩이 인스타 캡션·콘텐츠",
       detail: "예콩이(@yeekon._.g) 인스타 피드·릴스·스토리 문구와 콘텐츠 아이디어를 만들어요. 월·수·금 19:30에 저장함·미답글·캡션 정리 보고를 올려요.",
       bx: 66.71, by: 66.99, bw: 14.71, bh: 12.18 },
-    /* 버드 — 그림 속 책상 자리는 없으므로 말풍선(bx·by) 없이 명단·멘션에만 넣는다 */
-    { key: "버드", name: "버드", alias: "버드 · 네이버 전담 AI", av: "av-bird", role: "네이버 전담", roleShort: "네이버·쇼핑",
-      duty: "네이버 지도 저장 · 쇼핑/쿠폰 확인",
-      detail: "네이버 지도 저장·리뷰와 쇼핑몰 쿠폰·구매 확인을 맡아요. 전용방에는 자기 이름(버드)으로 직접 글을 올리고, 방장님 지시는 @버드로 받아요.",
-      noRoutine: true, join: "https://yb0512.github.io/room/?as=%EB%B2%84%EB%93%9C" },
     { key: "예부니", name: "예부니", alias: "예부니 · 대표이사", av: "av-yebuni", role: "대표이사", roleShort: "대표이사",
       duty: "총괄 지휘 · 최종 승인",
       detail: "다섯 AI가 올린 보고를 한자리에서 모아 최종 승인을 도장 찍는 자리예요. 방장님 대신 마지막 결정을 확인하고, 팀이 같은 방향으로 가는지 지켜봐요.",
@@ -1342,37 +1332,13 @@ img{max-width:100%;display:block}
   function whoOf(m) {
     var mem = memberOf(m.sender);
     if (mem) return mem;
-    var hit = /^\s*\[(Pickle|Cue|키링|Vooy|Muse|버드)\]/.exec(m.body || "");
+    var hit = /^\s*\[(Pickle|Cue|키링|Vooy|Muse)\]/.exec(m.body || "");
     return hit ? memberOf(hit[1]) : null;
   }
   function agentOf(key) {
     var list = (state.data && state.data.agents) || [];
     for (var i = 0; i < list.length; i++) if (list[i].name === key) return list[i];
     return null;
-  }
-  /* 루틴 목록(ORDER)에 없는 동료(버드)도 방에 올린 기록으로 활동을 센다 */
-  function agoText(m) {
-    if (!m || !m.time_kst) return "활동 기록 없음";
-    var p = String(m.time_kst).split(":");
-    var mins = parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
-    if (isNaN(mins)) return "활동 기록 없음";
-    if (m.date_kst !== todayDate()) return "지난 기록 " + String(m.date_kst || "");
-    var now = kstNow();
-    var diff = now.h * 60 + now.m - mins;
-    if (diff < 0) diff += 24 * 60;
-    if (diff < 1) return "방금 활동";
-    return diff < 60 ? diff + "분 전 활동" : Math.floor(diff / 60) + "시간 전 활동";
-  }
-  function msgSummary(key) {
-    var mine = messages().filter(function (m) { return m.sender === key; });
-    var td = todayDate();
-    var today = mine.filter(function (m) { return m.date_kst === td; });
-    var last = mine.length ? mine[mine.length - 1] : null;
-    return {
-      today_count: today.length, total_count: mine.length,
-      last_message: last ? String(last.body || "").replace(/\s+/g, " ").trim().slice(0, 70) : "",
-      status_text: agoText(last)
-    };
   }
   function tasks() { return (state.data && state.data.tasks) || { waiting: [], in_progress: [], done: [] }; }
   function routines() { return (state.data && state.data.routines) || { members: [], today: [], progress: { done: 0, total: 0, percent: 0 } }; }
@@ -1386,12 +1352,6 @@ img{max-width:100%;display:block}
   /* ───────── 오늘 상태 — 완료 / 작업 중 / 쿨쿨 (말풍선·동료 카드·기록이 모두 같은 기준) ───────── */
   function statusOf(m) {
     if (m.nap) return { cls: "nap", label: "쿨쿨", color: "var(--lav)" };
-    /* 버드처럼 등록된 루틴이 없는 동료는 오늘 올린 글로만 상태를 본다 */
-    if (m.noRoutine) {
-      var mine = messages().filter(function (x) { return x.sender === m.key && x.date_kst === todayDate(); });
-      return mine.length ? { cls: "work", label: "활동 중", color: "var(--green)" }
-        : { cls: "nap", label: "대기", color: "var(--lav)" };
-    }
     var rs = roleState(m);
     if (rs === "done") return { cls: "done", label: "완료", color: "var(--blue)" };
     if (rs === "doing") return { cls: "work", label: "작업 중", color: "var(--green)" };
@@ -1438,7 +1398,7 @@ img{max-width:100%;display:block}
     if (openR || tt.open.length || assigned.length) return "doing";
     return "nap";
   }
-  /* AI 동료 전부의 오늘 상태 수 — 도넛·기록 박스가 같은 값을 쓴다 */
+  /* 다섯 명의 오늘 상태 수 — 도넛·기록 박스가 같은 값을 쓴다 */
   function crewCounts() {
     var c = { done: 0, work: 0, nap: 0 };
     MEMBERS.forEach(function (m) {
@@ -1514,7 +1474,7 @@ img{max-width:100%;display:block}
     /* 말풍선 이름표 — 원본 말풍선 자리에 그대로 얹는다 */
     var tags = "";
     MEMBERS.forEach(function (m) {
-      if (m.nap || !m.bx) return;
+      if (m.nap) return;
       var s = statusOf(m);
       tags += '<div class="mtag ' + s.cls + (m.me ? " me" : "") + '" style="left:' + m.bx + "%;top:" + m.by +
         "%;width:" + m.bw + "%;height:" + m.bh + '%" data-who="' + esc(m.key) + '">' +
@@ -1564,7 +1524,7 @@ img{max-width:100%;display:block}
     /* 오늘의 할 일 */
     renderTodoList();
 
-    /* 동료 현황 — 여섯 AI (3 + 2 + 1) */
+    /* 동료 현황 — 다섯 AI (3 + 2) */
     var crew = MEMBERS.filter(function (m) { return !m.nap; });
     $("team-head-n").textContent = "(" + crew.length + ")";
     $("team-grid").innerHTML = crew.map(function (m) {
@@ -1607,7 +1567,6 @@ img{max-width:100%;display:block}
     if (own === "키링") return "background:#fff0d8;border-color:#f6d3a1;color:#9a5607";
     if (own === "Vooy") return "background:#efe9ff;border-color:#cdc0f5;color:#523a9e";
     if (own === "Muse") return "background:#dcf7e3;border-color:#a5e2b7;color:#1c7a3e";
-    if (own === "버드") return "background:#e2f6ff;border-color:#b3e2f7;color:#1a6b8f";
     return "background:#eceff8;border-color:#d3d9ec;color:#6b7295";
   }
 
@@ -1821,7 +1780,7 @@ img{max-width:100%;display:block}
       b.classList.toggle("on", b.getAttribute("data-team") === state.teamFilter);
     });
     $("team-full").innerHTML = MEMBERS.map(function (m) {
-      var a = agentOf(m.key) || msgSummary(m.key), s = statusOf(m);
+      var a = agentOf(m.key), s = statusOf(m);
       var meta, body;
       if (m.nap) {
         meta = '<span class="meta"><span>직책 <b>대표이사</b></span><span>역할 <b>총괄 지휘 · 최종 승인</b></span></span>';
@@ -1831,13 +1790,6 @@ img{max-width:100%;display:block}
             '<p class="rt-d">다섯 AI가 올린 보고를 한자리에서 모아 최종 승인을 도장 찍어요. 방장님 대신 마지막 결정을 확인하는 자리예요.</p></div></div>'
           : '<div class="rt"><span class="rt-lab">루틴</span><span class="rt-chip idle">총괄 지휘 · 최종 승인 · 보고 올 때마다</span></div>' +
             '<div class="rt-today"><span class="rt-lab">오늘 할 일</span><div class="rt-empty">다섯 AI 보고를 기다리는 중 · 최종 승인만 해요</div></div>';
-      } else if (m.noRoutine) {
-        meta = '<span class="meta"><span>오늘 <b>' + (a ? a.today_count : 0) + "건</b></span><span>전체 <b>" + (a ? a.total_count : 0) + "</b>건</span><span>" + esc(a ? a.status_text : "기록 없음") + "</span></span>";
-        body = '<div class="rt"><span class="rt-lab">맡은 일</span>' +
-          '<span class="rt-chip idle">' + esc(m.duty) + "</span>" +
-          '<a class="rt-chip" href="' + esc(m.join) + '" rel="noopener"' + (inApp() ? "" : ' target="_blank"') +
-          ' data-open="' + esc(m.join) + '">버드 전용 링크 ↗</a></div>' +
-          '<div class="rt-today"><span class="rt-lab">오늘 할 일</span>' + todayRowsHTML(m.key) + "</div>";
       } else {
         meta = '<span class="meta"><span>오늘 <b>' + (a ? a.today_count : 0) + "건</b></span><span>전체 <b>" + (a ? a.total_count : 0) + "</b>건</span><span>" + esc(a ? a.status_text : "기록 없음") + "</span></span>";
         var rows = allRoutinesOf(m.key);
@@ -1984,7 +1936,7 @@ img{max-width:100%;display:block}
       return '<a href="' + u + '"' + (inApp() ? "" : ' target="_blank" rel="noopener"') + ">" + u.replace(/^https?:\/\//, "") + "</a>";
     });
     s = s.replace(/\[(상태|작업|핵심|확인|질문|다음|Vooy|결과|진행)[^\]]*\]/g, function (m) { return '<span class="tag">' + m + "</span>"; });
-    s = s.replace(/(^|[\s(])(@(?:Pickle|Cue|키링|Vooy|Muse|버드))/g, function (m, pre, name) { return pre + '<span class="mention">' + name + "</span>"; });
+    s = s.replace(/(^|[\s(])(@(?:Pickle|Cue|키링|Vooy|Muse))/g, function (m, pre, name) { return pre + '<span class="mention">' + name + "</span>"; });
     return s;
   }
 
@@ -2084,7 +2036,7 @@ img{max-width:100%;display:block}
   function openSheet(key) {
     var m = memberOf(key); if (!m) return;
     state.sheetKey = key;
-    var a = agentOf(key) || msgSummary(key), s = statusOf(m);
+    var a = agentOf(key), s = statusOf(m);
     $("sheet-av").className = "av " + m.av;
     $("sheet-name").textContent = m.name;
     $("sheet-alias").textContent = m.alias;
@@ -2266,7 +2218,7 @@ img{max-width:100%;display:block}
       var n = e.target.closest("[data-notice]");
       if (n) { openNotice(n.getAttribute("data-notice")); return; }
       var w = e.target.closest("[data-who]");
-      if (w && !e.target.closest("#sheet") && !e.target.closest("[data-open]")) { openSheet(w.getAttribute("data-who")); return; }
+      if (w && !e.target.closest("#sheet")) { openSheet(w.getAttribute("data-who")); return; }
       var j = e.target.closest("[data-jump]");
       if (j) { jumpTo(j.getAttribute("data-jump")); return; }
       var o = e.target.closest("[data-open]");
