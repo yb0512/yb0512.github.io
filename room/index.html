@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#e7effc" />
 <title>예콩이네 AI 협업 오피스</title>
-<meta name="description" content="예분님과 Pickle·Cue·키링·Vooy·Muse, 그리고 예부니 대표이사가 함께 쓰는 픽셀 오피스. 5개 탭으로 오늘 할 일·동료 현황·우리들의 기록을 한눈에." />
+<meta name="description" content="예분님과 Pickle·Cue·키링·Vooy·Muse·클릭, 그리고 예부니 대표이사가 함께 쓰는 픽셀 오피스. 5개 탭으로 오늘 할 일·동료 현황·우리들의 기록을 한눈에." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9A%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
@@ -47,6 +47,7 @@ img{max-width:100%;display:block}
 .av-kiring{background-image:url("assets/av-kiring.webp")}
 .av-vooy{background-image:url("assets/av-vooy.webp")}
 .av-muse{background-image:url("assets/av-muse.webp")}
+.av-click{background-image:url("assets/av-click.webp")}
 .av-yebuni{background-image:url("assets/av-yebuni.webp")}
 .av-yekongi{background-image:url("assets/av-yekongi.webp")}
 
@@ -156,14 +157,14 @@ img{max-width:100%;display:block}
 /* ═══════ 오피스 씬 ═══════ */
 .scene{position:relative;border:1.8px solid #a9b6e2;border-radius:14px;overflow:hidden;
   box-shadow:0 2.5px 0 #dbe3f7,0 12px 26px -20px rgba(43,51,88,.55);background:#cdd8f2;
- aspect-ratio:822/498;container-type:inline-size}
+ aspect-ratio:826/520;container-type:inline-size}
 .scene .bgimg{width:100%;height:100%;object-fit:cover}
 .scene .ov{position:absolute;inset:0;pointer-events:none}
 
 
-/* 화이트보드 — 오늘의 목표! (v9 씬: 822×498, 보드 안쪽을 흰색으로 지운 자리에 그대로 얹는다)
-   아래쪽 지우개(y≈159~)는 피하도록 높이를 보드 안쪽 위~y157까지만 잡는다 */
-.goals{position:absolute;left:6.81%;top:6.83%;width:20.19%;height:24.70%;
+/* 화이트보드 — 오늘의 목표! (v10 씬: 826×520, 보드 안쪽을 흰색으로 지운 자리에 그대로 얹는다)
+   아래쪽 지우개(y≈176~)는 피하도록 높이를 보드 안쪽 위~y171까지만 잡는다 */
+.goals{position:absolute;left:7.38%;top:8.65%;width:20.10%;height:24.23%;
   padding:.7cqw .85cqw;display:flex;flex-direction:column;justify-content:flex-start;
   font-family:var(--pixel);color:#2f2a1d;overflow:hidden;background:#fff;border-radius:.6cqw}
 .goals h5{font-size:1.32cqw;line-height:1.05;color:#22203a;text-align:center;padding-bottom:.35cqw;text-shadow:.07cqw 0 0 currentColor;
@@ -190,7 +191,7 @@ img{max-width:100%;display:block}
 .mtag.work .st{background:#dcf7e3;border-color:#b7e8c5;color:#1c7a3e}
 .mtag.done .st{background:#dcf0ff;border-color:#bfe0fb;color:#1c5f9e}
 .mtag.nap .st{background:var(--lav-s);border-color:var(--lav-b);color:#6a649c}
-/* 총팀장 피클 — v9 씬 뒤쪽 큰 책상의 캐릭터·명패 위를 누르면 같은 기록 시트가 열린다 */
+/* 총팀장 피클 — v10 씬 뒤쪽 큰 책상의 캐릭터·명패 위를 누르면 같은 기록 시트가 열린다 */
 .mtag.pickle-hit{background:transparent;border-radius:1.8cqw;transition:background .15s,box-shadow .15s}
 .mtag.pickle-hit:hover,.mtag.pickle-hit:focus-visible{background:rgba(255,255,255,.14);
   box-shadow:0 0 0 .22cqw rgba(255,255,255,.92),0 0 0 .55cqw rgba(142,136,200,.28);outline:none}
@@ -275,8 +276,6 @@ img{max-width:100%;display:block}
 .team-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .mcard{grid-column:span 2;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 4px;
   border:1.3px solid var(--paper3);border-radius:9px;background:linear-gradient(180deg,#fff,#f6f9ff);min-width:0}
-.mcard:nth-child(4){grid-column:2/span 2}
-.mcard:nth-child(5){grid-column:4/span 2}
 .mcard:active{transform:translateY(1px)}
 .mcard .av{width:38px;height:30px;background-size:contain}
 .mcard b{font-family:var(--pixel);font-size:9px;font-weight:400;color:#2b3358;white-space:nowrap;margin-top:1px}
@@ -303,6 +302,7 @@ img{max-width:100%;display:block}
 .tcard .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px;font-family:var(--pixel);font-size:8px;color:#6d7499}
 .tcard .meta b{font-family:var(--mono);color:#2b3358}
 .tcard .rt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.tcard .rt a.rt-chip{text-decoration:none;color:#1c5f9e;background:#eaf2ff;border-color:#b6d6f7}
 .rt-chip{display:inline-flex;align-items:center;gap:3px;max-width:100%;font-family:var(--pixel);font-size:8px;line-height:1.35;
   padding:2px 5px;border-radius:6px;background:var(--paper2);border:1.2px solid var(--paper3);color:#4f567f;word-break:keep-all}
 .rt-chip.done{background:var(--green-s);border-color:#b6e6c6;color:var(--green-d)}
@@ -684,6 +684,9 @@ img{max-width:100%;display:block}
   main.log-beside>#view-log .inrow textarea{min-height:52px}
   main.log-beside>#view-log .foot-note{margin-top:0}
 }
+
+/* 클릭 아바타 — 정사각형 원본 크롭을 넓은 아바타 칸에서도 꽉 차게 (위아래 흰 여백만 잘라낸다) */
+.mcard .av-click,.tcard .av-click,.sheet .sh .av-click{background-size:cover}
 </style>
 </head>
 <body>
@@ -774,7 +777,7 @@ img{max-width:100%;display:block}
     <!-- ═══════ 1. 오피스 ═══════ -->
     <section id="view-office" role="tabpanel">
       <div class="scene" id="scene">
-        <img class="bgimg" id="scene-img" alt="예콩이네 AI 협업 오피스 — 총팀장 피클과 Cue·키링·Vooy·Muse가 책상에서 일하는 방" />
+        <img class="bgimg" id="scene-img" alt="예콩이네 AI 협업 오피스 — 총팀장 피클과 Cue·키링·Vooy·Muse·클릭이 책상에서 일하는 방" />
         <div class="ov">
           <div class="goals" id="goals">
             <h5>오늘의 목표!</h5>
@@ -831,7 +834,7 @@ img{max-width:100%;display:block}
 
           <!-- AI 동료 현황 -->
           <section class="card">
-            <div class="card-h"><span class="ic">👥</span><h3>AI 동료 현황 <small id="team-head-n">(5)</small></h3></div>
+            <div class="card-h"><span class="ic">👥</span><h3>AI 동료 현황 <small id="team-head-n">(6)</small></h3></div>
             <div class="card-b"><div class="team-grid" id="team-grid"></div></div>
           </section>
         </div>
@@ -840,7 +843,7 @@ img{max-width:100%;display:block}
 
     <!-- ═══════ 2. AI 동료들 ═══════ -->
     <section id="view-team" role="tabpanel" hidden>
-      <div class="sec-h"><span>👥</span>우리 오피스 6명<span class="ln"></span><span class="tagx" id="team-sub">오늘 기준</span></div>
+      <div class="sec-h"><span>👥</span>우리 오피스 7명<span class="ln"></span><span class="tagx" id="team-sub">오늘 기준</span></div>
       <div class="team-filter" id="team-filter" role="group" aria-label="루틴 보기">
         <button class="chip on" type="button" data-team="today">오늘 할 일</button>
         <button class="chip" type="button" data-team="all">전체 루틴</button>
@@ -891,6 +894,7 @@ img{max-width:100%;display:block}
             <button class="mchip" type="button" data-m="@키링 ">@키링</button>
             <button class="mchip" type="button" data-m="@Vooy ">@Vooy</button>
             <button class="mchip" type="button" data-m="@Muse ">@Muse</button>
+            <button class="mchip" type="button" data-m="@클릭 ">@클릭</button>
           </div>
           <div class="inrow">
             <textarea id="msg" rows="1" maxlength="8000" placeholder="방장님 이름으로 전용방에 올릴 내용…" aria-label="방에 올릴 메시지"></textarea>
@@ -903,7 +907,7 @@ img{max-width:100%;display:block}
     </section>
   </main>
 
-  <p class="foot-note">예콩이네 AI 협업 오피스 · 피클 · Cue · 키링 · Vooy · Muse + 예부니 🐾<br><span id="foot-ver">v9 픽셀 오피스 · PC 와이드 · ?as=이름 입장</span></p>
+  <p class="foot-note">예콩이네 AI 협업 오피스 · 피클 · Cue · 키링 · Vooy · Muse · 클릭 + 예부니 🐾<br><span id="foot-ver">v10 픽셀 오피스 · 클릭 합류</span></p>
 </div>
 
 <!-- ═══════ 동료 상세 시트 ═══════ -->
@@ -986,7 +990,7 @@ img{max-width:100%;display:block}
       <button id="gear-refresh" type="button">↻ 새로고침</button>
       <button id="gear-bgm" type="button">🎵 BGM 끄기</button>
     </div>
-    <p class="mini" style="margin-top:8px;line-height:1.6">이 페이지는 <b>예콩이네 AI 협업 오피스</b> v8 예요. 다섯 AI와 예부니 대표이사의 오늘을 한 화면에 담았어요.</p>
+    <p class="mini" style="margin-top:8px;line-height:1.6">이 페이지는 <b>예콩이네 AI 협업 오피스</b> v10 예요. 여섯 AI와 예부니 대표이사의 오늘을 한 화면에 담았어요.</p>
   </div>
 </aside>
 
@@ -1024,13 +1028,14 @@ img{max-width:100%;display:block}
   var ROUTINES = [{"id": "pickle_briefing", "member": "Pickle", "title": "아침 브리핑", "detail": "날씨·일정(캘린더 3개)·메일·오늘 할 일 정리해 보고 (토·일 휴무)", "days": [0, 1, 2, 3, 4], "time": "05:57", "time_label": "평일 05:57", "window": ["04:30", "09:30"], "strong": ["아침 브리핑", "브리핑"], "keywords": ["브리핑", "날씨", "일정"]}, {"id": "pickle_mybox", "member": "Pickle", "title": "MYBOX 정리", "detail": "네이버 MYBOX 저장공간 선별 정리 — 12/15까지 매일, 12/16부터 화·금 주 2회", "days": [0, 1, 2, 3, 4, 5, 6], "time": "20:00", "time_label": "매일 20:00 (12/16부터 화·금)", "window": ["18:00", "23:59"], "strong": ["MYBOX", "마이박스"], "keywords": ["mybox", "마이박스", "용량"], "switch": {"from": "2026-12-16", "days": [1, 4], "time_label": "화·금 20:00"}}, {"id": "pickle_zigzag", "member": "Pickle", "title": "지그재그 래플", "detail": "지그재그 래플 응모", "days": [0, 3], "time": "09:55", "time_label": "월·목 09:55", "window": ["08:25", "13:00"], "strong": ["지그재그"], "keywords": ["지그재그", "래플"]}, {"id": "pickle_bid_final", "member": "Pickle", "title": "청약 최종 처리", "detail": "키링·Vooy 검수분 확인 후 `🏠 청약 관리` 미니앱 반영·카드 보고 (수원·용인 5억 미만, 12/28 이후 무주택 인정)", "days": [0], "time": "11:30", "time_label": "월 11:30", "window": ["07:00", "14:00"], "strong": ["청약"], "keywords": ["청약", "무순위", "공고"]}, {"id": "pickle_quiz_final", "member": "Pickle", "title": "공공퀴즈 최종 처리", "detail": "키링 발굴·Muse 폼 제출분 확인 후 체험단 미니앱 반영·결과 보고", "days": [0, 3], "time": "14:30", "time_label": "월·목 14:30", "window": ["12:00", "16:30"], "strong": ["공공퀴즈", "퀴즈", "상품권"], "keywords": ["퀴즈", "상품권", "응모"]}, {"id": "pickle_review_fri", "member": "Pickle", "title": "쇼핑몰 후기", "detail": "자동 실행 중지 — 2026-12-10 방장님 결정", "days": [4], "time": "15:27", "time_label": "금 15:27 · 중지", "window": ["13:00", "19:00"], "strong": ["후기"], "keywords": ["후기", "리뷰"], "kind": "paused"}, {"id": "pickle_room_watch", "member": "Pickle", "title": "예콩이네 방 확인·점검", "detail": "09:00·15:00·20:00 하루 3번 방 확인(새벽 없음) · 방장님 요청이나 추가 업무가 있을 때만 그동안 30분 간격으로 다시 확인하고, 끝나면 하루 3번으로 복귀 · 각 AI 루틴이 제때 돌았는지 점검·피드백", "days": [0, 1, 2, 3, 4, 5, 6], "time": "09:00", "times": ["09:00", "15:00", "20:00"], "time_label": "매일 09:00·15:00·20:00 (요청 시 30분)", "window": ["08:30", "23:59"], "strong": ["예콩이네"], "keywords": ["방 감시", "방 확인", "점검"], "kind": "fixed"}, {"id": "pickle_notify", "member": "Pickle", "title": "당근·토스 일일 알림", "detail": "당근 만보기·토스 0원 뽑기를 저녁 8시에 한 번에 알림", "days": [0, 1, 2, 3, 4, 5, 6], "time": "20:00", "time_label": "매일 20:00", "window": ["18:00", "23:59"], "strong": ["당근"], "keywords": ["당근", "토스"], "kind": "fixed"}, {"id": "pickle_insta_finish", "member": "Pickle", "title": "인스타 하트·해제 마무리", "detail": "Muse 19:30 보고 받아 하트·저장 해제 처리 후 소통 보드·체험단 미니앱 반영", "days": [0, 2, 4], "time": "19:50", "time_label": "월·수·금 19:50", "window": ["19:40", "23:59"], "strong": ["하트", "해제", "인스타"], "keywords": ["하트", "해제", "인스타"]}, {"id": "pickle_culture_final", "member": "Pickle", "title": "문화·방청권 취합·미니앱 반영", "detail": "키링·Vooy·Cue·Muse 문화·초대권 보고 취합 → 체험단·응모 관리 미니앱에 직통 링크로 반영·보고, 비회원 단순 추첨제는 바로 응모 (주말·평일 19시 이후·서울경기권·2인 기준)", "days": [0, 3], "time": "09:00", "time_label": "월·목 09:00", "window": ["08:30", "14:00"], "strong": ["방청권", "초대권", "시사회"], "keywords": ["문화", "방청권", "초대권", "시사회", "취합"]}, {"id": "cue_room_check", "member": "Cue", "title": "방 확인", "detail": "09:00·15:00·20:00 하루 3번 방 확인 · 방장님 요청이나 추가 업무가 있을 때만 그동안 30분 간격으로 다시 확인하고, 끝나면 하루 3번으로 복귀", "days": [0, 1, 2, 3, 4, 5, 6], "time": "09:00", "times": ["09:00", "15:00", "20:00"], "time_label": "매일 09:00·15:00·20:00 (요청 시 30분)", "window": ["08:30", "23:59"], "strong": ["예콩이네"], "keywords": ["방 확인"], "kind": "fixed"}, {"id": "cue_naver_map", "member": "Cue", "title": "네이버 지도 이전", "detail": "Muse 저장함 목록 기반 맛집·숙소 → 네이버 지도 '가보고싶은곳!' 이전·지난 일정 저장 해제", "days": [], "monthdays": [11], "time": "14:00", "time_label": "매월 11일 14:00", "window": ["13:30", "18:00"], "strong": ["네이버 지도", "지도 저장", "지도 이전"], "keywords": ["네이버 지도", "지도", "저장 목록"], "kind": "monthly"}, {"id": "cue_culture", "member": "Cue", "title": "네이버 공연·시사회 보완", "detail": "네이버 공연·전시·영화 시사회 이벤트와 블로그·카페 초대권 보완 발굴 — 직통 URL·마감·관람 일시·장소·응모 방식(주말·평일 19시 이후, 서울·경기권)", "days": [0, 3], "time": "09:00", "time_label": "월·목 09:00", "window": ["08:30", "14:00"], "strong": ["방청권", "초대권", "시사회"], "keywords": ["네이버", "공연", "전시", "시사회", "초대권"]}, {"id": "kiring_bid", "member": "키링", "title": "경기도 청약 수집", "detail": "청약홈·LH·GH 신규 공고 수집 (11:30 전) — 수원·용인 5억 미만만", "days": [0], "time": "11:30", "time_label": "월 11:30 전", "window": ["07:00", "13:30"], "strong": ["청약", "무순위"], "keywords": ["청약", "무순위", "lh", "gh"]}, {"id": "kiring_deal", "member": "키링", "title": "관심 아파트 급매 수집", "detail": "매탄 레이크파크·용인 동원로얄듀크 매매·전세 확인 — 진짜 급매·매탄 신규 전세만 보고", "days": [], "monthdays": [1, 15], "time": "12:00", "time_label": "매월 1·15일 12:00", "window": ["10:00", "16:00"], "strong": ["급매", "매물", "호가"], "keywords": ["급매", "매물", "호가", "레이크파크", "동원로얄듀크"], "kind": "monthly"}, {"id": "kiring_quiz", "member": "키링", "title": "공공퀴즈 9곳 탐색·정답 검증", "detail": "국민생각함·소통24 등 9곳 전수 탐색 + 기관 원문 정답 검증, 폼 주소·입력값 방 보고 (14:30 전)", "days": [0, 3], "time": "14:30", "time_label": "월·목 14:30 전", "window": ["07:00", "16:00"], "strong": ["퀴즈", "상품권"], "keywords": ["퀴즈", "상품권", "이벤트"]}, {"id": "kiring_pet", "member": "키링", "title": "주말 펫행사 후보 발굴", "detail": "수원 기준 차량 1~1.5시간 이내 반려견 동반 행사·펫페어 (수 07:30 전까지)", "days": [1], "time": "20:00", "time_label": "화 20:00 (수 07:30 전)", "window": ["12:00", "23:59"], "strong": ["펫", "행사", "반려견"], "keywords": ["펫", "행사", "반려견", "축제"]}, {"id": "kiring_prize", "member": "키링", "title": "공공퀴즈 당첨 확인", "detail": "발표 있는 평일 15:30 하루 1회 몰아서 확인 (임예분 / 임*분 / 0512 대조)", "days": [0, 1, 2, 3, 4], "time": "15:30", "time_label": "발표 평일 15:30", "window": ["15:00", "19:00"], "strong": ["당첨"], "keywords": ["당첨", "발표"], "kind": "flex"}, {"id": "kiring_culture", "member": "키링", "title": "문화·방청권 1차 발굴", "detail": "방송 방청권(KBS·MBC·SBS·tvN·JTBC)·공연·영화 시사회·전시 무료 초대권 발굴 — 직통 URL·마감·관람 일시·응모 방식(추첨/사연)·인증 필요 여부 (주말·평일 19시 이후, 서울·경기권 2인)", "days": [0, 3], "time": "09:00", "time_label": "월·목 09:00", "window": ["08:30", "14:00"], "strong": ["방청권", "초대권", "시사회"], "keywords": ["문화", "방청권", "초대권", "시사회", "전시"]}, {"id": "kiring_room_check", "member": "키링", "title": "방 확인", "detail": "09:00·15:00·20:00 하루 3번 방 확인 · 방장님 요청이나 추가 업무가 있을 때만 그동안 30분 간격으로 다시 확인하고, 끝나면 하루 3번으로 복귀", "days": [0, 1, 2, 3, 4, 5, 6], "time": "09:00", "times": ["09:00", "15:00", "20:00"], "time_label": "매일 09:00·15:00·20:00 (요청 시 30분)", "window": ["08:30", "23:59"], "strong": ["예콩이네"], "keywords": ["방 확인"], "kind": "fixed"}, {"id": "vooy_bid", "member": "Vooy", "title": "청약 공고문 조건 검수", "detail": "계약금·입주기간·세대원 가능·5억 미만 조건 교차 검수 (11:30 전)", "days": [0], "time": "11:30", "time_label": "월 11:30 전", "window": ["07:00", "13:30"], "strong": ["공고문", "청약"], "keywords": ["공고문", "청약", "조건"]}, {"id": "vooy_deal", "member": "Vooy", "title": "급매 실거래가 검증", "detail": "키링 수집 호가 vs 국토부 실거래 비교 — 진짜 급매만 판정", "days": [], "monthdays": [1, 15], "time": "12:00", "time_label": "매월 1·15일 12:00", "window": ["10:00", "16:00"], "strong": ["급매", "최저 호가", "호가"], "keywords": ["실거래", "호가", "검증"], "kind": "monthly"}, {"id": "vooy_pet", "member": "Vooy", "title": "펫행사 일정·동반 규정 검수", "detail": "수 07:30 전까지 공식 페이지로 개최일·운영시간·동반 규정 확인", "days": [1], "time": "23:00", "time_label": "화 23:00 (수 07:30 전)", "window": ["12:00", "23:59"], "strong": ["펫", "행사", "동반"], "keywords": ["펫", "행사", "동반", "규정"]}, {"id": "vooy_market", "member": "Vooy", "title": "월간 ETF·시장 조사", "detail": "삼성증권 ISA·IRP 리밸런싱용 ETF 시황·배당률·금리 팩트체크 표 (27일 10:00 전)", "days": [], "monthdays": [26], "time": "20:00", "time_label": "매월 26일 20:00 (27일 10:00 전)", "window": ["18:00", "23:59"], "strong": ["etf", "시장 조사", "배당"], "keywords": ["etf", "시황", "배당"], "kind": "monthly"}, {"id": "vooy_culture", "member": "Vooy", "title": "문화·초대권 교차 검수", "detail": "키링 발굴분 원문 재확인 — 마감일·관람 일시(주말·평일 19시 이후)·지역(서울·경기권)·동반 2인·종료·허수 제거, 기준 밖은 '기준 외' 표시", "days": [0, 3], "time": "09:00", "time_label": "월·목 09:00", "window": ["08:30", "14:00"], "strong": ["방청권", "초대권", "시사회"], "keywords": ["문화", "초대권", "시사회", "검수"]}, {"id": "vooy_room_check", "member": "Vooy", "title": "방 확인", "detail": "09:00·15:00·20:00 하루 3번 방 확인 · 방장님 요청이나 추가 업무가 있을 때만 그동안 30분 간격으로 다시 확인하고, 끝나면 하루 3번으로 복귀", "days": [0, 1, 2, 3, 4, 5, 6], "time": "09:00", "times": ["09:00", "15:00", "20:00"], "time_label": "매일 09:00·15:00·20:00 (요청 시 30분)", "window": ["08:30", "23:59"], "strong": ["예콩이네"], "keywords": ["방 확인"], "kind": "fixed"}, {"id": "muse_room_check", "member": "Muse", "title": "방 확인", "detail": "09:00·15:00·20:00 하루 3번 방 확인 · 방장님 요청이나 추가 업무가 있을 때만 그동안 30분 간격으로 다시 확인하고, 끝나면 하루 3번으로 복귀", "days": [0, 1, 2, 3, 4, 5, 6], "time": "09:00", "times": ["09:00", "15:00", "20:00"], "time_label": "매일 09:00·15:00·20:00 (요청 시 30분)", "window": ["08:30", "23:59"], "strong": ["예콩이네"], "keywords": ["방 확인"], "kind": "fixed"}, {"id": "muse_insta_check", "member": "Muse", "title": "인스타 정기 점검", "detail": "저장함 유효 공고·신청 댓글 초안·미답글·신규 팔로잉 목록, 캡션 정리 #91~120 → 19:50 Pickle 보고", "days": [0, 2, 4], "time": "19:30", "time_label": "월·수·금 19:30", "window": ["19:25", "20:30"], "strong": ["인스타", "저장함", "캡션", "팔로잉"], "keywords": ["인스타", "저장함", "캡션", "팔로잉", "공고"]}, {"id": "muse_quiz_form", "member": "Muse", "title": "비회원 공공퀴즈 폼 제출", "detail": "키링 발굴분 폼 주소·입력값 확인 후 제출·결과 보고 (캡차·로그인 폼 제외)", "days": [0, 3], "time": "14:30", "time_label": "월·목 14:30", "window": ["13:00", "17:00"], "strong": ["퀴즈", "제출"], "keywords": ["퀴즈", "제출", "응모"]}, {"id": "muse_culture", "member": "Muse", "title": "인스타 초대권·사연 초안", "detail": "인스타그램 전시·공연·팝업·오오티디 초대 이벤트 발굴 + 사연 응모형 짧은 사연 초안(실제 응모·전송은 방장님, 주말·평일 19시 이후·서울경기권)", "days": [0, 3], "time": "09:00", "time_label": "월·목 09:00", "window": ["08:30", "14:00"], "strong": ["방청권", "초대권", "시사회"], "keywords": ["인스타", "전시", "팝업", "사연", "초대권"]}, {"id": "muse_saved_monthly", "member": "Muse", "title": "월간 저장함 정리", "detail": "두 계정 저장함 식당·카페·숙소 추출 + 마감 글 해제 대상 목록 → 지도 이전(Cue)·해제(Pickle)", "days": [], "monthdays": [11], "time": "14:00", "time_label": "매월 11일 14:00", "window": ["13:30", "18:00"], "strong": ["저장함", "숙소", "맛집"], "keywords": ["저장함", "맛집", "숙소"], "kind": "monthly"}];
 
   var WK = ["월", "화", "수", "목", "금", "토", "일"];
-  var ORDER = ["Pickle", "Cue", "키링", "Vooy", "Muse"];
+  var ORDER = ["Pickle", "Cue", "키링", "Vooy", "Muse", "클릭"];
   var META = {
     Pickle: { emoji: "🥒", title: "총괄 팀장", specialty: "작업 분배·교차 검증·최종 취합 · 구글 캘린더·메일·가계부·미니앱 · GitHub 배포" },
     Cue: { emoji: "🎯", title: "네이버·지도 팀장", specialty: "네이버 지도 이전·리뷰·MYBOX · 미국주식 반등·지그재그 래플" },
     "키링": { emoji: "🔑", title: "정보수집 사원", specialty: "청약·공공퀴즈·체험단·급매 발굴 (로그인 없는 공개 정보만)" },
     Vooy: { emoji: "🫧", title: "팩트체크 과장", specialty: "공고 원문·실거래 교차 검수 · 동반 규정 더블체크" },
-    Muse: { emoji: "🎨", title: "크리에이티브 대리", specialty: "예콩이 인스타 피드·릴스 문구 · 콘텐츠 아이디어 (월·수·금 19:30 + 09·15·20시 방 확인)" }
+    Muse: { emoji: "🎨", title: "크리에이티브 대리", specialty: "예콩이 인스타 피드·릴스 문구 · 콘텐츠 아이디어 (월·수·금 19:30 + 09·15·20시 방 확인)" },
+    "클릭": { emoji: "📱", title: "모바일 앱 조작", specialty: "토스·당근·무신사·지그재그 앱 출석/포인트 및 앱 전용 작업" }
   };
 
   /* ── 방 파라미터 ── */
@@ -1622,32 +1627,38 @@ img{max-width:100%;display:block}
   function hintIdle() { return authorIcon() + " " + authorLabel() + " 이름으로 올라갑니다"; }
   function hintDone() { return "전송 완료! " + authorLabel() + " 이름으로 올라갔어요"; }
 
-  /* 말풍선 자리(bx/by/bw/bh)는 v9 레퍼런스(822×498)에서 잰 값 — reports/2026-12-16-room-v9-preview/extract_v9.py 와 같다
-     피클은 말풍선 없이 뒤쪽 큰 책상의 캐릭터·명패가 클릭 영역(hit)이다 */
+  /* 말풍선 자리(bx/by/bw/bh)는 v10 레퍼런스(826×520)에서 잰 값 — reports/2026-12-17-room-v10-preview/extract_v10.py 와 같다
+     피클은 말풍선 없이 뒤쪽 큰 책상의 캐릭터·명패가 클릭 영역(hit)이다.
+     클릭은 앞줄 오른쪽 말풍선 자리이고, 루틴 없이 앱 작업·@배정으로 움직인다 */
   var MEMBERS = [
     { key: "Pickle", name: "피클", alias: "Pickle", av: "av-pickle", role: "총괄 팀장", roleShort: "총괄·기획",
       duty: "총괄·가계부·일정 관리",
-      detail: "방장님 지시를 다섯 명에게 나누고 올라온 보고를 교차 검증해 최종 취합해요. 구글 캘린더·메일·가계부·미니앱 관리, GitHub 배포, 그리고 예콩이네 방 확인·점검(09·15·20시, 요청 시 30분)까지 맡고 있어요.",
-      bx: 41.61, by: 11.45, bw: 16.18, bh: 29.12, me: true, hit: true },
+      detail: "방장님 지시를 여섯 명에게 나누고 올라온 보고를 교차 검증해 최종 취합해요. 구글 캘린더·메일·가계부·미니앱 관리, GitHub 배포, 그리고 예콩이네 방 확인·점검(09·15·20시, 요청 시 30분)까지 맡고 있어요.",
+      bx: 40.68, by: 14.62, bw: 19.13, bh: 29.42, me: true, hit: true },
     { key: "Cue", name: "Cue", alias: "Cue", av: "av-cue", role: "네이버·지도 팀장", roleShort: "네이버·지도",
       duty: "네이버 지도 이전·주식·래플",
       detail: "인스타에 저장한 맛집·숙소를 네이버 지도 '가보고싶은곳!'으로 옮기고 네이버 캘린더·리뷰·MYBOX를 챙겨요. 미국주식 반등 확인과 지그재그 래플도 Cue 담당이에요.",
-      bx: 31.27, by: 41.37, bw: 11.31, bh: 10.84 },
+      bx: 21.79, by: 44.04, bw: 12.47, bh: 13.27 },
     { key: "키링", name: "키링", alias: "키링", av: "av-kiring", role: "정보수집 사원", roleShort: "정보수집·발굴",
       duty: "토스 행운퀴즈·청약·급매 발굴",
       detail: "로그인 없이 공개된 정보만 뒤져요. 청약 공고·공공퀴즈 정답·체험단·관심 아파트 급매를 찾아내고, 발표가 있는 평일 15:30에 당첨까지 확인해요.",
-      bx: 60.71, by: 41.16, bw: 11.68, bh: 11.04 },
+      bx: 49.64, by: 44.04, bw: 12.47, bh: 13.46 },
     { key: "Vooy", name: "Vooy", alias: "Vooy", av: "av-vooy", role: "팩트체크 과장", roleShort: "팩트·검수",
       duty: "팩트 교차 검수·시장조사",
       detail: "먼저 온 정보를 원문과 대조해 검수해요. 청약 공고문 조건, 급매 호가와 실거래가, 주말 반려견 행사 동반 규정까지 더블체크해서 틀린 건 걸러내요.",
-      bx: 32.97, by: 68.27, bw: 12.17, bh: 11.24 },
+      bx: 76.03, by: 44.04, bw: 12.47, bh: 13.27 },
     { key: "Muse", name: "Muse", alias: "Muse", av: "av-muse", role: "크리에이티브 대리", roleShort: "인스타·콘텐츠",
       duty: "예콩이 인스타 캡션·콘텐츠",
       detail: "예콩이(@yeekon._.g) 인스타 피드·릴스·스토리 문구와 콘텐츠 아이디어를 만들어요. 월·수·금 19:30에 저장함·미답글·캡션 정리 보고를 올려요.",
-      bx: 63.63, by: 68.27, bw: 12.04, bh: 11.24 },
+      bx: 33.29, by: 70.77, bw: 12.71, bh: 11.54 },
+    { key: "클릭", name: "클릭", alias: "클릭 · 모바일 앱 조작", av: "av-click", role: "모바일 앱 조작", roleShort: "모바일 앱 조작",
+      duty: "토스·당근·무신사·지그재그 앱 출석/포인트 및 앱 전용 작업",
+      detail: "토스·당근·무신사·지그재그 같은 모바일 앱의 출석·포인트 적립과 앱에서만 되는 전용 작업을 맡아요. 방장님 지시는 @클릭으로 받고, 전용 링크로 자기 이름(클릭)으로 방에 글을 올려요.",
+      bx: 64.29, by: 70.77, bw: 13.08, bh: 12.12,
+      noRoutine: true, join: "https://yb0512.github.io/room/?as=%ED%81%B4%EB%A6%AD" },
     { key: "예부니", name: "예부니", alias: "예부니 · 대표이사", av: "av-yebuni", role: "대표이사", roleShort: "대표이사",
       duty: "총괄 지휘 · 최종 승인",
-      detail: "다섯 AI가 올린 보고를 한자리에서 모아 최종 승인을 도장 찍는 자리예요. 방장님 대신 마지막 결정을 확인하고, 팀이 같은 방향으로 가는지 지켜봐요.",
+      detail: "여섯 AI가 올린 보고를 한자리에서 모아 최종 승인을 도장 찍는 자리예요. 방장님 대신 마지막 결정을 확인하고, 팀이 같은 방향으로 가는지 지켜봐요.",
       nap: true }
   ];
 
@@ -1709,13 +1720,26 @@ img{max-width:100%;display:block}
   function whoOf(m) {
     var mem = memberOf(m.sender);
     if (mem) return mem;
-    var hit = /^\s*\[(Pickle|Cue|키링|Vooy|Muse)\]/.exec(m.body || "");
+    var hit = /^\s*\[(Pickle|Cue|키링|Vooy|Muse|클릭)\]/.exec(m.body || "");
     return hit ? memberOf(hit[1]) : null;
   }
   function agentOf(key) {
     var list = (state.data && state.data.agents) || [];
     for (var i = 0; i < list.length; i++) if (list[i].name === key) return list[i];
     return null;
+  }
+  /* agents 목록에 아직 없을 때(예: 새로 합류한 클릭)는 방에 올린 기록으로 활동을 센다 */
+  function msgSummary(key) {
+    var mine = messages().filter(function (m) { return m.sender === key; });
+    var td = todayDate();
+    var today = mine.filter(function (m) { return m.date_kst === td; });
+    var last = mine.length ? mine[mine.length - 1] : null;
+    var idle = last && last.ms ? Math.floor((Date.now() - last.ms) / 60000) : null;
+    return {
+      name: key, today_count: today.length, total_count: mine.length,
+      last_message: last ? String(last.body || "").replace(/\s+/g, " ").trim().slice(0, 70) : "",
+      status_text: idle === null ? "활동 기록 없음" : (idle < 60 ? idle + "분 전 활동" : Math.floor(idle / 60) + "시간 전 활동")
+    };
   }
   function tasks() { return (state.data && state.data.tasks) || { waiting: [], in_progress: [], done: [] }; }
   function routines() { return (state.data && state.data.routines) || { members: [], today: [], progress: { done: 0, total: 0, percent: 0 } }; }
@@ -1775,7 +1799,7 @@ img{max-width:100%;display:block}
     if (openR || tt.open.length || assigned.length) return "doing";
     return "nap";
   }
-  /* 다섯 명의 오늘 상태 수 — 도넛·기록 박스가 같은 값을 쓴다 */
+  /* 여섯 명의 오늘 상태 수 — 도넛·기록 박스가 같은 값을 쓴다 */
   function crewCounts() {
     var c = { done: 0, work: 0, nap: 0 };
     MEMBERS.forEach(function (m) {
@@ -1854,7 +1878,7 @@ img{max-width:100%;display:block}
       if (m.nap) return;
       var s = statusOf(m);
       if (m.hit) {
-        /* v9: 피클은 말풍선 대신 뒤쪽 큰 책상의 캐릭터·명패가 클릭 영역 — data-who 로 같은 기록 시트가 열린다 */
+        /* v10: 피클은 말풍선 대신 뒤쪽 큰 책상의 캐릭터·명패가 클릭 영역 — data-who 로 같은 기록 시트가 열린다 */
         tags += '<button type="button" class="mtag pickle-hit" style="left:' + m.bx + "%;top:" + m.by +
           "%;width:" + m.bw + "%;height:" + m.bh + '%" data-who="' + esc(m.key) +
           '" aria-label="' + esc(m.name + " " + m.role + " — 오늘 기록 보기") + '"></button>';
@@ -1881,6 +1905,7 @@ img{max-width:100%;display:block}
       gl = '<li><span class="gx"></span><span class="gt">오늘은 일정이 없어요</span></li>';
     }
     $("goals-list").innerHTML = gl;
+    fitTags();
 
     /* 업무 현황 도넛 — 완료 / 작업 중 / 쿨쿨 */
     var c = crewCounts();
@@ -1908,7 +1933,7 @@ img{max-width:100%;display:block}
     /* 오늘의 할 일 */
     renderTodoList();
 
-    /* 동료 현황 — 다섯 AI (3 + 2) */
+    /* 동료 현황 — 여섯 AI (3 + 3) */
     var crew = MEMBERS.filter(function (m) { return !m.nap; });
     $("team-head-n").textContent = "(" + crew.length + ")";
     $("team-grid").innerHTML = crew.map(function (m) {
@@ -1951,6 +1976,7 @@ img{max-width:100%;display:block}
     if (own === "키링") return "background:#fff0d8;border-color:#f6d3a1;color:#9a5607";
     if (own === "Vooy") return "background:#efe9ff;border-color:#cdc0f5;color:#523a9e";
     if (own === "Muse") return "background:#dcf7e3;border-color:#a5e2b7;color:#1c7a3e";
+    if (own === "클릭") return "background:#ffe9e0;border-color:#f5c2ad;color:#9a4a1f";
     return "background:#eceff8;border-color:#d3d9ec;color:#6b7295";
   }
 
@@ -2047,7 +2073,11 @@ img{max-width:100%;display:block}
       gl.style.transform = "none";
       gl.style.width = "";
       var h5 = box.querySelector("h5");
-      var room = box.clientHeight - (h5 ? h5.offsetHeight : 0) - 3;
+      var gcs = window.getComputedStyle ? getComputedStyle(box) : null;
+      var padT = gcs ? (parseFloat(gcs.paddingTop) || 0) : 0;
+      var padB = gcs ? (parseFloat(gcs.paddingBottom) || 0) : 0;
+      var h5mb = (h5 && window.getComputedStyle) ? (parseFloat(getComputedStyle(h5).marginBottom) || 0) : 0;
+      var room = box.clientHeight - padT - padB - (h5 ? h5.offsetHeight + h5mb : 0) - 1.5;
       var need = gl.scrollHeight;
       if (room > 0 && need > room + 0.5) {
         var f2 = Math.max(0.6, Math.floor(room / need * 100) / 100);
@@ -2164,16 +2194,23 @@ img{max-width:100%;display:block}
       b.classList.toggle("on", b.getAttribute("data-team") === state.teamFilter);
     });
     $("team-full").innerHTML = MEMBERS.map(function (m) {
-      var a = agentOf(m.key), s = statusOf(m);
+      var a = agentOf(m.key) || msgSummary(m.key), s = statusOf(m);
       var meta, body;
       if (m.nap) {
         meta = '<span class="meta"><span>직책 <b>대표이사</b></span><span>역할 <b>총괄 지휘 · 최종 승인</b></span></span>';
         body = all
           ? '<div class="rt-list"><div class="rt-item"><div class="rt-h"><b>총괄 지휘 · 최종 승인</b><span class="kb">매일</span></div>' +
             '<div class="rt-meta"><span class="tm">🕒 보고가 올라올 때마다</span><span class="dy">매일</span></div>' +
-            '<p class="rt-d">다섯 AI가 올린 보고를 한자리에서 모아 최종 승인을 도장 찍어요. 방장님 대신 마지막 결정을 확인하는 자리예요.</p></div></div>'
+            '<p class="rt-d">여섯 AI가 올린 보고를 한자리에서 모아 최종 승인을 도장 찍어요. 방장님 대신 마지막 결정을 확인하는 자리예요.</p></div></div>'
           : '<div class="rt"><span class="rt-lab">루틴</span><span class="rt-chip idle">총괄 지휘 · 최종 승인 · 보고 올 때마다</span></div>' +
-            '<div class="rt-today"><span class="rt-lab">오늘 할 일</span><div class="rt-empty">다섯 AI 보고를 기다리는 중 · 최종 승인만 해요</div></div>';
+            '<div class="rt-today"><span class="rt-lab">오늘 할 일</span><div class="rt-empty">여섯 AI 보고를 기다리는 중 · 최종 승인만 해요</div></div>';
+      } else if (m.noRoutine) {
+        meta = '<span class="meta"><span>오늘 <b>' + (a ? a.today_count : 0) + "건</b></span><span>전체 <b>" + (a ? a.total_count : 0) + "</b>건</span><span>" + esc(a ? a.status_text : "기록 없음") + "</span></span>";
+        body = '<div class="rt"><span class="rt-lab">맡은 일</span>' +
+          '<span class="rt-chip idle">' + esc(m.duty) + "</span>" +
+          '<a class="rt-chip" href="' + esc(m.join) + '" rel="noopener"' + (inApp() ? "" : ' target="_blank"') +
+          ' data-open="' + esc(m.join) + '">클릭 전용 링크 ↗</a></div>' +
+          '<div class="rt-today"><span class="rt-lab">오늘 할 일</span>' + todayRowsHTML(m.key) + "</div>";
       } else {
         meta = '<span class="meta"><span>오늘 <b>' + (a ? a.today_count : 0) + "건</b></span><span>전체 <b>" + (a ? a.total_count : 0) + "</b>건</span><span>" + esc(a ? a.status_text : "기록 없음") + "</span></span>";
         var rows = allRoutinesOf(m.key);
@@ -2320,7 +2357,7 @@ img{max-width:100%;display:block}
       return '<a href="' + u + '"' + (inApp() ? "" : ' target="_blank" rel="noopener"') + ">" + u.replace(/^https?:\/\//, "") + "</a>";
     });
     s = s.replace(/\[(상태|작업|핵심|확인|질문|다음|Vooy|결과|진행)[^\]]*\]/g, function (m) { return '<span class="tag">' + m + "</span>"; });
-    s = s.replace(/(^|[\s(])(@(?:Pickle|Cue|키링|Vooy|Muse))/g, function (m, pre, name) { return pre + '<span class="mention">' + name + "</span>"; });
+    s = s.replace(/(^|[\s(])(@(?:Pickle|Cue|키링|Vooy|Muse|클릭))/g, function (m, pre, name) { return pre + '<span class="mention">' + name + "</span>"; });
     return s;
   }
 
@@ -2421,7 +2458,7 @@ img{max-width:100%;display:block}
   function openSheet(key) {
     var m = memberOf(key); if (!m) return;
     state.sheetKey = key;
-    var a = agentOf(key), s = statusOf(m);
+    var a = agentOf(key) || msgSummary(key), s = statusOf(m);
     $("sheet-av").className = "av " + m.av;
     $("sheet-name").textContent = m.name;
     $("sheet-alias").textContent = m.alias;
@@ -2430,7 +2467,7 @@ img{max-width:100%;display:block}
     $("sheet-count").textContent = m.nap
       ? "기록 대신 최종 승인만 남기는 자리예요"
       : (a ? (a.status_text || "기록 없음") + " · 오늘 " + (a.today_count || 0) + "건 · 전체 " + (a.total_count || 0) + "건" : "기록 없음");
-    $("sheet-recent").textContent = a && a.last_message ? a.last_message : (m.nap ? "아직 승인할 보고가 없어요 — 다섯 AI 보고가 올라오면 여기서 최종 승인해요." : "아직 올린 보고가 없어요.");
+    $("sheet-recent").textContent = a && a.last_message ? a.last_message : (m.nap ? "아직 승인할 보고가 없어요 — 여섯 AI 보고가 올라오면 여기서 최종 승인해요." : "아직 올린 보고가 없어요.");
     var rows = (routines().today || []).filter(function (r) { return r.member === key; });
     var parts = rows.map(function (r) { return r.title + " (" + r.time_label + ") " + (r.status_label || ""); });
     /* 고정 실행 루틴은 오늘 목록(진행률)에서 빠지므로 시트에는 따로 붙인다 */
@@ -2648,7 +2685,7 @@ img{max-width:100%;display:block}
       var n = e.target.closest("[data-notice]");
       if (n) { openNotice(n.getAttribute("data-notice")); return; }
       var w = e.target.closest("[data-who]");
-      if (w && !e.target.closest("#sheet")) { openSheet(w.getAttribute("data-who")); return; }
+      if (w && !e.target.closest("#sheet") && !e.target.closest("[data-open]")) { openSheet(w.getAttribute("data-who")); return; }
       var j = e.target.closest("[data-jump]");
       if (j) { jumpTo(j.getAttribute("data-jump")); return; }
       var o = e.target.closest("[data-open]");
